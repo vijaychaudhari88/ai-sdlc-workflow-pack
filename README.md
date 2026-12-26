@@ -43,6 +43,17 @@ Same canonical sources, generated per host — never forked:
 
 Supports **opencode, claude, codex, antigravity, cursor, copilot, gemini, windsurf** via `scripts/export_harnesses.py` + `scripts/install.sh --harness`. Full matrix, permission-parity caveats, and zero-context isolation rules: [docs/HARNESS_COMPATIBILITY.md](docs/HARNESS_COMPATIBILITY.md).
 
+## Project-Type Profiles (9 Built-In, Stackable)
+
+Thin declarative overlays under `profiles/*.json` — never fork vendored skills. Pick one or stack many:
+
+```sh
+./scripts/install.sh --profile android --target /path/to/repo
+./scripts/install.sh --profile web --profile backend-api --target /path/to/repo
+```
+
+Installs `<target>/.sdlc-profile.json` + `<target>/docs/profile.md` (plus `docs/profiles/android.md` for Android). All 9: `web`, `android`, `ios`, `macos`, `windows`, `linux`, `cli-scripts`, `backend-api`, `library-sdk`. Index & deep Android guide: [docs/profiles/README.md](docs/profiles/README.md).
+
 ## Core Routing: `/sdlc` Auto-Router
 
 | Command | Phase | Owner agent | Human gate |

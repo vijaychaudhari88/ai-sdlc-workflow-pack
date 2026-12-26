@@ -1,0 +1,22 @@
+{
+  "id": "cli-scripts",
+  "name": "CLI Tools & Automation Scripts",
+  "summary": "Command-line tools, shell/Python/Node scripts, and automation packs",
+  "runtime_env": "Clean PATH + isolated temp directory on host OS",
+  "verify_stack": {
+    "static": ["shellcheck / shfmt -n", "ruff / mypy or tsc --noEmit", "executable bit & shebang check"],
+    "unit": ["bats / pytest / jest unit suite", "argument parsing & exit-code tests"],
+    "visual": ["--help and --version output contract check", "colored/TTY vs piped output check"],
+    "e2e": ["--dry-run verification", "idempotency test (run twice, same result)", "clean-PATH/temp-dir proof (no host state bleed)"],
+    "release_gate": ["cross-shell/cross-OS matrix green", "clean-env smoke passed", "tagged release + checksum published"]
+  },
+  "release_model": {
+    "strategy": "tagged release (SemVer / date-based)",
+    "recovery": "yank-and-revert",
+    "notes": "Yank the bad release and revert the git tag + release note; never re-point an existing immutable tag for consumers who already pinned it."
+  },
+  "manifests": ["pyproject.toml", "uv.lock", "requirements.txt", "requirements-dev.txt", "package.json", "go.mod", "Cargo.toml"],
+  "recommended_skills": ["security-and-hardening", "shipping-and-launch", "constraint-driven-development"],
+  "optional_external_tools": ["bats", "shellcheck", "pytest", "ruff"],
+  "docs_guide": null
+}

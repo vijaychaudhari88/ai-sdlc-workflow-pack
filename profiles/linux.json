@@ -1,0 +1,22 @@
+{
+  "id": "linux",
+  "name": "Linux Desktop & Daemons (GTK / Qt / Electron / Tauri)",
+  "summary": "Linux desktop applications and headless daemons distributed via packages",
+  "runtime_env": "Linux host/CI with Xvfb or Wayland compositor and container packaging runtime",
+  "verify_stack": {
+    "static": ["meson setup / CMake configure with warnings-as-errors", "clippy / ESLint / mypy", "package metadata & dependency check"],
+    "unit": ["cargo test / pytest / gtest / jest unit suite", "daemon config & CLI flag unit tests"],
+    "visual": ["headless Xvfb/Wayland UI snapshot check (desktop apps)", "AT-SPI accessibility check"],
+    "e2e": ["CLI/daemon smoke test in clean container", "Flatpak/AppImage/deb/rpm clean-container install + launch test", "systemd unit start/stop smoke"],
+    "release_gate": ["packaging build green for all target formats", "clean-container install smoke passed", "signature/repo metadata valid", "channel rollback path tested"]
+  },
+  "release_model": {
+    "strategy": "package repo / distribution channel staged rollout",
+    "recovery": "rollback",
+    "notes": "Pin and revert the package channel index or Flatpak branch to the prior known-good build; keep old artifacts hosted so downgrade works."
+  },
+  "manifests": ["meson.build", "CMakeLists.txt", "Cargo.toml", "Makefile", "debian/control"],
+  "recommended_skills": ["security-and-hardening", "shipping-and-launch", "observability-and-instrumentation"],
+  "optional_external_tools": ["xvfb", "flatpak", "appimagekit", "dpkg-deb", "rpmbuild"],
+  "docs_guide": null
+}

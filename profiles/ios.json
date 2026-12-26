@@ -1,0 +1,22 @@
+{
+  "id": "ios",
+  "name": "iOS / iPadOS (Swift / SwiftUI)",
+  "summary": "Native iOS and iPadOS apps, including cross-platform iOS targets",
+  "runtime_env": "macOS host with Xcode + iOS Simulator",
+  "verify_stack": {
+    "static": ["swiftlint / swiftformat", "xcodebuild analyze", "Swift Concurrency / Sendable strictness check"],
+    "unit": ["XCTest unit suite via xcodebuild test", "SwiftUI snapshot tests (swift-snapshot-testing)"],
+    "visual": ["Simulator screenshot comparison", "Accessibility Inspector audit (Dynamic Type, VoiceOver, contrast)"],
+    "e2e": ["XCUITest on Simulator + device", "App Store build clean-install smoke"],
+    "release_gate": ["xcodebuild test + XCUITest green", "code signing & provisioning profile valid", "TestFlight beta approved", "phased release monitoring plan"]
+  },
+  "release_model": {
+    "strategy": "TestFlight -> App Store phased release",
+    "recovery": "halt-and-hotfix",
+    "notes": "Pause phased release to stop new downloads, then submit a hotfix with a higher build number; existing installs require the update."
+  },
+  "manifests": ["Package.swift", "*.xcodeproj", "Podfile.lock", "Info.plist"],
+  "recommended_skills": ["frontend-ui-engineering", "accessibility-engineering", "security-and-hardening", "shipping-and-launch"],
+  "optional_external_tools": ["xcodebuild", "xctest", "xcuitest", "swiftlint", "fastlane"],
+  "docs_guide": null
+}

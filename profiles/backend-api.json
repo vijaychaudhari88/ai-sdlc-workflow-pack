@@ -1,0 +1,22 @@
+{
+  "id": "backend-api",
+  "name": "Backend APIs & Services",
+  "summary": "REST/GraphQL/gRPC services, workers, and microservices",
+  "runtime_env": "Container runtime + local/CI service dependencies (Testcontainers)",
+  "verify_stack": {
+    "static": ["language linter / typecheck (ruff, go vet, clippy, checkstyle)", "OpenAPI / protobuf schema lint", "dependency & container image audit"],
+    "unit": ["pytest / go test / JUnit / cargo test unit suite", "handler & business-logic tests with mocked IO"],
+    "visual": ["API contract diff & docs preview (OpenAPI/Swagger UI)", "admin dashboard snapshot check if present"],
+    "e2e": ["contract tests (OpenAPI / Pact)", "Testcontainers integration suite", "benchmark-checklist load/latency check"],
+    "release_gate": ["migrations expand/contract verified", "canary error rate & p95 latency healthy", "auto-rollback threshold configured", "DB forward-fix plan recorded"]
+  },
+  "release_model": {
+    "strategy": "GitOps/canary rollout with automated SLO rollback",
+    "recovery": "rollback",
+    "notes": "Roll back stateless service image automatically on SLO breach; schema changes must be forward-fix only (expand/contract) since DB rollback is unsafe."
+  },
+  "manifests": ["pyproject.toml", "uv.lock", "go.mod", "go.sum", "Cargo.toml", "pom.xml", "build.gradle", "build.gradle.kts", "package.json"],
+  "recommended_skills": ["security-and-hardening", "observability-and-instrumentation", "performance-optimization", "deprecation-and-migration", "shipping-and-launch"],
+  "optional_external_tools": ["testcontainers", "pact", "k6", "locust", "docker"],
+  "docs_guide": null
+}

@@ -101,6 +101,17 @@ Stuck anywhere? `/sdlc-tutor design` explains the current stage, why it exists, 
 - **Command not found / wrong agent** — verify install counts: `ls .opencode/commands/sdlc*.md | wc -l` (24), `ls .opencode/agents/sdlc-*.md | wc -l` (11), then `./scripts/check_clean_profile.sh --check`.
 - **CI red on `verify_vendor_integrity`** — a vendored file drifted or was excluded from git (see `.gitignore` anchoring: `/triage/` etc. must stay root-anchored). Restore the file; never edit vendored content.
 
+## 7. Project-Type Profiles
+
+Install with `--profile` when you want project-specific `verify_stack`, protected manifests, and release/recovery rules in `.sdlc-profile.json` + `docs/profile.md` (agents read them automatically):
+
+```sh
+./scripts/install.sh --profile android --target /path/to/repo
+./scripts/install.sh --profile web --profile backend-api --target /path/to/repo   # stacked, deduped
+```
+
+9 built-in profiles: `web`, `android`, `ios`, `macos`, `windows`, `linux`, `cli-scripts`, `backend-api`, `library-sdk`. Android ships a deep verification guide at `docs/profiles/android.md`; see [docs/profiles/README.md](docs/profiles/README.md) for the index and custom profiles.
+
 ## Read Next
 
 - [COMMAND_REFERENCE.md](COMMAND_REFERENCE.md) — every command, when to use/skip, cheat sheet

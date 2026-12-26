@@ -4,6 +4,7 @@ exec python3 "$0" "$@"
 '''
 """Validate our V2 agents and slash commands; warn on vendored upstream quirks."""
 import glob
+import json
 import os
 import re
 import stat
@@ -124,7 +125,26 @@ def main():
                 errors.append(f"{p.name}: contains ! shell block")
         except Exception as exc:
             errors.append(f"command parse error {p.name}: {exc}")
-    print(f"VALIDATE_SKILLS: skills={len(skill_names)} agents={len(agent_files)} commands={len(cmd_files)} errors={len(errors)} warnings={len(warnings)}")
+    profiles = sorted((ROOT / "profiles").glob("*.json"))
+    required_profile_keys = {
+        "id", "name", "summary", "runtime_env", "verify_stack", "release_model",
+        "manifests", "recommended_skills", "optional_external_tools",
+    }
+    for p in profiles:
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            missing = required_profile_keys - set(data)
+            if missing:
+                errors.append(f"profile {p.name}: missing keys {sorted(missing)}")
+            if data.get("id") != p.stem:
+                errors.append(f"profile {p.name}: id must equal filename stem")
+            if set(data.get("verify_stack", {})) != {"static", "unit", "visual", "e2e", "release_gate"}:
+                errors.append(f"profile {p.name}: verify_stack tiers incomplete")
+            if not {"strategy", "recovery", "notes"} <= set(data.get("release_model", {})):
+                errors.append(f"profile {p.name}: release_model incomplete")
+        except Exception as exc:
+            errors.append(f"profile parse error {p.name}: {exc}")
+    print(f"VALIDATE_SKILLS: skills={len(skill_names)} agents={len(agent_files)} commands={len(cmd_files)} profiles={len(profiles)} errors={len(errors)} warnings={len(warnings)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:

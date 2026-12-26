@@ -2,6 +2,9 @@
 
 `ai-sdlc-workflow-pack` wraps verbatim vendored skills, principles, and upstream commands with 11 OpenCode V2 agents and 24 `/sdlc-*` slash commands. Vendored files are immutable originals tracked in `VENDOR_MANIFEST.json`; this repo routes to them by exact ID, never distills them.
 
+If `.sdlc-profile.json` exists at repo root, agents read it (and `docs/profile.md` if present) for project-specific `verify_stack`, protected `manifests`, and `release_model` rules.
+Profiles are thin declarative overlays in `profiles/` (9 built-in, stackable); see [docs/profiles/README.md](docs/profiles/README.md) and [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md).
+
 ## Entry Point & Single-Owner Routing
 
 Always start with `/sdlc` (auto-router) or an explicit `/sdlc-*` phase command. One phase, one owner agent, one command. No competing orchestrator hooks.

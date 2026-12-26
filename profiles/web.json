@@ -1,0 +1,22 @@
+{
+  "id": "web",
+  "name": "Web Apps (SPA / SSR / Full-Stack)",
+  "summary": "Browser-facing web apps, SPAs, SSR sites, and full-stack web services",
+  "runtime_env": "Node.js/Bun + headless Chromium in local dev and CI",
+  "verify_stack": {
+    "static": ["typecheck (tsc --noEmit)", "ESLint / Biome", "dependency audit (npm/pnpm audit)", "dead-code / bundle budget check"],
+    "unit": ["Vitest / Jest unit suite", "React Testing Library component tests", "API handler unit tests"],
+    "visual": ["Playwright visual snapshots", "axe-core accessibility scan", "Lighthouse / performance-optimization budget"],
+    "e2e": ["Playwright browser E2E (chromium, webkit, firefox)", "preview-deploy smoke test"],
+    "release_gate": ["CI green on protected main", "preview deploy + manual approval", "feature flags enabled for risky paths", "post-deploy synthetic probe"]
+  },
+  "release_model": {
+    "strategy": "preview deploy -> production behind feature flags",
+    "recovery": "rollback",
+    "notes": "Instant CDN/container rollback; keep DB changes expand/contract so a rollback never breaks the schema."
+  },
+  "manifests": ["package.json", "pnpm-lock.yaml", "yarn.lock", "package-lock.json", "bun.lock", "bun.lockb"],
+  "recommended_skills": ["frontend-ui-engineering", "accessibility-engineering", "performance-optimization", "security-and-hardening", "shipping-and-launch"],
+  "optional_external_tools": ["playwright", "axe-core", "lighthouse-ci"],
+  "docs_guide": null
+}

@@ -1,0 +1,22 @@
+{
+  "id": "windows",
+  "name": "Windows / PC Desktop (.NET / Electron / Tauri / C++)",
+  "summary": "Windows desktop applications packaged as MSIX, MSI, or EXE installers",
+  "runtime_env": "Windows host / CI runner with .NET SDK, Node/Rust, or MSVC toolchain",
+  "verify_stack": {
+    "static": ["dotnet build / MSBuild warnings-as-errors", "ESLint / clippy / C++ static analysis", "Authenticode signing check"],
+    "unit": ["xUnit / NUnit / Jest / cargo test unit suite", "WinUI / WPF view-model tests"],
+    "visual": ["WinAppDriver or Playwright/Electron screenshot comparison", "UI Automation accessibility tree check"],
+    "e2e": ["UI Automation / WinAppDriver / Playwright E2E", "MSIX/installer clean-install + uninstall smoke", "auto-updater delta check"],
+    "release_gate": ["signed installer verified", "clean-install + uninstall smoke passed", "ring 1 canary telemetry healthy", "rollback artifact archived"]
+  },
+  "release_model": {
+    "strategy": "staged ring rollout (Insider -> Beta -> Stable)",
+    "recovery": "rollback",
+    "notes": "Revert installer to the previous signed version in the ring feed and ship a versioned hotfix; keep per-version artifacts for downgrade."
+  },
+  "manifests": ["*.csproj", "Directory.Packages.props", "packages.lock.json", "CMakeLists.txt", "Cargo.toml", "package.json"],
+  "recommended_skills": ["frontend-ui-engineering", "accessibility-engineering", "security-and-hardening", "shipping-and-launch"],
+  "optional_external_tools": ["msbuild", "winappdriver", "playwright", "wixtoolset", "tauri"],
+  "docs_guide": null
+}

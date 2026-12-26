@@ -1,0 +1,22 @@
+{
+  "id": "macos",
+  "name": "macOS Desktop (Swift / Electron / Tauri)",
+  "summary": "Native and cross-platform macOS desktop applications",
+  "runtime_env": "macOS host with Xcode (native) or Node/Rust toolchain (Electron/Tauri)",
+  "verify_stack": {
+    "static": ["swiftlint / ESLint / clippy", "entitlements & hardened runtime check", "code-signing identity validation"],
+    "unit": ["XCTest / Jest / cargo test unit suite", "SwiftUI / UI component snapshot tests"],
+    "visual": ["XCUITest or Playwright/Electron visual snapshots", "macOS Accessibility Inspector audit"],
+    "e2e": ["XCUITest or Playwright Electron E2E", "notarized DMG/PKG clean-DMG install + launch smoke", "auto-update (Sparkle) dry run"],
+    "release_gate": ["notarization accepted by Apple", "clean-DMG install smoke passed", "Gatekeeper launch check", "Sparkle update delta verified"]
+  },
+  "release_model": {
+    "strategy": "notarized DMG/PKG or Mac App Store + Sparkle updates",
+    "recovery": "halt-and-hotfix",
+    "notes": "Pull the Sparkle appcast delta or pause MAS release; ship a signed, notarized hotfix with a higher CFBundleVersion."
+  },
+  "manifests": ["Package.swift", "*.xcodeproj", "entitlements.plist", "package.json", "Cargo.toml"],
+  "recommended_skills": ["frontend-ui-engineering", "accessibility-engineering", "security-and-hardening", "shipping-and-launch"],
+  "optional_external_tools": ["xcodebuild", "notarytool", "sparkle", "playwright", "tauri"],
+  "docs_guide": null
+}

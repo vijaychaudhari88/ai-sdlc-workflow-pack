@@ -1,0 +1,22 @@
+{
+  "id": "library-sdk",
+  "name": "Reusable Libraries, SDKs & Plugins",
+  "summary": "Published packages, SDKs, frameworks, and host-plugin extensions",
+  "runtime_env": "Multi-version language toolchain matrix + isolated consumer smoke project",
+  "verify_stack": {
+    "static": ["API-surface / public symbol diff check", "linter & type stubs validation", "packaging metadata & SemVer check"],
+    "unit": ["unit suite across supported language/runtime versions", "backwards-compatibility test against prior release"],
+    "visual": ["docs API reference build", "example/demo app snapshot check if present"],
+    "e2e": ["multi-version matrix tests", "consumer smoke test (install published artifact in fresh project)", "deprecation-and-migration guide check"],
+    "release_gate": ["API diff reviewed for SemVer", "matrix + consumer smoke green", "RC/canary soak passed", "changelog & migration notes complete"]
+  },
+  "release_model": {
+    "strategy": "SemVer canary/RC -> stable publish",
+    "recovery": "yank-and-revert",
+    "notes": "Yank a bad version from the registry and publish a patched version; never rewrite published tags or delete artifacts consumers may already have cached."
+  },
+  "manifests": ["pyproject.toml", "package.json", "Cargo.toml", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Package.swift", "*.csproj"],
+  "recommended_skills": ["deprecation-and-migration", "codebase-design", "security-and-hardening", "shipping-and-launch"],
+  "optional_external_tools": ["api-extractor", "cargo-semver-checks", "japicmp", "uv", "npm"],
+  "docs_guide": null
+}
