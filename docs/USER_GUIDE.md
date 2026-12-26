@@ -24,6 +24,24 @@ Verify isolation and integrity:
 
 Open your project in OpenCode v2.6.7 and type `/sdlc` — the router classifies your request and hands it to exactly one owner agent.
 
+### What `/sdlc-foundation` Creates
+
+`install.sh` creates the pack layers in the target repo; `/sdlc-foundation` then scaffolds the project-specific Phase 0 contracts:
+
+```text
+<repo>/
+├── AGENTS.md                 # installed operating contract (profile rules + non-interference)
+├── .sdlc-profile.json        # optional, from install.sh --profile <name>
+├── docs/profile.md           # optional, human/agent profile summary
+├── .opencode/skills/sdlc-auto-route/SKILL.md   # always shipped
+├── .agents/skills/           # 14 core / 36 standard / 113 full (--skill-tier)
+├── CONSTRAINTS.md            # Phase 0: quality bar, check order, model-tier budget
+├── GLOSSARY.md               # Phase 0: domain terms
+├── docs/adr/                 # Phase 0: architecture decision records
+├── docs/designs/             # Phase 0: specs & designs
+└── <module>/README.md        # Phase 0: bottom-up directory contracts (interfaces, invariants, side effects)
+```
+
 ## 2. How the Pack Works (Mental Model)
 
 **10-phase closed loop (0–9):** Foundation → Plan → (optional Spike) → Design → Decompose → Build ⇄ Test → Review → Deploy → Operate → Feedback back into Plan. One phase, one owner agent, one command. Details: [sdlc-blueprint.md](sdlc-blueprint.md).

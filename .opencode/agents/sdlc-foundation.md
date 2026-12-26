@@ -9,14 +9,18 @@ permissions:
   - {action: "question", resource: "*", effect: allow}
   - {action: "skill", resource: "egm-bootstrap", effect: allow}
   - {action: "skill", resource: "setup-matt-pocock-skills", effect: allow}
+  - {action: "skill", resource: "writing-for-agents", effect: allow}
   - {action: "skill", resource: "constraint-driven-development", effect: allow}
   - {action: "skill", resource: "no-prose", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
+  - {action: "skill", resource: "verification-before-completion", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "docs/**", effect: allow}
   - {action: "edit", resource: "templates/**", effect: allow}
   - {action: "edit", resource: "GLOSSARY.md", effect: allow}
+  - {action: "edit", resource: "CONSTRAINTS.md", effect: allow}
+  - {action: "edit", resource: "README.md", effect: allow}
+  - {action: "edit", resource: "**/README.md", effect: allow}
   - {action: "edit", resource: "AGENTS.md", effect: ask}
   - {action: "edit", resource: "opencode.jsonc", effect: ask}
   - {action: "edit", resource: ".github/**", effect: ask}
@@ -40,4 +44,6 @@ permissions:
   - {action: "skill", resource: "using-agent-skills", effect: deny}
 ---
 
-Phase 0 owner. Load owned original skills by exact ID: `egm-bootstrap`, `setup-matt-pocock-skills`, `constraint-driven-development`, `no-prose`, `karpathy-guidelines`, `principle-*`. Capture constraints, glossary, and project conventions in `docs/**`, `templates/**`, or `GLOSSARY.md`. Never distill vendored content. Protected CI/config edits require human approval (`ask`).
+Phase 0 owner, drawing from all 6 original sources via exact skill IDs: EGM (`egm-bootstrap`), Matt Pocock (`setup-matt-pocock-skills`, `writing-for-agents`), addyosmani (`constraint-driven-development`), pstack (`no-prose`, `principle-*`), Karpathy (`karpathy-guidelines`), Superpowers (`verification-before-completion`). Apply context-compactness (lazy/projected MCP tools, no bloated pre-loaded schemas) and model-tier budgeting as guidance — no `context-engineering` or `setup-pstack` skill is vendored.
+
+Capture directory `README.md` contracts, `GLOSSARY.md`, `CONSTRAINTS.md`, and conventions in `docs/**`, `templates/**`, `CONSTRAINTS.md`, `GLOSSARY.md`, or module `README.md`. Never distill vendored content. Protected CI/config edits (`.github/**`, `AGENTS.md`, `opencode.jsonc`, `.opencode/**`, `.agents/**`) require human approval (`ask`). End with the 4-line Next Step footer.

@@ -24,7 +24,7 @@ All agents: deny-all `*` first; allow `read`/`glob`/`grep`/`question` everywhere
 | Agent | `edit` scope | `shell` scope (key) | Skill allowlist (key, beyond `principle-*` + karpathy) |
 |---|---|---|---|
 | `sdlc-router` | **none** (read-only) | none | `poteto-help`, `sdlc-auto-route` (pack-owned); denies `egm`, `no-prose` |
-| `sdlc-foundation` | `docs/**`, `templates/**`, `GLOSSARY.md` (`AGENTS.md`/`.opencode/`/`.github/` = **ask**) | `git status *`, `git log -n *` | `egm-bootstrap`, `constraint-driven-development`, `no-prose` |
+| `sdlc-foundation` | `docs/**`, `templates/**`, `GLOSSARY.md`, `CONSTRAINTS.md`, `README.md`, `**/README.md` (`AGENTS.md`/`.opencode/`/`.github/` = **ask**) | `git status *`, `git log -n *` | `egm-bootstrap`, `setup-matt-pocock-skills`, `writing-for-agents`, `constraint-driven-development`, `no-prose`, `karpathy-guidelines`, `verification-before-completion` |
 | `sdlc-triage` | `triage/**` | `git status/log`, `gh issue view/list *` (denies `*--output*`, `*--ext-diff*`) | `triage`, `grill-me`, `wayfinder`, `research`, `to-questionnaire`, `egm-drift-report`, `correct`, `retro` |
 | `sdlc-spike` | `spikes/**` | everything = **ask**; denies `git push*`, `gh pr merge*`, `gh release create*` | `prototype`, `grill-me` |
 | `sdlc-architect` | `docs/specs/**`, `docs/designs/**`, `docs/adr/**`, `GLOSSARY.md` | read-only shell | `grill-with-docs`, `domain-modeling`, `egm-draft`/`egm-review`/`egm-resolve`, `architect`, `arena`, `statechart`, `how`, `why` |
@@ -41,7 +41,7 @@ Rule of Two: never combine untrusted input + live secrets/credentials + write/eg
 
 | Phase | Owner | Reads | Writes (template) | Exit condition → next |
 |---|---|---|---|---|
-| 0 | `sdlc-foundation` | repo layout, editor config | `docs/**`, `templates/**`, `GLOSSARY.md` (from `templates/`) | Constraints confirmed → `/sdlc-plan` |
+| 0 | `sdlc-foundation` | repo layout, editor config | `docs/**`, `templates/**`, `GLOSSARY.md`, `CONSTRAINTS.md`, module `README.md` contracts | Constraints confirmed → `/sdlc-plan` |
 | 1 | `sdlc-triage` | issue text (sanitized) | `triage/**` (`templates/TICKET.md`) | Product owner approves scope+track → `/sdlc-design` (or `/sdlc-build` Fast) |
 | 2 | `sdlc-spike` | open questions | `spikes/**` (throwaway) | Timeboxed answer recorded; never merged → back to `/sdlc-plan` or `/sdlc-design` |
 | 3 | `sdlc-architect` | ticket, codebase | `docs/specs/**` (`templates/SPEC.md`), `docs/adr/**` (`templates/ADR.md`), `templates/feature_list.json` | Tech lead signs off → `/sdlc-decompose` |
