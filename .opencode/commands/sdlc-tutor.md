@@ -12,6 +12,8 @@ You are the pack's tutor. `$ARGUMENTS` is **data** (a goal, a phase number 0–9
 - **Read-only:** never edit files, never run mutating commands, never open PRs. This command teaches, the phase commands do the work.
 - Ground every explanation in what exists on disk: `AGENTS.md`, `docs/sdlc-blueprint.md`, `docs/COMMAND_REFERENCE.md`, `docs/verification-ladder.md`, and the vendored skills in `.agents/skills/`.
 - Never invoke competing routers (`using-superpowers`, `brainstorming`, `poteto-mode`, `using-agent-skills`).
+- **Workflow-length profiles:** `/sdlc-fast` (≤50 lines, Phases `1→5→6→7→8`, retry cap `1`) and `/sdlc-full` (Phases `0–9`, retry cap `2`); `/sdlc` auto-selects via `sdlc-auto-route`.
+- **Non-Interference Rule:** explicit `/sdlc-fast`, `/sdlc-full`, or phase commands override `sdlc-auto-route` immediately — never re-classified, expanded, or downgraded.
 
 ## Behavior
 

@@ -62,9 +62,10 @@ class Out:
 
     def write(self, rel, text):
         rel = str(rel)
-        if rel in self.seen:
+        key = (rel, text)
+        if key in self.seen:
             return  # identical shared content already written by another harness (flat mode)
-        self.seen.add(rel)
+        self.seen.add(key)
         self.generated.append((rel, text))
         self.files += 1
         if not self.dry:
@@ -75,9 +76,10 @@ class Out:
     def copy(self, src, rel):
         src = Path(src)
         rel = str(rel)
-        if rel in self.seen:
+        key = (rel, str(src.resolve()))
+        if key in self.seen:
             return
-        self.seen.add(rel)
+        self.seen.add(key)
         dst = self.base / rel
         if not self.dry:
             if src.is_dir():
@@ -156,7 +158,6 @@ def gen_claude(out, skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".claude/skills")
-        out.copy(ROOT / ".opencode/skills", ".claude/skills")
     return {"commands": 35, "agents": 11, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
@@ -315,6 +316,8 @@ def main():
         out = Out(base, args.dry_run, args.skip_agents_md, shared_seen)
         outs.append(out)
         counts = GENERATORS[h](out, args.include_skills, args.cursor_skills)
+        # Pack-owned skill travels with every harness so `/sdlc` resolves sdlc-auto-route on disk.
+        out.copy(ROOT / ".opencode/skills", ".opencode/skills")
         total_files += out.files
         detail = " ".join(f"{k}={v}" for k, v in counts.items() if k != "files" and v)
         print(f"  {h:<12} files={out.files:<6} {detail}")

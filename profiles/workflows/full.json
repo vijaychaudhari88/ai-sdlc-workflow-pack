@@ -25,7 +25,6 @@
     "egm-resolve",
     "writing-plans",
     "using-git-worktrees",
-    "subagent-driven-development",
     "create-verification-skill",
     "interrogate",
     "blast-radius",
@@ -33,5 +32,6 @@
     "shipping-and-launch",
     "observability-and-instrumentation",
     "egm-drift-report"
-  ]
+  ],
+  "human_orchestrated_only": ["subagent-driven-development"]
 }

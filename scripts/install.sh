@@ -84,7 +84,7 @@ managed_for() {
       if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
   esac
 }
-MANAGED=""
+MANAGED=" .opencode/skills"
 for h in $HARNESSES; do
   for p in $(managed_for "$h"); do
     case " $MANAGED " in *" $p "*) ;; *) MANAGED="$MANAGED $p" ;; esac
@@ -101,6 +101,7 @@ SKILLS_DST="$(root_of .agents/skills)"
 RULES_DST="$(root_of .agents/rules)"
 CMDS_DST="$(root_of .opencode/commands)"
 AGENTS_DST="$(root_of .opencode/agents)"
+OWN_SKILLS_DST="$(root_of .opencode/skills)"
 AGENTS_MD_DST="$ROOT_DIR/AGENTS.md"
 VENDOR_DST="$ROOT_DIR/vendor"
 SRC_SKILLS_COUNT="$(find "$SRC/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
@@ -162,6 +163,8 @@ case " $HARNESSES " in *" opencode "*)
   if [ -e "$1" ]; then cp -R "$@" "$CMDS_DST/"; fi
   cp -R "$SRC/.opencode/commands/addyosmani" "$CMDS_DST/"
   cp -R "$SRC/.opencode/agents"/sdlc-*.md "$AGENTS_DST/"
+  mkdir -p "$OWN_SKILLS_DST"
+  cp -R "$SRC/.opencode/skills/." "$OWN_SKILLS_DST/"
   ;;
 esac
 if [ "$NEED_PY" -eq 1 ]; then
