@@ -3,7 +3,7 @@
 OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6.7. It vendors original upstream skills, `principle-*` skills, standalone principles, slash commands, personas, playbooks, and checklists **byte-for-byte** (tracked in `VENDOR_MANIFEST.json`), then layers a single-owner, human-gated SDLC process on top:
 
 - **11 OpenCode V2 agents** (`.opencode/agents/sdlc-*.md`) with deny-first `permissions` arrays
-- **23 custom `/sdlc-*` slash commands** — one phase, one owner, one command
+- **24 custom `/sdlc-*` slash commands** (incl. `/sdlc-tutor` self-coach) — one phase, one owner, one command
 - **SHA-pinned GitHub Actions** (40-char commit SHAs, least-privilege `permissions`, `persist-credentials: false`)
 - **Deterministic local-first CI** — `./scripts/local-ci.sh`, zero secrets, zero global installs
 - **Safe Outputs outer loop** — read-only job emits schema-validated JSON; write-token job applies allowlisted actions only
@@ -15,7 +15,7 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Verbatim skills (incl. 24 `principle-*`) | **113** | `.agents/skills/` |
 | Verbatim rules docs | **8** | `.agents/rules/` |
 | Original upstream commands | **10** | `.opencode/commands/addyosmani/` |
-| Custom SDLC commands | **23** | `.opencode/commands/sdlc*.md` |
+| Custom SDLC commands | **24** | `.opencode/commands/sdlc*.md` |
 | OpenCode V2 agents | **11** | `.opencode/agents/sdlc-*.md` |
 | Deterministic scripts (7 Python + 3 shell) | **10** | `scripts/` |
 | SHA-pinned workflows | **5** | `.github/workflows/` |
@@ -46,8 +46,9 @@ Layers: 1) skills → `.agents/skills/` · 2) rules → `.agents/rules/` · 3) c
 | `/sdlc-review`, `/sdlc-blast-radius` | 7 | `sdlc-review` | **Engineer**; author ≠ approver |
 | `/sdlc-deploy` | 8 | `sdlc-release` | **Release manager**; flags + rollback |
 | `/sdlc-operate` | 9 | `sdlc-sre` | **On-call**; Rung 1 read-only RCA |
+| `/sdlc-tutor` | Self-teach | `sdlc-router` | none — explains stage/why/next, never edits |
 
-Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (track shortcuts), and 10 reference-only `/addyosmani/*` commands.
+Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (track shortcuts), and 10 `/addyosmani/*` commands (4 ready, 6 reference-only pending `agent-skills:*` vendoring).
 
 ## CI Workflows (SHA-Pinned)
 
@@ -61,6 +62,9 @@ Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (trac
 
 ## Read Next
 
+- **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** — start here: 5-minute quick start, mental model, track decision table, end-to-end walkthrough
+- **[docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md)** — AI-agent operating manual: phase contract, permission table, handoff artifacts, self-teaching footer
+- **[docs/COMMAND_REFERENCE.md](docs/COMMAND_REFERENCE.md)** — all 24 `/sdlc*` + 10 `/addyosmani/*` commands and the 15-row cheat sheet
 - [AGENTS.md](AGENTS.md) — operating contract, routing table, hard safety invariants
 - [SECURITY.md](SECURITY.md) — Rule of Two, isolation, telemetry opt-out, vendored-script caution
 - [docs/](docs/) — [architecture](docs/architecture.md) · [installation](docs/installation.md) · [security & permissions](docs/security-and-permissions.md) · [verification ladder](docs/verification-ladder.md) · [adoption stacks](docs/adoption-stacks.md) · [blueprint](docs/sdlc-blueprint.md)
@@ -72,7 +76,8 @@ Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (trac
 
 - [x] **Step 1** — Environment/schema discovery and architecture decisions
 - [x] **Step 2 / 2b** — Command smoke test, verbatim vendoring, foundation scaffold
-- [x] **Step 3** — `AGENTS.md`, 11 SDLC agents, 23 `/sdlc-*` commands (clean-profile verified)
+- [x] **Step 3** — `AGENTS.md`, 11 SDLC agents, `/sdlc-*` commands (clean-profile verified)
 - [x] **Step 4** — 10 scripts, evals, local-first CI, 4-layer `install.sh`, opt-in `lefthook.yml`
 - [x] **Step 5** — 5 SHA-pinned workflows, `docs/` guides, README v1.0
 - [x] **Step 6** — Initial commit, `gh repo create vijaychaudhari88/ai-sdlc-workflow-pack`, push
+- [x] **Step 7** — `docs/USER_GUIDE.md`, `docs/AGENT_GUIDE.md`, `docs/COMMAND_REFERENCE.md`, `/sdlc-tutor` (24 commands)

@@ -111,8 +111,8 @@ def main():
             errors.append(f"agent parse error {p.name}: {exc}")
     # Our commands
     cmd_files = sorted(CMDS.glob("sdlc*.md"))
-    if len(cmd_files) != 23:
-        errors.append(f"expected 23 /sdlc* commands, found {len(cmd_files)}")
+    if len(cmd_files) != 24:
+        errors.append(f"expected 24 /sdlc* commands, found {len(cmd_files)}")
     for p in cmd_files:
         try:
             fm, body = frontmatter(p)

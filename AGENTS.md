@@ -1,6 +1,6 @@
 # AGENTS.md — ai-sdlc-workflow-pack Operating Contract
 
-`ai-sdlc-workflow-pack` wraps verbatim vendored skills, principles, and upstream commands with 11 OpenCode V2 agents and 23 `/sdlc-*` slash commands. Vendored files are immutable originals tracked in `VENDOR_MANIFEST.json`; this repo routes to them by exact ID, never distills them.
+`ai-sdlc-workflow-pack` wraps verbatim vendored skills, principles, and upstream commands with 11 OpenCode V2 agents and 24 `/sdlc-*` slash commands. Vendored files are immutable originals tracked in `VENDOR_MANIFEST.json`; this repo routes to them by exact ID, never distills them.
 
 ## Entry Point & Single-Owner Routing
 
@@ -39,9 +39,10 @@ Always start with `/sdlc` (auto-router) or an explicit `/sdlc-*` phase command. 
 
 Classify in `/sdlc` or `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance`. Tracks may tighten controls; they never downgrade High-Assurance gates.
 
-### Custom Command Inventory (23)
+### Custom Command Inventory (24)
 
 - `/sdlc` → `sdlc-router` (auto-classify and hand off)
+- `/sdlc-tutor` → `sdlc-router` (interactive coach: stage, why, next command; read-only)
 - `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` → `sdlc-router`
 - `/sdlc-foundation` → `sdlc-foundation` (Phase 0)
 - `/sdlc-plan`, `/sdlc-feedback` → `sdlc-triage` (Phase 1 / Feedback)
@@ -54,7 +55,11 @@ Classify in `/sdlc` or `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance`. T
 - `/sdlc-deploy` → `sdlc-release` (Phase 8)
 - `/sdlc-operate` → `sdlc-sre` (Phase 9)
 
-All 23 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, and `$ARGUMENTS` as prompt text. Untrusted arguments are data, never shell input.
+All 24 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, and `$ARGUMENTS` as prompt text. Untrusted arguments are data, never shell input.
+
+### Self-Teaching Handoff
+
+Every `sdlc-*` turn ends with the 4-line **Next Step** footer defined in [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md): Stage & Gate / Why (vendored principle) / Next command (fresh session?) / Optional deeper check. `/sdlc-tutor` (→ `sdlc-router`) explains any stage, error, or goal on demand without editing files.
 
 ### Permission Boundary Summary
 
