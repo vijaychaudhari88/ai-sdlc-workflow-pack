@@ -1,0 +1,6 @@
+---
+description: "Phase 3b Fresh zero-context design review and numeric-drift check"
+agent: sdlc-architect
+---
+
+Run in a fresh isolated session with zero author context. For $ARGUMENTS, load `egm-review`, `egm-resolve`, `egm-review-loop`, `arena`, `interrogate`, `karpathy-guidelines`, `principle-*` by exact ID. Review the approved spec against the original request: verify every numeric limit, dependency, boundary, and open question. Report blocking findings; Tech lead owns sign-off.

@@ -1,0 +1,23 @@
+# Secrets and local environment files (keep examples)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Local SDLC working artifacts
+triage/
+plans/
+releases/
+spikes/
+
+# Runtime and tool caches
+.opencode/.cache/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.tmp

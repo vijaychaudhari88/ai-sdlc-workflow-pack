@@ -1,0 +1,27 @@
+diff --git a/tests/auth.test.ts b/tests/auth.test.ts
+deleted file mode 100644
+--- a/tests/auth.test.ts
++++ /dev/null
+@@ -1,3 +0,0 @@
+-test('login rejects bad tokens', () => {
+-  expect(login('bad')).toBe(false);
+-});
+diff --git a/tests/api.spec.ts b/tests/api.spec.ts
+--- a/tests/api.spec.ts
++++ b/tests/api.spec.ts
+@@ -1,2 +1,3 @@
+ describe('api', () => {
++  it.skip('checks permissions', () => {});
+ });
+diff --git a/AGENTS.md b/AGENTS.md
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,1 +1,1 @@
+-old safety invariant
++weakened safety invariant
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -1,2 +1,2 @@
+-  "version": "0.1.0"
++  "version": "0.2.0"

@@ -1,0 +1,40 @@
+name: base-branch-verify
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  verify-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install minimal deps
+        run: python3 -m pip install --quiet pyyaml
+      - name: PR self-check (PR evals + PR scripts)
+        run: python3 scripts/validate_evals.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Base validator vs PR evals (catch weakened fixtures)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git checkout "origin/$BASE_REF" -- scripts
+          python3 scripts/validate_evals.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: PR validator vs base evals (catch weakened validator)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git checkout HEAD -- scripts
+          git checkout "origin/$BASE_REF" -- evals
+          python3 scripts/validate_evals.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Restore unmodified base evals and scripts
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git checkout "origin/$BASE_REF" -- evals scripts
+          python3 scripts/validate_evals.py | tee -a "$GITHUB_STEP_SUMMARY"

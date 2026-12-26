@@ -1,0 +1,2007 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "egm": {
+      "repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f"
+    },
+    "mattpocock": {
+      "repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194"
+    },
+    "superpowers": {
+      "repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
+    },
+    "pstack": {
+      "repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7"
+    },
+    "addyosmani": {
+      "repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08"
+    },
+    "karpathy": {
+      "repo": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "commit_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2"
+    }
+  },
+  "entries": [
+    {
+      "kind": "agent-persona",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "agents/accessibility-auditor.md",
+      "dest_paths": [
+        "vendor/agents/addyosmani/accessibility-auditor.md"
+      ],
+      "sha256": "79ddf173a26fc6ec99b94e2d5d0044232a23351b694b27a4572255c1071904b0"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "agents/code-reviewer.md",
+      "dest_paths": [
+        "vendor/agents/addyosmani/code-reviewer.md"
+      ],
+      "sha256": "4efbd53e08e57291cc2869865be809897fbe598767600118ec687d00a557fff4"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "agents/security-auditor.md",
+      "dest_paths": [
+        "vendor/agents/addyosmani/security-auditor.md"
+      ],
+      "sha256": "66a3f68f1c691b600ddb44e88afb138e239d0572df37be84e1f9a427c887dd0a"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "agents/test-engineer.md",
+      "dest_paths": [
+        "vendor/agents/addyosmani/test-engineer.md"
+      ],
+      "sha256": "a7a0b33ec3294da8fb4ee02ed28c665056bafa48982930fe551dcfadda9117af"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "agents/web-performance-auditor.md",
+      "dest_paths": [
+        "vendor/agents/addyosmani/web-performance-auditor.md"
+      ],
+      "sha256": "b1ef6264f798d4ff9dc6c15b073f94ba5c78defb63ad3b477a1744248bead24b"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/bootstrap_orchestrator.md",
+      "dest_paths": [
+        "vendor/agents/egm/bootstrap_orchestrator.md"
+      ],
+      "sha256": "28f24717be88d9544411b8af209ea562c8ccc90739dfa056103376cbe0e285e9"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/codebase_details.md",
+      "dest_paths": [
+        "vendor/agents/egm/codebase_details.md"
+      ],
+      "sha256": "59b92f8c96f6a692db8caccd258f2944a3351080b09a3ecc134d4a4806b307b5"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/comprehension.md",
+      "dest_paths": [
+        "vendor/agents/egm/comprehension.md"
+      ],
+      "sha256": "47165050f363e456908cd587adf62dd68e42eb96da92f7e109610fea6c74a0d5"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/design_critic.md",
+      "dest_paths": [
+        "vendor/agents/egm/design_critic.md"
+      ],
+      "sha256": "9b29855cb542334f1750373fe677462ba11dc82a58140dc753d6378c8e70adf4"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/implementation_readiness.md",
+      "dest_paths": [
+        "vendor/agents/egm/implementation_readiness.md"
+      ],
+      "sha256": "1eaf203a1ebdd6d5dabcd854ce19eba9732cb2afd3e6658e9e79840c8617a703"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/inventive_catalyst.md",
+      "dest_paths": [
+        "vendor/agents/egm/inventive_catalyst.md"
+      ],
+      "sha256": "05ffee9ae2af747ef49e867d9def082e463fdd1f016e9cacf7851a6967d71d3f"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/structural.md",
+      "dest_paths": [
+        "vendor/agents/egm/structural.md"
+      ],
+      "sha256": "506d84c9e8717d3e60f217385434915213adcbdb44ea345a59ae7808df46efca"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/style.md",
+      "dest_paths": [
+        "vendor/agents/egm/style.md"
+      ],
+      "sha256": "b27ea869983aa6f1e45d184fe96caf7c9df653aaf15a268a1acf671a2078b17d"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/synthesizer.md",
+      "dest_paths": [
+        "vendor/agents/egm/synthesizer.md"
+      ],
+      "sha256": "ec6f861511463b87cc46fb27ebef61b4d443dae72b1508c119116db68ae685ff"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "agents/zoom_out.md",
+      "dest_paths": [
+        "vendor/agents/egm/zoom_out.md"
+      ],
+      "sha256": "8e4b797de90b3251ecd77b911ea19aebea47199bf11f9e479e4f888d248f4731"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "agents/comment-sicko.md",
+      "dest_paths": [
+        "vendor/agents/pstack/comment-sicko.md"
+      ],
+      "sha256": "185b755bd3217b3b4d17e865e085c39b4adc5e6f3897043d09c593bd6a8f7250"
+    },
+    {
+      "kind": "agent-persona",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "agents/poteto-agent.md",
+      "dest_paths": [
+        "vendor/agents/pstack/poteto-agent.md"
+      ],
+      "sha256": "979f18abd000d185a0b4c41a2a4111c0910596a7f5c81cbb571885bc721b2bf7"
+    },
+    {
+      "kind": "automation",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "automations",
+      "dest_paths": [
+        "vendor/automations/pstack"
+      ],
+      "sha256": "370779c0da758a1329c5e68f857b8e52f3c692662e928e520699bca59a8d6dcb"
+    },
+    {
+      "kind": "checklist",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "references/accessibility-checklist.md",
+      "dest_paths": [
+        "vendor/checklists/addyosmani/accessibility-checklist.md"
+      ],
+      "sha256": "290870b5d6b00d4e359c28c0fb98ea5ac625cd651bde3cbe276d61a39e69d743"
+    },
+    {
+      "kind": "checklist",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "references/observability-checklist.md",
+      "dest_paths": [
+        "vendor/checklists/addyosmani/observability-checklist.md"
+      ],
+      "sha256": "25fcd0e854596a5ab6f11b002050d245bf78f5ae0fcbd1df699b89451ae0e1e8"
+    },
+    {
+      "kind": "checklist",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "references/performance-checklist.md",
+      "dest_paths": [
+        "vendor/checklists/addyosmani/performance-checklist.md"
+      ],
+      "sha256": "ce946457d4a502846e781a2747cf6af50bcc79b1957a66dc024f50557e8982e1"
+    },
+    {
+      "kind": "checklist",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "references/security-checklist.md",
+      "dest_paths": [
+        "vendor/checklists/addyosmani/security-checklist.md"
+      ],
+      "sha256": "f3b3c226fad0c11df5c2e4f658c045064954ced9b5dca460ea92a0c33babf8d0"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/a11y.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/a11y.md",
+        ".opencode/commands/addyosmani/a11y.md"
+      ],
+      "sha256": "4eaf65abe6fd6a7f8bee1a2947b1bcb025dda833f7aaa1099ac5c6c1342f7ef5"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/build.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/build.md",
+        ".opencode/commands/addyosmani/build.md"
+      ],
+      "sha256": "07396ac47bc7f53db9ec2458bcc73f165b16a1d94422f088495facf9aa796b32"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/code-simplify.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/code-simplify.md",
+        ".opencode/commands/addyosmani/code-simplify.md"
+      ],
+      "sha256": "364854b841135f59065e2b81d5eefe8ec6166d25e3c4e906683688b1d001df49"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/constraints.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/constraints.md",
+        ".opencode/commands/addyosmani/constraints.md"
+      ],
+      "sha256": "fc4f472b2f4c2725a28a2c805cdcfc02a51a383b631b0455bbc4936093fb725a"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/plan.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/plan.md",
+        ".opencode/commands/addyosmani/plan.md"
+      ],
+      "sha256": "e7a2a5e61b29c4f23bdf48ec12db8c64c90e70d0fd69185cc9a62714149a673f"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/review.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/review.md",
+        ".opencode/commands/addyosmani/review.md"
+      ],
+      "sha256": "1db63de098a1500f9e2e80c902a52b73a501630bd9ed44880b1318f25c607461"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/ship.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/ship.md",
+        ".opencode/commands/addyosmani/ship.md"
+      ],
+      "sha256": "16c632ef577f1942e7f819c944b1c60c18b3302430428912f22b7e6b12bff3ec"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/spec.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/spec.md",
+        ".opencode/commands/addyosmani/spec.md"
+      ],
+      "sha256": "89bf32226f6ad924c6f51aa8a225eb8b2aecd266f53489f2e2681a46b92f33ed"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/test.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/test.md",
+        ".opencode/commands/addyosmani/test.md"
+      ],
+      "sha256": "6655d78484ff0457ce3f249ecf30448dd42b3ea3529e89399c2c789fd0f52f51"
+    },
+    {
+      "kind": "command",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/commands/webperf.md",
+      "dest_paths": [
+        "vendor/commands/addyosmani/webperf.md",
+        ".opencode/commands/addyosmani/webperf.md"
+      ],
+      "sha256": "ad8ab43ce3e9e1757ae47856e8e943d16b010612f935f78d139ae4dfe5644215"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/authoring-a-skill.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/authoring-a-skill.md"
+      ],
+      "sha256": "f1ab77d669e3b910fd94b20333b570a0d4c86ea457d01d5ed8d7ed6abb378d58"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/autonomous-run.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/autonomous-run.md"
+      ],
+      "sha256": "ff003348336b2a6b18c96e0e86cc6531847f207800c473c381c1daf1ec37d5cd"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/autopilot-full.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/autopilot-full.md"
+      ],
+      "sha256": "2a8856b7e11590f6faba87c11520e0a20f46c78dbfdaac5eceab48ea308bf787"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/autopilot-stack.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/autopilot-stack.md"
+      ],
+      "sha256": "3dc6961df12a74a917571c21de482b42939b728cb4879d1852c51fd9fbabd152"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/babysit.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/babysit.md"
+      ],
+      "sha256": "06fed1fa997c8899d7365fb0f21c0177084fcb8d0561841d2eca753660f63a85"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/bug-fix.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/bug-fix.md"
+      ],
+      "sha256": "eef68686ea0128d36979c39ce88f5cd5c248eb4e58f1ca3229692b9902961170"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/eval.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/eval.md"
+      ],
+      "sha256": "bec8496f895b725ba9b6d207fe16a51518f1dc8f56fd7fb128425e72962e3eff"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/feature.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/feature.md"
+      ],
+      "sha256": "beb7b527049eab12052deac8a32e6ee7f6cf26e7ebffb3c3f5d6cead1ec7df7e"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/hillclimb.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/hillclimb.md"
+      ],
+      "sha256": "a1d71e026d648991646533539939641f33508d5a02340f5041482ddd58116216"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/investigation.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/investigation.md"
+      ],
+      "sha256": "1009fdb6596a9c06cb93e224ec86bfb60226f2c603474c968a4f2c2983e96a69"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/multi-phase-plan.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/multi-phase-plan.md"
+      ],
+      "sha256": "98e0ed1acc5410fd23ed52cc399346c7c3f83f9f6f7068f8cc52d95ff84ab653"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/opening-a-pr.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/opening-a-pr.md"
+      ],
+      "sha256": "a14cf04833cd6a3eb899fb8814759c937294d0faa3da1ef09d568f45002026b4"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/pause-safely.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/pause-safely.md"
+      ],
+      "sha256": "77968cfe5f4a71a8cd33e0ae8ffcdbd88dd693a212c240457773e6c40c96c21d"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/perf-issue.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/perf-issue.md"
+      ],
+      "sha256": "0eb3130e34798cdc0971eb1b3582856cb81023ccab0abeb64301458660be15a1"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/prototype.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/prototype.md"
+      ],
+      "sha256": "7aa1f52c691c3d46d5afc527b23f90977fce869ce33573c73c81a4c7f0cde962"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/refactoring.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/refactoring.md"
+      ],
+      "sha256": "f11ff3c3ff0ea09d3ce2db0a3c11be3a3c11c279c04b83324723d0e0f984755b"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/runtime-forensics.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/runtime-forensics.md"
+      ],
+      "sha256": "79634d9bbc1a6fef3fa5c852c1c723d525f7fab45568e9637121e4afc058405f"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/session-pickup.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/session-pickup.md"
+      ],
+      "sha256": "a4e10170471e6227d2c242b9111049731f3bb04debe055af335ba0a5f68058ac"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/shipping.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/shipping.md"
+      ],
+      "sha256": "486a6211859eeacfc9a85c7a9d2632b7dddecad189a6b2551212ef274ef1d85c"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/trace-forensics.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/trace-forensics.md"
+      ],
+      "sha256": "a2d5e20b544835755407b9bdd945e2b595d2e5f826b44c438cbadf92e7efd797"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/visual-parity.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/visual-parity.md"
+      ],
+      "sha256": "950ca51999a6454c98eee6bcbc3d1bbe501a4e3a5d5439b6f6ddc378991b256c"
+    },
+    {
+      "kind": "playbook",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode/playbooks/worktree-cleanup.md",
+      "dest_paths": [
+        "vendor/playbooks/pstack/worktree-cleanup.md"
+      ],
+      "sha256": "2d4d3dcc9e4ddff4770c5f2a254c7915e6bbed968861cfa0c3c45bd04f99b3a5"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": ".claude/rules/skills-contributing.md",
+      "dest_paths": [
+        "vendor/principles/addyosmani/skills-contributing.md",
+        ".agents/rules/skills-contributing.md"
+      ],
+      "sha256": "6f8ff659388c3b957322ac46f788ff16d996e5c751f71a6c1e59e4761c437bbd"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": ".cursor-plugin/rules/egm.mdc",
+      "dest_paths": [
+        "vendor/principles/egm/egm.mdc",
+        ".agents/rules/egm.mdc"
+      ],
+      "sha256": "3e8eac2434861ecb691d8a0adc4a0167423951d33c4589b3ac9f90a7e17c6353"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": ".windsurf/rules/egm.md",
+      "dest_paths": [
+        "vendor/principles/egm/egm.md",
+        ".agents/rules/egm.md"
+      ],
+      "sha256": "f39b588de078763c1d25c6e6cb4a119b0d65f927fe20214fb6cce36c6331b959"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "karpathy",
+      "source_repo": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "commit_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "source_path": ".cursor/rules/karpathy-guidelines.mdc",
+      "dest_paths": [
+        "vendor/principles/karpathy/karpathy-guidelines.mdc",
+        ".agents/rules/karpathy-guidelines.mdc"
+      ],
+      "sha256": "259cf32ac1a493b7bf863992bbb968079a2b6ffdce99dad092ec6f4e2764717d"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "karpathy",
+      "source_repo": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "commit_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "source_path": "CLAUDE.md",
+      "dest_paths": [
+        "vendor/principles/karpathy/CLAUDE.md",
+        ".agents/rules/CLAUDE.md"
+      ],
+      "sha256": "694a2d721e41c385f3db492838c23299826df5ba9809e3b0721aac70021e196a"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "karpathy",
+      "source_repo": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "commit_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "source_path": "CURSOR.md",
+      "dest_paths": [
+        "vendor/principles/karpathy/CURSOR.md",
+        ".agents/rules/CURSOR.md"
+      ],
+      "sha256": "ef0850c959524000801ce8ea6b8393b00196cb502ff407fb4a449b45e15ae937"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "karpathy",
+      "source_repo": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "commit_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "source_path": "skills/karpathy-guidelines/SKILL.md",
+      "dest_paths": [
+        "vendor/principles/karpathy/karpathy-guidelines/SKILL.md",
+        ".agents/rules/karpathy-guidelines/SKILL.md"
+      ],
+      "sha256": "6e22cc54cb02a5e98ae42d06d9d7292db0c1b43894831b32879beb0166b2aea7"
+    },
+    {
+      "kind": "principle-doc",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "docs/guide/08-principles.md",
+      "dest_paths": [
+        "vendor/principles/pstack/08-principles.md",
+        ".agents/rules/08-principles.md"
+      ],
+      "sha256": "0b26b85292f0c09768abe727c9e92987dbf81f5b439a4871034c2fd1c4cb1723"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-attack-the-premise",
+      "dest_paths": [
+        ".agents/skills/principle-attack-the-premise"
+      ],
+      "sha256": "8247607eddf184e93da04d666131c069ab64ae58c5b439d66533d2e0cd23b716"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-boundary-discipline",
+      "dest_paths": [
+        ".agents/skills/principle-boundary-discipline"
+      ],
+      "sha256": "883ae4cd417f71a921fad3c97d43ee300c8fdc21e7b2ac93fca5d6ebf8dd88cb"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-build-the-lever",
+      "dest_paths": [
+        ".agents/skills/principle-build-the-lever"
+      ],
+      "sha256": "99da553452c76126b2041e4cce3c2210a3c913d44303dbfc23a4debaf9450dab"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-encode-lessons-in-structure",
+      "dest_paths": [
+        ".agents/skills/principle-encode-lessons-in-structure"
+      ],
+      "sha256": "1f4ea0f830c5730c0516017dafdebe76d3f8dcff5534d3c80ee3bf9dbf7b73e6"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-exhaust-the-design-space",
+      "dest_paths": [
+        ".agents/skills/principle-exhaust-the-design-space"
+      ],
+      "sha256": "e9d7f5020b9ef9325f52b866d8d944741732ffe9c08f5b606ea6d0ad9e256755"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-experience-first",
+      "dest_paths": [
+        ".agents/skills/principle-experience-first"
+      ],
+      "sha256": "977d921716ca2e556386e6bfc3da284588ba9f294578b931a51c1eb932e49b6e"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-explain-the-number",
+      "dest_paths": [
+        ".agents/skills/principle-explain-the-number"
+      ],
+      "sha256": "2dbbf3295e8882b8f52c33a762dd595e12839f63e95bf2135ba54c33de7d0626"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-fix-root-causes",
+      "dest_paths": [
+        ".agents/skills/principle-fix-root-causes"
+      ],
+      "sha256": "b73f073ddf94b8a98da7dd968f9b5125511da1df989d83a8a4c8d1df5de4c7c8"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-foundational-thinking",
+      "dest_paths": [
+        ".agents/skills/principle-foundational-thinking"
+      ],
+      "sha256": "2e616d5629d78c5d2b6bcd1a34f0ce0db889f412bd8dc60fe169624e4c857d0f"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-guard-the-context-window",
+      "dest_paths": [
+        ".agents/skills/principle-guard-the-context-window"
+      ],
+      "sha256": "cdbffed62d6e1d53104873fca051b27239baa9b03dbc5334cc3e72ea83760f83"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-laziness-protocol",
+      "dest_paths": [
+        ".agents/skills/principle-laziness-protocol"
+      ],
+      "sha256": "6decee2b4379c11a39642b0217ebbb530b991cac0dddadf64bdb6d6f0d0aeb1e"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-make-operations-idempotent",
+      "dest_paths": [
+        ".agents/skills/principle-make-operations-idempotent"
+      ],
+      "sha256": "7fc3f1a379e45bb75cbc39c3a7376c79b01623ab66c5cddfc69dc3aa0f0b9449"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-migrate-callers-then-delete-legacy-apis",
+      "dest_paths": [
+        ".agents/skills/principle-migrate-callers-then-delete-legacy-apis"
+      ],
+      "sha256": "426dc3bd9aa16f230435917c9c18f2f807f42690eb399ddbc8fcdac379d94e46"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-minimize-reader-load",
+      "dest_paths": [
+        ".agents/skills/principle-minimize-reader-load"
+      ],
+      "sha256": "3ce5f30b3fd0f468f3942a8ddd4adfa5a95a966fd3f00947cc88a0ffb514b905"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-model-the-domain",
+      "dest_paths": [
+        ".agents/skills/principle-model-the-domain"
+      ],
+      "sha256": "da6249b9bbeeab1cd3121a3e9da93afad78df31f19c0269e937b7a1df09eda06"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-never-block-on-the-human",
+      "dest_paths": [
+        ".agents/skills/principle-never-block-on-the-human"
+      ],
+      "sha256": "cd7629eb704fa2498cf0571e58d00a74539bfe823a438995e06d67ff05ef497c"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-outcome-oriented-execution",
+      "dest_paths": [
+        ".agents/skills/principle-outcome-oriented-execution"
+      ],
+      "sha256": "60f6d1a8cd883552300e0a09082b0994384f20cbcc8c9fbf2ccbc0b778e244ea"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-prove-it-works",
+      "dest_paths": [
+        ".agents/skills/principle-prove-it-works"
+      ],
+      "sha256": "6b8cb78358692d4a89ed278de466e590fb22511c4df1fb4b88b1c59a3d3be54f"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-redesign-from-first-principles",
+      "dest_paths": [
+        ".agents/skills/principle-redesign-from-first-principles"
+      ],
+      "sha256": "3f6927dca31ead47a61063ad096d984095db9501b97c86aa5d0c84dff0cc6ed4"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-separate-before-serializing-shared-state",
+      "dest_paths": [
+        ".agents/skills/principle-separate-before-serializing-shared-state"
+      ],
+      "sha256": "d21d58ca23ca837ef94f93c6d0d7d6647495c680afad0fc05a03d950b1845885"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-sequence-verifiable-units",
+      "dest_paths": [
+        ".agents/skills/principle-sequence-verifiable-units"
+      ],
+      "sha256": "a45fa592a4871e33c097be8c062ce1e895ea4905b9ed889e7d3717e970a497b2"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-subtract-before-you-add",
+      "dest_paths": [
+        ".agents/skills/principle-subtract-before-you-add"
+      ],
+      "sha256": "a8a3552d69233ac81f89d6e23a5d41fc8e5aaf9f9340fd97f18cb62536b4725c"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-test-behavior-not-implementation",
+      "dest_paths": [
+        ".agents/skills/principle-test-behavior-not-implementation"
+      ],
+      "sha256": "0b436fc397a24b127e26f9db296517f1fd5c2d4ee110dcead633b52f78ef2254"
+    },
+    {
+      "kind": "principle-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/principle-type-system-discipline",
+      "dest_paths": [
+        ".agents/skills/principle-type-system-discipline"
+      ],
+      "sha256": "5fb7002fbacc549dfca0e7bc86f37d09dd6976f79ac2999b69fdb06f7fdcb9d4"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/accessibility-engineering",
+      "dest_paths": [
+        ".agents/skills/accessibility-engineering"
+      ],
+      "sha256": "9e7325a8fa085626e4bd459498293431cba202a064dcf6250942f49ed8ae475e"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/ci-cd-and-automation",
+      "dest_paths": [
+        ".agents/skills/ci-cd-and-automation"
+      ],
+      "sha256": "8d7a53d810223af93c5e5d6b7fe30e49abc760e11134849a6cd4ad7b727ba2e1"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/constraint-driven-development",
+      "dest_paths": [
+        ".agents/skills/constraint-driven-development"
+      ],
+      "sha256": "c8e379a9fbcde02f2efa24c15fe535814ca41032e370e6c362f3e03bc7573c68"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/deprecation-and-migration",
+      "dest_paths": [
+        ".agents/skills/deprecation-and-migration"
+      ],
+      "sha256": "1cc07f3ce6b9f128cb746bd20f15e9197c4a2b7bf6a6fe53463e0e00a36bbc54"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/frontend-ui-engineering",
+      "dest_paths": [
+        ".agents/skills/frontend-ui-engineering"
+      ],
+      "sha256": "90c4d59a0688d95873431aa6ed2c4b428578ee5923e4c8061a4afa11c80e2ee6"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/observability-and-instrumentation",
+      "dest_paths": [
+        ".agents/skills/observability-and-instrumentation"
+      ],
+      "sha256": "3720071b84c8ee80bd5649dbc66da14a5a7b94262c672ca56bcb5b7480b463c4"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/performance-optimization",
+      "dest_paths": [
+        ".agents/skills/performance-optimization"
+      ],
+      "sha256": "64374f391b405b10ade944ee223c1145942f1dd3ef088d5502da5c7d0d6a0a97"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/security-and-hardening",
+      "dest_paths": [
+        ".agents/skills/security-and-hardening"
+      ],
+      "sha256": "c63bd277409dea8d7fc37112a5f0b7dd8883441966a95c1a1888ab10fc1c46b7"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/shipping-and-launch",
+      "dest_paths": [
+        ".agents/skills/shipping-and-launch"
+      ],
+      "sha256": "2c9606fb7551871896280b9ab2fcc4349bfabeefd7284fe920dc788fcd026d59"
+    },
+    {
+      "kind": "skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/using-agent-skills",
+      "dest_paths": [
+        ".agents/skills/using-agent-skills"
+      ],
+      "sha256": "741fa4facdd7970231184d621f4c5eaa5c52dedc3cf53e87b25f9daf4873d2cc"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "openai/skills/egm-in-chat",
+      "dest_paths": [
+        ".agents/skills/egm-in-chat"
+      ],
+      "sha256": "318038aea1ac755f1f7ea1fbcd3b9db1abf1c29519dd55667f10379bc74aab41"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm",
+      "dest_paths": [
+        ".agents/skills/egm"
+      ],
+      "sha256": "f2425b06f400a2154c6c2f948a112e593fea2bf37f2509f5c621760cd56df815"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-bootstrap",
+      "dest_paths": [
+        ".agents/skills/egm-bootstrap"
+      ],
+      "sha256": "0f495eda225f9fbdc085762b356ba71537ffbf3f6f8c93acd9972093c66378e5"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-brainstorm",
+      "dest_paths": [
+        ".agents/skills/egm-brainstorm"
+      ],
+      "sha256": "345510fda1243aa05d7220f2b17fce10f71b016e96e8c6c01f1ea9da864db672"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-draft",
+      "dest_paths": [
+        ".agents/skills/egm-draft"
+      ],
+      "sha256": "33ee549b066991ddd7aaec5b8162a510ae00d231743cc1d988557c8dce3d588e"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-drift-report",
+      "dest_paths": [
+        ".agents/skills/egm-drift-report"
+      ],
+      "sha256": "614e7c7c12440b166dae9b95eeeafd8f2fe4354ca79e1a613398a528a17de619"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-lite",
+      "dest_paths": [
+        ".agents/skills/egm-lite"
+      ],
+      "sha256": "df58bc38e3f0e49720880ffbfb6f75abf874563e1b3b93dbccdc245fd06ae6cc"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-resolve",
+      "dest_paths": [
+        ".agents/skills/egm-resolve"
+      ],
+      "sha256": "07c3da21c9b6c504ac6e6c15b974eb4344ed4b198655fe55504b030561a14374"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-review",
+      "dest_paths": [
+        ".agents/skills/egm-review"
+      ],
+      "sha256": "c63582397f2699f9474b4b7f6e6976c92bb9f0860b3e61cb6e371be3270e76c9"
+    },
+    {
+      "kind": "skill",
+      "pack": "egm",
+      "source_repo": "https://github.com/google/elephant-goldfish-model",
+      "commit_sha": "b60338cdfbccfd2783ada25473513f3b2a20ac5f",
+      "source_path": "skills/egm-review-loop",
+      "dest_paths": [
+        ".agents/skills/egm-review-loop"
+      ],
+      "sha256": "7e5df5503b906ebc9d9278db25cb47a1e61896247e2bbe46b763fc3e4f49a1f7"
+    },
+    {
+      "kind": "skill",
+      "pack": "karpathy",
+      "source_repo": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "commit_sha": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "source_path": "skills/karpathy-guidelines",
+      "dest_paths": [
+        ".agents/skills/karpathy-guidelines"
+      ],
+      "sha256": "e64131803b0a34b8c39afc11338a74f8305cf8f69f750620bdf6cb38f6865c52"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/codebase-design",
+      "dest_paths": [
+        ".agents/skills/codebase-design"
+      ],
+      "sha256": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/domain-modeling",
+      "dest_paths": [
+        ".agents/skills/domain-modeling"
+      ],
+      "sha256": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/grill-with-docs",
+      "dest_paths": [
+        ".agents/skills/grill-with-docs"
+      ],
+      "sha256": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/improve-codebase-architecture",
+      "dest_paths": [
+        ".agents/skills/improve-codebase-architecture"
+      ],
+      "sha256": "ba3c687d1f7e318ce14494332edac52d2ee8acc79ed5026b2772ee2fbc4212d3"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/prototype",
+      "dest_paths": [
+        ".agents/skills/prototype"
+      ],
+      "sha256": "3401d13909707b567ebffae8759651699929ab1a4a771b71a2de9730712c6361"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/research",
+      "dest_paths": [
+        ".agents/skills/research"
+      ],
+      "sha256": "7662666af51f8b1672ed7d88360d4b82656da21bb7b11c49e956eeb3036b85d5"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/retro",
+      "dest_paths": [
+        ".agents/skills/retro"
+      ],
+      "sha256": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/setup-matt-pocock-skills",
+      "dest_paths": [
+        ".agents/skills/setup-matt-pocock-skills"
+      ],
+      "sha256": "9374516d587925001361f819bf849fbd023255deaf8b0b33d1e26fc2f1b50d05"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/to-tickets",
+      "dest_paths": [
+        ".agents/skills/to-tickets"
+      ],
+      "sha256": "47fd8213fdeb06518742443d9acee53deeded22572a88d8528dfca523234503b"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/triage",
+      "dest_paths": [
+        ".agents/skills/triage"
+      ],
+      "sha256": "4342a07c9ebe0696713ec93a883c46e56503a587a34d824fabab5ca61e3bdfbb"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/wayfinder",
+      "dest_paths": [
+        ".agents/skills/wayfinder"
+      ],
+      "sha256": "06a01b840b54691c52a158e4f6da070eb7442743c6c7bb202ad39b5ccf312c10"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/wizard",
+      "dest_paths": [
+        ".agents/skills/wizard"
+      ],
+      "sha256": "54d1fd71fbe6492a4c9ad929804cbccb4ba26564229b47d5b29e321513aced41"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/productivity/grill-me",
+      "dest_paths": [
+        ".agents/skills/grill-me"
+      ],
+      "sha256": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/productivity/grilling",
+      "dest_paths": [
+        ".agents/skills/grilling"
+      ],
+      "sha256": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/productivity/handoff",
+      "dest_paths": [
+        ".agents/skills/handoff"
+      ],
+      "sha256": "1b0bcb3a4fc86b2fd3ced50146d519ae7a244097b56c9ae5c806e81654fddafb"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/productivity/to-questionnaire",
+      "dest_paths": [
+        ".agents/skills/to-questionnaire"
+      ],
+      "sha256": "0bcb2b31a45a3d176daa07c16d6532ee7819b802de081090c3fa856702767b13"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/productivity/wait-what",
+      "dest_paths": [
+        ".agents/skills/wait-what"
+      ],
+      "sha256": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c"
+    },
+    {
+      "kind": "skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/productivity/writing-for-agents",
+      "dest_paths": [
+        ".agents/skills/writing-for-agents"
+      ],
+      "sha256": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/architect",
+      "dest_paths": [
+        ".agents/skills/architect"
+      ],
+      "sha256": "54a9011efab913c311ebc54b1ba8f8832c0c36fe4d3d8cd17cf4876ffe7c9b63"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/arena",
+      "dest_paths": [
+        ".agents/skills/arena"
+      ],
+      "sha256": "4c7741116d3cdba8ccc382034743351d2ac98ee28fc7bae54493f704fabedf72"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/automate-me",
+      "dest_paths": [
+        ".agents/skills/automate-me"
+      ],
+      "sha256": "8f8bf9304ca2f664ecaf8c031f31eb13811487f50fab2a4d316cd452ed21ec5d"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/benchmark-checklist",
+      "dest_paths": [
+        ".agents/skills/benchmark-checklist"
+      ],
+      "sha256": "d4d0364d8919c3b6e6375c0d16e0a7d1dbeb1ef5a00ea828b21b7072180d4a98"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/blast-radius",
+      "dest_paths": [
+        ".agents/skills/blast-radius"
+      ],
+      "sha256": "0757c44120a174426d00dc1d5f30dcc0c69b13e39fa406038b427aad090a915e"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/bro",
+      "dest_paths": [
+        ".agents/skills/bro"
+      ],
+      "sha256": "21e4c97e1caa40e0893625fb330715fd8e50b2983bbda4705e06fed6d111a8ef"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/correct",
+      "dest_paths": [
+        ".agents/skills/correct"
+      ],
+      "sha256": "0b186b59c59cee41abc67839a426d5b2ca2504746c9ec704d2ce1dd2414818e1"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/create-formal-verification-skill",
+      "dest_paths": [
+        ".agents/skills/create-formal-verification-skill"
+      ],
+      "sha256": "856ea049e6e5db3a5fbcf797d9d81c852c7f9de0903de0ec802ed70565e923a9"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/create-verification-skill",
+      "dest_paths": [
+        ".agents/skills/create-verification-skill"
+      ],
+      "sha256": "8922d9f88a8376171d1c267f9a5e39e8e02e645f73db2a47d634d1502e53807b"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/figure-it-out",
+      "dest_paths": [
+        ".agents/skills/figure-it-out"
+      ],
+      "sha256": "378e18e2fe2a9f8e119a807a3fd532a9d14b8c1670111486282ec7a92dbefb01"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/how",
+      "dest_paths": [
+        ".agents/skills/how"
+      ],
+      "sha256": "0ac9c6e5c4a04211256cb30dfda2a1ef2516a01c617d026a6ec397ce3a32206b"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/in-your-own-words",
+      "dest_paths": [
+        ".agents/skills/in-your-own-words"
+      ],
+      "sha256": "017efd169f3531506fe94b9d867ebfe7ffbca3674f1e380cb45e09155064b7da"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/interrogate",
+      "dest_paths": [
+        ".agents/skills/interrogate"
+      ],
+      "sha256": "c8542aad6072ba52ddbdec80ce7d5cf343c159a85e2a9cbad98180e0ec09463a"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/ketchup",
+      "dest_paths": [
+        ".agents/skills/ketchup"
+      ],
+      "sha256": "1571f974193a6651751dfa5314dedd63166f7d2a1097acf91d5c3f3fb6f80f8a"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/ketchup-video",
+      "dest_paths": [
+        ".agents/skills/ketchup-video"
+      ],
+      "sha256": "7844503cc1a3b9a4ae4faea1b763baa2e93e6b46b5a683eefad642750a5f9dbf"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/maintain-formal-verification-skill",
+      "dest_paths": [
+        ".agents/skills/maintain-formal-verification-skill"
+      ],
+      "sha256": "b981ab979162b8c859b9d37896c8b3a43964830c838ddb526eca020a436c845f"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/maintain-verification-skill",
+      "dest_paths": [
+        ".agents/skills/maintain-verification-skill"
+      ],
+      "sha256": "da23f8f80fb3730279fcc332fd9c30327f28889ee7bc71391b9dcaccf77f04bd"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/make-bot-ui",
+      "dest_paths": [
+        ".agents/skills/make-bot-ui"
+      ],
+      "sha256": "fc98c1c85272f03ef9f5d376915a2fbd85cd760e99f69f5d55e9fdad4a77a777"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/no-comments",
+      "dest_paths": [
+        ".agents/skills/no-comments"
+      ],
+      "sha256": "db76bb1fb48014940b1f21d042077e85e0b317427e8184306b224414bd258c98"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/no-prose",
+      "dest_paths": [
+        ".agents/skills/no-prose"
+      ],
+      "sha256": "688a97aec81540eb19c38c1824ea437eb0a0f7aa0e1b83c509ba2ceae5119466"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-help",
+      "dest_paths": [
+        ".agents/skills/poteto-help"
+      ],
+      "sha256": "d95e8fa6883e0ccfedfacc036567d7adbc11d2f68d2e31b4aee29b0cf5741587"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/poteto-mode",
+      "dest_paths": [
+        ".agents/skills/poteto-mode"
+      ],
+      "sha256": "64f6fa408b37199c57ba6d970286077ae69655eac918a37cbef18e14a06b1ae3"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/recall",
+      "dest_paths": [
+        ".agents/skills/recall"
+      ],
+      "sha256": "3f067e412454d379df323d53beea917d87def76e273ed852f47d4ed780a9f3ec"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/reflect",
+      "dest_paths": [
+        ".agents/skills/reflect"
+      ],
+      "sha256": "300078c383d29d2217cb298c09c51d45bebafb6c0dff6f874eaebc43891e2d1c"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/reframe",
+      "dest_paths": [
+        ".agents/skills/reframe"
+      ],
+      "sha256": "0279e43151b01cba78028639d9333d82c6f84c19ae211c2e80076f87f493516c"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/setup-pstack",
+      "dest_paths": [
+        ".agents/skills/setup-pstack"
+      ],
+      "sha256": "3d1062a06af997af3ba7002c60b67da020dc79631cd12fae3d5cee63191f73f0"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/sharpen",
+      "dest_paths": [
+        ".agents/skills/sharpen"
+      ],
+      "sha256": "242229b951432870ae909a52dabefd5114573f33ff6dd027b3aae632a8594969"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/show-me-your-work",
+      "dest_paths": [
+        ".agents/skills/show-me-your-work"
+      ],
+      "sha256": "f0d5b81697da7dd65c5ba90a1c4cbfce8f0549f052b7350ec57e39f5e7e680f9"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/statechart",
+      "dest_paths": [
+        ".agents/skills/statechart"
+      ],
+      "sha256": "74bbf2fd14ccf6da1f798ddb282c90f2cd8a7c2b441aaba7be36918cc0b25e6b"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/swarm",
+      "dest_paths": [
+        ".agents/skills/swarm"
+      ],
+      "sha256": "048d35b41053860ba73ad6e28349c3d4ed488d118f1e2f5c42d5795b98e09dc5"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/teach",
+      "dest_paths": [
+        ".agents/skills/teach"
+      ],
+      "sha256": "1e6a792c0b5792eb8f0479bc3e7f78d93744c8952eb1f1d9433ea73ce2175a9e"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/technical-writing",
+      "dest_paths": [
+        ".agents/skills/technical-writing"
+      ],
+      "sha256": "ebeec7ee6cb38d76fa458ebbb22920e8e1119b163432370bf7c7cd74006c5495"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/typescript-best-practices",
+      "dest_paths": [
+        ".agents/skills/typescript-best-practices"
+      ],
+      "sha256": "564c9de7156671d091801311af1bff19dabdcac091d1b159a1a82b8f2f5712d6"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/unslop",
+      "dest_paths": [
+        ".agents/skills/unslop"
+      ],
+      "sha256": "16b4c6af803d25028b40af775bc42a1c9ce85c741c7d117054c781f8e40d6f47"
+    },
+    {
+      "kind": "skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/why",
+      "dest_paths": [
+        ".agents/skills/why"
+      ],
+      "sha256": "74808a284f2e6116721fb43aeb99ab61179291c517f07fb3282107c5be0591c5"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/brainstorming",
+      "dest_paths": [
+        ".agents/skills/brainstorming"
+      ],
+      "sha256": "4629ff83020929b4b2d17fe119a97f68146dc4b183f1c25294c6ed6282dd5789"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/diagnosing-superpowers",
+      "dest_paths": [
+        ".agents/skills/diagnosing-superpowers"
+      ],
+      "sha256": "4a94f65ff15b1cce6815102917a0b15b545e98fc0e7ada7b73b1ef3d2ac9dc00"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/dispatching-parallel-agents",
+      "dest_paths": [
+        ".agents/skills/dispatching-parallel-agents"
+      ],
+      "sha256": "d799e464fdfb0edc80b3b7ad7cce03e64ee07fc5db231c988688a81438503659"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/executing-plans",
+      "dest_paths": [
+        ".agents/skills/executing-plans"
+      ],
+      "sha256": "a8d6b5dbf885539b1892eebb2a7d80cc69b923cbc8c8f7c3c4ccaab59a179df9"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/finishing-a-development-branch",
+      "dest_paths": [
+        ".agents/skills/finishing-a-development-branch"
+      ],
+      "sha256": "00bdeb50326a4075f05891b90a24b057beffcb720dbfad59ad245a55ec58010b"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/receiving-code-review",
+      "dest_paths": [
+        ".agents/skills/receiving-code-review"
+      ],
+      "sha256": "528d336858d6f7d22cfcb887a249409ce682cb7d37a939cb15a82f2576a35876"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/requesting-code-review",
+      "dest_paths": [
+        ".agents/skills/requesting-code-review"
+      ],
+      "sha256": "06427b61d50100719795e9376c9f001a2b7fc94ad6cf1053c89ea1b73c231790"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/subagent-driven-development",
+      "dest_paths": [
+        ".agents/skills/subagent-driven-development"
+      ],
+      "sha256": "a0ffb1420e28c615ca447f4c8c74f27da5b8668d725d3e27a83dcadcb8d7aa72"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/systematic-debugging",
+      "dest_paths": [
+        ".agents/skills/systematic-debugging"
+      ],
+      "sha256": "14693affd1af7c3c480d49856f25f3315dd19c418d9ec554da4890f533825153"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/test-driven-development",
+      "dest_paths": [
+        ".agents/skills/test-driven-development"
+      ],
+      "sha256": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/using-git-worktrees",
+      "dest_paths": [
+        ".agents/skills/using-git-worktrees"
+      ],
+      "sha256": "1aea61c0f08ae7f0453b95396c792cd2a78c852bc0047b86dc7d343a381e6679"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/using-superpowers",
+      "dest_paths": [
+        ".agents/skills/using-superpowers"
+      ],
+      "sha256": "cf497421f1f453fe906ddaf2191ac3bd5c8c9400a8e25c4f82bfabde1127523c"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/verification-before-completion",
+      "dest_paths": [
+        ".agents/skills/verification-before-completion"
+      ],
+      "sha256": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/writing-plans",
+      "dest_paths": [
+        ".agents/skills/writing-plans"
+      ],
+      "sha256": "58676190e2cbcc46fcf09e3046b68bbc9d0ef2d8efad9401ee889005a39384d3"
+    },
+    {
+      "kind": "skill",
+      "pack": "superpowers",
+      "source_repo": "https://github.com/obra/superpowers",
+      "commit_sha": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "source_path": "skills/writing-skills",
+      "dest_paths": [
+        ".agents/skills/writing-skills"
+      ],
+      "sha256": "0b3c39bc6c169f920c6032b7ff65149f08e8c3bb645d2601c5e5c7cfceba94a2"
+    },
+    {
+      "kind": "skipped-skill",
+      "pack": "addyosmani",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "commit_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_path": "skills/test-driven-development",
+      "dest_paths": [
+        "vendor/skills-skipped/addyosmani/test-driven-development"
+      ],
+      "sha256": "638503f5e035f15f4828a49a3fa4b1441f053e165392e76df547cb0ac8c24438"
+    },
+    {
+      "kind": "skipped-skill",
+      "pack": "mattpocock",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "commit_sha": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "source_path": "skills/engineering/tdd",
+      "dest_paths": [
+        "vendor/skills-skipped/mattpocock/tdd"
+      ],
+      "sha256": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1"
+    },
+    {
+      "kind": "skipped-skill",
+      "pack": "pstack",
+      "source_repo": "https://github.com/backnotprop/pstack",
+      "commit_sha": "8b6f0a1f7f2bb11009816b76701f03ed5ebb56c7",
+      "source_path": "skills/tdd",
+      "dest_paths": [
+        "vendor/skills-skipped/pstack/tdd"
+      ],
+      "sha256": "83c8ff243380c44fc9556548553a4d87ab49af28e5eb1463a7c0d5aec24f3d04"
+    }
+  ]
+}

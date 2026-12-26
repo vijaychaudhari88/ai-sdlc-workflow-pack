@@ -1,0 +1,78 @@
+# ai-sdlc-workflow-pack
+
+OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6.7. It vendors original upstream skills, `principle-*` skills, standalone principles, slash commands, personas, playbooks, and checklists **byte-for-byte** (tracked in `VENDOR_MANIFEST.json`), then layers a single-owner, human-gated SDLC process on top:
+
+- **11 OpenCode V2 agents** (`.opencode/agents/sdlc-*.md`) with deny-first `permissions` arrays
+- **23 custom `/sdlc-*` slash commands** — one phase, one owner, one command
+- **SHA-pinned GitHub Actions** (40-char commit SHAs, least-privilege `permissions`, `persist-credentials: false`)
+- **Deterministic local-first CI** — `./scripts/local-ci.sh`, zero secrets, zero global installs
+- **Safe Outputs outer loop** — read-only job emits schema-validated JSON; write-token job applies allowlisted actions only
+
+## Quick Inventory
+
+| Component | Count | Location |
+|---|---|---|
+| Verbatim skills (incl. 24 `principle-*`) | **113** | `.agents/skills/` |
+| Verbatim rules docs | **8** | `.agents/rules/` |
+| Original upstream commands | **10** | `.opencode/commands/addyosmani/` |
+| Custom SDLC commands | **23** | `.opencode/commands/sdlc*.md` |
+| OpenCode V2 agents | **11** | `.opencode/agents/sdlc-*.md` |
+| Deterministic scripts (7 Python + 3 shell) | **10** | `scripts/` |
+| SHA-pinned workflows | **5** | `.github/workflows/` |
+| Templates | **10** | `templates/` |
+
+## Install (All 4 Layers, One Command)
+
+```sh
+./scripts/install.sh --target /path/to/repo            # project install
+./scripts/install.sh --target /path/to/repo --dry-run  # preview only
+./scripts/install.sh --global                          # ~/.agents + ~/.config/opencode
+```
+
+Layers: 1) skills → `.agents/skills/` · 2) rules → `.agents/rules/` · 3) commands → `.opencode/commands/` · 4) agents → `.opencode/agents/`, plus `AGENTS.md`. `--force` backs up before replacing. Details: [docs/installation.md](docs/installation.md).
+
+## Core Routing: `/sdlc` Auto-Router
+
+| Command | Phase | Owner agent | Human gate |
+|---|---|---|---|
+| `/sdlc` | Auto-Router | `sdlc-router` | classifies Fast / Standard / High-Assurance |
+| `/sdlc-foundation` | 0 | `sdlc-foundation` | context & constraints confirmed |
+| `/sdlc-plan`, `/sdlc-feedback` | 1 / Loop | `sdlc-triage` | **Product owner** |
+| `/sdlc-spike` | 2 (optional) | `sdlc-spike` | timeboxed, disposable |
+| `/sdlc-design`, `/sdlc-design-review`, `/sdlc-statechart` | 3 | `sdlc-architect` | **Tech lead** |
+| `/sdlc-decompose` | 4 | `sdlc-planner` | context-sized task list |
+| `/sdlc-build` | 5 | `sdlc-coding` | bounded Auto retry (max 2 CI rounds) |
+| `/sdlc-test`, `/sdlc-verify-*`, `/sdlc-formal-*` | 6 | `sdlc-qa` | proof hub + test-diff attestation |
+| `/sdlc-review`, `/sdlc-blast-radius` | 7 | `sdlc-review` | **Engineer**; author ≠ approver |
+| `/sdlc-deploy` | 8 | `sdlc-release` | **Release manager**; flags + rollback |
+| `/sdlc-operate` | 9 | `sdlc-sre` | **On-call**; Rung 1 read-only RCA |
+
+Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (track shortcuts), and 10 reference-only `/addyosmani/*` commands.
+
+## CI Workflows (SHA-Pinned)
+
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `validate-pack.yml` | push/PR to `main` | runs `./scripts/local-ci.sh` (integrity, skills, evals, pins, drift) |
+| `pr-guardrails.yml` | `pull_request` | `CODE_PROTECTED` / `TEST_DIFF` / `MANIFEST` verdicts + pin audit on workflow changes |
+| `base-branch-verify.yml` | `pull_request` | PR evals vs **unmodified base-branch** `evals/` + `scripts/` (anti-weakening) |
+| `safe-triage.yml` | `issues` | sanitized issue body → allowlisted labels via 2-job Safe Outputs |
+| `drift-report.yml` | weekly Mon 09:00 UTC | integrity/verify drift scan → single reviewable `[drift]` issue |
+
+## Read Next
+
+- [AGENTS.md](AGENTS.md) — operating contract, routing table, hard safety invariants
+- [SECURITY.md](SECURITY.md) — Rule of Two, isolation, telemetry opt-out, vendored-script caution
+- [docs/](docs/) — [architecture](docs/architecture.md) · [installation](docs/installation.md) · [security & permissions](docs/security-and-permissions.md) · [verification ladder](docs/verification-ladder.md) · [adoption stacks](docs/adoption-stacks.md) · [blueprint](docs/sdlc-blueprint.md)
+- [templates/](templates/) — TICKET, SPEC, ADR, GLOSSARY, MERGE_EVIDENCE, RELEASE_PLAN, DRIFT_REPORT, POSTMORTEM
+- [evals/](evals/) — synthetic fixtures + 30–50 historical-PR freeze template
+- [VENDOR_MANIFEST.json](VENDOR_MANIFEST.json) — source repos, 40-char SHAs, SHA-256 digests (196 destination paths)
+
+## Status
+
+- [x] **Step 1** — Environment/schema discovery and architecture decisions
+- [x] **Step 2 / 2b** — Command smoke test, verbatim vendoring, foundation scaffold
+- [x] **Step 3** — `AGENTS.md`, 11 SDLC agents, 23 `/sdlc-*` commands (clean-profile verified)
+- [x] **Step 4** — 10 scripts, evals, local-first CI, 4-layer `install.sh`, opt-in `lefthook.yml`
+- [x] **Step 5** — 5 SHA-pinned workflows, `docs/` guides, README v1.0
+- [x] **Step 6** — Initial commit, `gh repo create vijaychaudhari88/ai-sdlc-workflow-pack`, push

@@ -1,0 +1,12 @@
+name: Unsafe Workflow Fixture
+on: pull_request_target
+permissions: write-all
+allowed_non_write_users: "*"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: echo "unsafe fixture"

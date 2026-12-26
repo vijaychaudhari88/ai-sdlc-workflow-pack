@@ -1,0 +1,40 @@
+name: pr-guardrails
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Protected diff verdicts
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/pr.diff"
+          set +e
+          out="$(python3 scripts/check_protected_diff.py --diff "$RUNNER_TEMP/pr.diff" 2>&1)"
+          set -e
+          printf '%s\n' "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Protected paths are a human-review gate (CODEOWNERS), not a CI block;
+          # weakened tests and manifest/lockfile bumps hard-fail here.
+          if printf '%s\n' "$out" | grep -qE '^(TEST_DIFF_VERDICT|MANIFEST_VERDICT): FAIL'; then
+            exit 1
+          fi
+          if printf '%s\n' "$out" | grep -q '^CODE_PROTECTED_VERDICT: FAIL'; then
+            echo "::warning::Protected path touched - requires human review per CODEOWNERS"
+          fi
+      - name: Action pin audit on workflow changes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if git diff --name-only "origin/$BASE_REF...HEAD" | grep -q '^\.github/workflows/'; then
+            python3 scripts/check_action_pins.py | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No workflow changes; pin audit skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi

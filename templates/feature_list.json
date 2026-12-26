@@ -1,0 +1,26 @@
+[
+  {
+    "task_id": "T-001",
+    "title": "Define normalized ticket intake and sanitization step",
+    "deps": [],
+    "context_window_sized": true,
+    "verification_command": "python3 -m json.tool templates/feature_list.json > /dev/null",
+    "status": "pending"
+  },
+  {
+    "task_id": "T-002",
+    "title": "Draft spec and dependency map for the change",
+    "deps": ["T-001"],
+    "context_window_sized": true,
+    "verification_command": "python3 -m json.tool templates/feature_list.json > /dev/null",
+    "status": "pending"
+  },
+  {
+    "task_id": "T-003",
+    "title": "Implement approved change with tests and evidence",
+    "deps": ["T-002"],
+    "context_window_sized": false,
+    "verification_command": "<project test command, e.g. pnpm test>",
+    "status": "pending"
+  }
+]

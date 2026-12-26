@@ -1,0 +1,7 @@
+# Opt-in local hook. Enable with `lefthook install` after installing lefthook yourself.
+# This repo does NOT install lefthook or register git hooks automatically.
+pre-push:
+  parallel: false
+  commands:
+    local-ci:
+      run: ./scripts/local-ci.sh

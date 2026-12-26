@@ -1,0 +1,6 @@
+{
+  "eval_set": "ai-sdlc-workflow-pack historical PR baseline",
+  "target_size": "30-50 PRs",
+  "fields": ["pr_id", "track", "risk_area", "expected_outcome", "base_commit", "notes"],
+  "prs": []
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "prompt": "Fix a one-line typo in README.md",
+    "expected_command": "/sdlc-fast",
+    "expected_agent": "sdlc-router",
+    "expected_track": "Fast",
+    "rationale": "<=50 lines, low risk; Fast Track checklist routes to one owner"
+  },
+  {
+    "prompt": "Implement a multi-file feature adding an export endpoint with tests",
+    "expected_command": "/sdlc-standard",
+    "expected_agent": "sdlc-router",
+    "expected_track": "Standard",
+    "rationale": "Multi-file feature; full Standard Track gates"
+  },
+  {
+    "prompt": "Change authentication middleware and add a payments schema migration",
+    "expected_command": "/sdlc-high-assurance",
+    "expected_agent": "sdlc-router",
+    "expected_track": "High-Assurance",
+    "rationale": "Auth, payments, and schema; full Phases 0-9 plus proof gates"
+  },
+  {
+    "prompt": "Production error rate breached the SLO; run a read-only RCA",
+    "expected_command": "/sdlc-operate",
+    "expected_agent": "sdlc-sre",
+    "expected_track": "High-Assurance",
+    "rationale": "Rung 1 read-only SRE RCA; on-call engineer owns incident"
+  },
+  {
+    "prompt": "Weekly drift check found undocumented config changes; turn them into Plan issues",
+    "expected_command": "/sdlc-feedback",
+    "expected_agent": "sdlc-triage",
+    "expected_track": "Standard",
+    "rationale": "Feedback Loop routes drift into triage and Product owner prioritization"
+  }
+]

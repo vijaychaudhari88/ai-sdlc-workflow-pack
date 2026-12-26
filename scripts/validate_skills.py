@@ -1,0 +1,136 @@
+#!/bin/sh
+''':'
+exec python3 "$0" "$@"
+'''
+"""Validate our V2 agents and slash commands; warn on vendored upstream quirks."""
+import glob
+import os
+import re
+import stat
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS = ROOT / ".agents/skills"
+AGENTS = ROOT / ".opencode/agents"
+CMDS = ROOT / ".opencode/commands"
+
+REQUIRED_AGENT_RULES = [
+    ("*", "*", "deny"),
+    ("browser", "*", "deny"),
+    ("skill", "browser", "deny"),
+    ("external_directory", "*", "deny"),
+    ("webfetch", "*", "deny"),
+    ("websearch", "*", "deny"),
+    ("subagent", "*", "deny"),
+    ("read", "*.env*", "deny"),
+    ("skill", "using-superpowers", "deny"),
+    ("skill", "brainstorming", "deny"),
+    ("skill", "poteto-mode", "deny"),
+    ("skill", "using-agent-skills", "deny"),
+]
+BAD_ACTIONS = {"bash", "task", "tools"}
+
+
+def frontmatter(path):
+    text = Path(path).read_text(encoding="utf-8", errors="replace")
+    if not text.startswith("---\n"):
+        raise ValueError(f"missing frontmatter: {path}")
+    parts = text.split("---", 2)
+    return yaml.safe_load(parts[1]) or {}, parts[2]
+
+
+def main():
+    errors, warnings = [], []
+    skill_names = sorted(d.name for d in SKILLS.iterdir() if d.is_dir() and (d / "SKILL.md").is_file())
+    if len(skill_names) != len(set(skill_names)):
+        errors.append("duplicate skill folder names in .agents/skills/")
+    for name in skill_names:
+        try:
+            fm, _ = frontmatter(SKILLS / name / "SKILL.md")
+        except Exception as exc:
+            errors.append(f"skill frontmatter error {name}: {exc}")
+            continue
+        if not isinstance(fm, dict) or not fm.get("name") or not fm.get("description"):
+            errors.append(f"skill missing name/description: {name}")
+    # Non-fatal warnings for verbatim upstream quirks.
+    for base in [SKILLS, CMDS / "addyosmani"]:
+        if not base.exists():
+            continue
+        for p in base.rglob("*"):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(ROOT)
+            try:
+                if (os.stat(p).st_mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)) and p.suffix != ".md":
+                    warnings.append(f"executable upstream script: {rel}")
+                text = p.read_text(encoding="utf-8", errors="replace")
+            except Exception:
+                continue
+            if re.search(r"!\s*`", text):
+                warnings.append(f"upstream ! shell block: {rel}")
+            if "SUPERPOWERS_DISABLE_TELEMETRY" in text:
+                warnings.append(f"upstream telemetry flag reference: {rel}")
+            if re.search(r"\b(curl|wget)\s+", text):
+                warnings.append(f"upstream network fetch reference: {rel}")
+    if (CMDS / "addyosmani").exists():
+        for p in sorted((CMDS / "addyosmani").glob("*.md")):
+            try:
+                fm, _ = frontmatter(p)
+                extra = set(fm or {}) - {"description", "allowed-tools", "argument-hint", "name", "disable-model-invocation"}
+                if extra:
+                    warnings.append(f"foreign upstream command keys {sorted(extra)}: {p.relative_to(ROOT)}")
+            except Exception as exc:
+                warnings.append(f"upstream command frontmatter quirk {p.name}: {exc}")
+    # Our agents
+    agent_files = sorted(AGENTS.glob("sdlc-*.md"))
+    if len(agent_files) != 11:
+        errors.append(f"expected 11 sdlc-* agents, found {len(agent_files)}")
+    for p in agent_files:
+        try:
+            fm, _ = frontmatter(p)
+            rules = [(r.get("action"), r.get("resource"), r.get("effect")) for r in fm.get("permissions", [])]
+            if fm.get("mode") != "all":
+                errors.append(f"{p.name}: mode must be all")
+            if not rules or rules[0] != ("*", "*", "deny"):
+                errors.append(f"{p.name}: own permissions must start with */*/deny")
+            for req in REQUIRED_AGENT_RULES:
+                if p.name == "sdlc-foundation.md" and req == ("skill", "no-prose", "deny"):
+                    continue
+                if req not in rules:
+                    errors.append(f"{p.name}: missing rule {req}")
+            for r in rules:
+                if r[0] in BAD_ACTIONS:
+                    errors.append(f"{p.name}: legacy action {r[0]}")
+                if r[0] == "skill" and r[2] == "allow" and r[1] != "principle-*":
+                    if r[1] not in skill_names:
+                        errors.append(f"{p.name}: allowed skill missing on disk: {r[1]}")
+        except Exception as exc:
+            errors.append(f"agent parse error {p.name}: {exc}")
+    # Our commands
+    cmd_files = sorted(CMDS.glob("sdlc*.md"))
+    if len(cmd_files) != 23:
+        errors.append(f"expected 23 /sdlc* commands, found {len(cmd_files)}")
+    for p in cmd_files:
+        try:
+            fm, body = frontmatter(p)
+            if set(fm or {}) != {"description", "agent"}:
+                errors.append(f"{p.name}: frontmatter keys must be description and agent only")
+            if not (AGENTS / (str(fm.get("agent")) + ".md")).exists():
+                errors.append(f"{p.name}: target agent missing: {fm.get('agent')}")
+            if re.search(r"!\s*`", body):
+                errors.append(f"{p.name}: contains ! shell block")
+        except Exception as exc:
+            errors.append(f"command parse error {p.name}: {exc}")
+    print(f"VALIDATE_SKILLS: skills={len(skill_names)} agents={len(agent_files)} commands={len(cmd_files)} errors={len(errors)} warnings={len(warnings)}")
+    for w in warnings:
+        print("  WARN:", w)
+    for e in errors:
+        print("  FAIL:", e)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

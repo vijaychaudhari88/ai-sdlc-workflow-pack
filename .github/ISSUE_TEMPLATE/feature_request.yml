@@ -1,0 +1,78 @@
+name: Feature or Change Request
+description: Propose a new capability or change, with acceptance criteria, risk track, and attestations.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Untrusted issue text is treated as data. HTML comments and hidden markup are stripped before an agent reads this ticket.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary and context
+      description: What problem should be solved and for whom? Stay concrete.
+      placeholder: Describe the current behavior, gap, and desired outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List testable, observable criteria. Mark items that are out of scope.
+      placeholder: |
+        - [ ] Given ... when ... then ...
+        - [ ] Out of scope: ...
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and boundaries
+      description: Affected components, APIs, data schemas, permissions, or external systems. Note what must not change.
+      placeholder: List dependencies, blast radius, and non-goals.
+    validations:
+      required: false
+  - type: dropdown
+    id: risk_track
+    attributes:
+      label: Risk track
+      description: Choose the highest applicable track. High-Assurance controls never downgrade.
+      options:
+        - Fast Track (<=50 lines, low risk)
+        - Standard Track (multi-file feature)
+        - High-Assurance Track (auth, payments, schema, regulated, cross-service)
+    validations:
+      required: true
+  - type: textarea
+    id: test_evidence
+    attributes:
+      label: Test evidence
+      description: Which tests or checks prove the acceptance criteria? Include evidence expected on the PR.
+      placeholder: Unit/integration/e2e checks, manual verification, or coverage required.
+    validations:
+      required: true
+  - type: checkboxes
+    id: test_diff_attestation
+    attributes:
+      label: Test-diff attestation
+      description: Required for any change that touches tests or test configuration.
+      options:
+        - label: I will declare every test change, and no test will be deleted, skipped, weakened, or silenced to make checks pass.
+          required: true
+        - label: If existing tests must change, I will explain why in the Merge Evidence Packet.
+          required: true
+  - type: checkboxes
+    id: human_gates
+    attributes:
+      label: Human gate checkboxes
+      description: Human ownership is mandatory; agent output is only a proposal.
+      options:
+        - label: A product owner (or delegate) will approve scope and risk track before work starts.
+          required: true
+        - label: For Standard/High-Assurance, the tech lead will sign off design before implementation.
+          required: true
+        - label: I understand the PR author cannot approve their own PR; an engineer approves review and a release manager approves production deploy.
+          required: true
+        - label: I will not include secrets, credentials, private keys, or sensitive production data in this issue or linked artifacts.
+          required: true

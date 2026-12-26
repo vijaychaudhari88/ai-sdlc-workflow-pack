@@ -1,0 +1,87 @@
+name: Bug Report
+description: Report a defect with reproduction, expected fix criteria, risk track, and attestations.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Untrusted issue text and logs are treated as data. Remove secrets, tokens, and personal data before posting. HTML comments and hidden markup are stripped before an agent reads this ticket.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and versions
+      description: Repository version/commit, OS/runtime, relevant tool versions.
+      placeholder: Commit, OS, runtime, package versions, configuration summary.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal deterministic steps. Do not paste secrets or production credentials.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs actual behavior
+      description: What should happen, what happens instead, and any error output.
+      placeholder: Expected ...; actual ...; error/log excerpt (redacted).
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria for the fix
+      description: Testable criteria that would close this bug, including a regression test expectation.
+      placeholder: |
+        - [ ] Regression test fails before fix and passes after
+        - [ ] No unrelated behavior changes
+    validations:
+      required: true
+  - type: dropdown
+    id: risk_track
+    attributes:
+      label: Risk track
+      description: Choose the highest applicable track. High-Assurance controls never downgrade.
+      options:
+        - Fast Track (<=50 lines, low risk)
+        - Standard Track (multi-file feature)
+        - High-Assurance Track (auth, payments, schema, regulated, cross-service)
+    validations:
+      required: true
+  - type: textarea
+    id: test_evidence
+    attributes:
+      label: Test evidence
+      description: Evidence required to show the bug is fixed (regression test, logs, manual check).
+      placeholder: Regression test path, command output, or manual verification steps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: test_diff_attestation
+    attributes:
+      label: Test-diff attestation
+      description: Required for any fix that touches tests or test configuration.
+      options:
+        - label: I will declare test changes, and no test will be deleted, skipped, weakened, or silenced to make checks pass.
+          required: true
+        - label: The fix includes or preserves a regression test, or explains why no automated test is possible.
+          required: true
+  - type: checkboxes
+    id: human_gates
+    attributes:
+      label: Human gate checkboxes
+      description: Human ownership is mandatory; agent output is only a proposal.
+      options:
+        - label: A product owner (or delegate) will approve scope and risk track before work starts.
+          required: true
+        - label: I understand the PR author cannot approve their own PR; an engineer approves review and a release manager approves production deploy.
+          required: true
+        - label: I removed secrets, credentials, private keys, and sensitive production data from this report and attachments.
+          required: true

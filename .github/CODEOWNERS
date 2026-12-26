@@ -1,0 +1,21 @@
+# Protected governance, harness, and test paths.
+# Owner: @vijaychaudhari88. Changes require human review by the code owner.
+
+/AGENTS.md                          @vijaychaudhari88
+/opencode.jsonc                     @vijaychaudhari88
+/.github/                           @vijaychaudhari88
+/.opencode/                         @vijaychaudhari88
+/.agents/                           @vijaychaudhari88
+/vendor/                            @vijaychaudhari88
+/VENDOR_MANIFEST.json               @vijaychaudhari88
+/scripts/                           @vijaychaudhari88
+/evals/                             @vijaychaudhari88
+/SECURITY.md                        @vijaychaudhari88
+
+# Common test locations across stacks (any depth).
+tests/                              @vijaychaudhari88
+test/                               @vijaychaudhari88
+spec/                               @vijaychaudhari88
+__tests__/                          @vijaychaudhari88
+src/test/                           @vijaychaudhari88
+src/androidTest/                    @vijaychaudhari88
