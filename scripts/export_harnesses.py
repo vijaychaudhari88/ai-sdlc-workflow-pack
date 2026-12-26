@@ -131,7 +131,7 @@ def gen_opencode(out, skills):
     out.copy(ROOT / "opencode.jsonc", "opencode.jsonc")
     if skills:
         out.copy(SKILLS_DIR, ".agents/skills")
-    return {"commands": 34, "agents": 11, "rules": 8, "instructions": 1,
+    return {"commands": 35, "agents": 11, "rules": 8, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -156,7 +156,8 @@ def gen_claude(out, skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".claude/skills")
-    return {"commands": 34, "agents": 11, "instructions": 1,
+        out.copy(ROOT / ".opencode/skills", ".claude/skills")
+    return {"commands": 35, "agents": 11, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -168,7 +169,7 @@ def gen_codex(out, skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".agents/skills")
-    return {"prompts": 24, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
+    return {"prompts": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_antigravity(out, skills):
@@ -179,7 +180,7 @@ def gen_antigravity(out, skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".agents/skills")
-    return {"workflows": 24, "rules": 8, "instructions": 1,
+    return {"workflows": 25, "rules": 8, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -197,7 +198,7 @@ def gen_cursor(out, skills, cursor_skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".cursor/skills" if cursor_skills else ".agents/skills")
-    return {"commands": 24, "rules": 2, "instructions": 1,
+    return {"commands": 25, "rules": 2, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -219,7 +220,7 @@ def gen_copilot(out, skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".agents/skills")
-    return {"prompts": 24, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
+    return {"prompts": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_gemini(out, skills):
@@ -235,7 +236,7 @@ def gen_gemini(out, skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".agents/skills")
-    return {"commands": 24, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
+    return {"commands": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_windsurf(out, skills):
@@ -251,7 +252,7 @@ def gen_windsurf(out, skills):
     out.copy_agents()
     if skills:
         out.copy(SKILLS_DIR, ".agents/skills")
-    return {"workflows": 24, "rules": 1, "instructions": 1,
+    return {"workflows": 25, "rules": 1, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 

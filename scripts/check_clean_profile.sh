@@ -50,7 +50,7 @@ cmds=json.loads(__import__('subprocess').check_output(['opencode','api','GET','/
 sdlc_cmds=sorted(c['name'] for c in cmds if c['name'].startswith('sdlc'))
 print(f"CLEAN_PROFILE: config_docs={len(cfg)} agents_total={len(ags)} sdlc_agents={len(sdlc)} sdlc_commands={len(sdlc_cmds)}")
 assert len(sdlc)==11, sdlc
-assert len(sdlc_cmds)==24, sdlc_cmds
+assert len(sdlc_cmds)==25, sdlc_cmds
 PY
   echo "CLEAN_PROFILE: PASS"
   exit 0

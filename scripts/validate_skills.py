@@ -15,8 +15,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / ".agents/skills"
+OWN_SKILLS = ROOT / ".opencode/skills"
 AGENTS = ROOT / ".opencode/agents"
 CMDS = ROOT / ".opencode/commands"
+WORKFLOW_PROFILES = ROOT / "profiles/workflows"
 
 REQUIRED_AGENT_RULES = [
     ("*", "*", "deny"),
@@ -46,6 +48,17 @@ def frontmatter(path):
 def main():
     errors, warnings = [], []
     skill_names = sorted(d.name for d in SKILLS.iterdir() if d.is_dir() and (d / "SKILL.md").is_file())
+    own_skill_names = sorted(d.name for d in OWN_SKILLS.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()) if OWN_SKILLS.is_dir() else []
+    for name in own_skill_names:
+        try:
+            fm, _ = frontmatter(OWN_SKILLS / name / "SKILL.md")
+            if not isinstance(fm, dict) or fm.get("name") != name or not fm.get("description"):
+                errors.append(f"own skill missing name/description: {name}")
+            elif len(str(fm["description"])) > 1024:
+                errors.append(f"own skill description >1024 chars: {name}")
+        except Exception as exc:
+            errors.append(f"own skill frontmatter error {name}: {exc}")
+    allowed_skills = set(skill_names) | set(own_skill_names)
     if len(skill_names) != len(set(skill_names)):
         errors.append("duplicate skill folder names in .agents/skills/")
     for name in skill_names:
@@ -106,14 +119,14 @@ def main():
                 if r[0] in BAD_ACTIONS:
                     errors.append(f"{p.name}: legacy action {r[0]}")
                 if r[0] == "skill" and r[2] == "allow" and r[1] != "principle-*":
-                    if r[1] not in skill_names:
+                    if r[1] not in allowed_skills:
                         errors.append(f"{p.name}: allowed skill missing on disk: {r[1]}")
         except Exception as exc:
             errors.append(f"agent parse error {p.name}: {exc}")
     # Our commands
     cmd_files = sorted(CMDS.glob("sdlc*.md"))
-    if len(cmd_files) != 24:
-        errors.append(f"expected 24 /sdlc* commands, found {len(cmd_files)}")
+    if len(cmd_files) != 25:
+        errors.append(f"expected 25 /sdlc* commands, found {len(cmd_files)}")
     for p in cmd_files:
         try:
             fm, body = frontmatter(p)
@@ -144,7 +157,25 @@ def main():
                 errors.append(f"profile {p.name}: release_model incomplete")
         except Exception as exc:
             errors.append(f"profile parse error {p.name}: {exc}")
-    print(f"VALIDATE_SKILLS: skills={len(skill_names)} agents={len(agent_files)} commands={len(cmd_files)} profiles={len(profiles)} errors={len(errors)} warnings={len(warnings)}")
+    workflows = sorted(WORKFLOW_PROFILES.glob("*.json")) if WORKFLOW_PROFILES.is_dir() else []
+    required_workflow_keys = {
+        "id", "command", "phases", "max_ci_retry_rounds", "required_gates", "recommended_skills",
+    }
+    for p in workflows:
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            missing = required_workflow_keys - set(data)
+            if missing:
+                errors.append(f"workflow profile {p.name}: missing keys {sorted(missing)}")
+            if data.get("id") != p.stem:
+                errors.append(f"workflow profile {p.name}: id must equal filename stem")
+            if not isinstance(data.get("phases"), list) or not all(isinstance(x, int) for x in data["phases"]):
+                errors.append(f"workflow profile {p.name}: phases must be a list of ints")
+            if not isinstance(data.get("required_gates"), list) or not isinstance(data.get("recommended_skills"), list):
+                errors.append(f"workflow profile {p.name}: gates/skills must be lists")
+        except Exception as exc:
+            errors.append(f"workflow profile parse error {p.name}: {exc}")
+    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} errors={len(errors)} warnings={len(warnings)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:

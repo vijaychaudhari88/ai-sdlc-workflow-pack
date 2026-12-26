@@ -1,0 +1,21 @@
+{
+  "id": "fast",
+  "name": "Fast Workflow (<=50 lines, single-file bug, typo, deterministic codemod)",
+  "summary": "Minimal closed loop for small, low-risk, well-understood changes",
+  "command": "/sdlc-fast",
+  "phases": [1, 5, 6, 7, 8],
+  "skipped_phases": [0, 2, 3, 4, 9],
+  "max_ci_retry_rounds": 1,
+  "required_gates": [
+    "fresh verification output",
+    "Code + Test-Diff verdict",
+    "human PR approval"
+  ],
+  "recommended_skills": [
+    "egm-lite",
+    "systematic-debugging",
+    "test-driven-development",
+    "verification-before-completion",
+    "finishing-a-development-branch"
+  ]
+}

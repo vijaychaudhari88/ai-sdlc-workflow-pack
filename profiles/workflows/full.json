@@ -1,0 +1,37 @@
+{
+  "id": "full",
+  "name": "Full Workflow (multi-file feature, API change, auth/payments/schema/cross-service)",
+  "summary": "Complete closed-loop SDLC lifecycle with all human gates and zero-context reviews",
+  "command": "/sdlc-full",
+  "phases": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "skipped_phases": [],
+  "phase_notes": {"2": "conditional on feasibility uncertainty (spike only when needed)"},
+  "max_ci_retry_rounds": 2,
+  "required_gates": [
+    "Product owner scope approval",
+    "Tech lead spec + acceptance test sign-off",
+    "fresh-session zero-context /sdlc-design-review",
+    "Code + Test-Diff dual verdicts",
+    "fresh-session /sdlc-review",
+    "Release manager prod approval",
+    "On-call SRE handoff"
+  ],
+  "recommended_skills": [
+    "triage",
+    "grill-with-docs",
+    "domain-modeling",
+    "egm-draft",
+    "egm-review",
+    "egm-resolve",
+    "writing-plans",
+    "using-git-worktrees",
+    "subagent-driven-development",
+    "create-verification-skill",
+    "interrogate",
+    "blast-radius",
+    "show-me-your-work",
+    "shipping-and-launch",
+    "observability-and-instrumentation",
+    "egm-drift-report"
+  ]
+}

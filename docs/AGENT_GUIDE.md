@@ -23,7 +23,7 @@ All agents: deny-all `*` first; allow `read`/`glob`/`grep`/`question` everywhere
 
 | Agent | `edit` scope | `shell` scope (key) | Skill allowlist (key, beyond `principle-*` + karpathy) |
 |---|---|---|---|
-| `sdlc-router` | **none** (read-only) | none | `poteto-help`; denies `egm`, `no-prose` |
+| `sdlc-router` | **none** (read-only) | none | `poteto-help`, `sdlc-auto-route` (pack-owned); denies `egm`, `no-prose` |
 | `sdlc-foundation` | `docs/**`, `templates/**`, `GLOSSARY.md` (`AGENTS.md`/`.opencode/`/`.github/` = **ask**) | `git status *`, `git log -n *` | `egm-bootstrap`, `constraint-driven-development`, `no-prose` |
 | `sdlc-triage` | `triage/**` | `git status/log`, `gh issue view/list *` (denies `*--output*`, `*--ext-diff*`) | `triage`, `grill-me`, `wayfinder`, `research`, `to-questionnaire`, `egm-drift-report`, `correct`, `retro` |
 | `sdlc-spike` | `spikes/**` | everything = **ask**; denies `git push*`, `gh pr merge*`, `gh release create*` | `prototype`, `grill-me` |

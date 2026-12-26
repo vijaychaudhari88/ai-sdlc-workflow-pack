@@ -3,7 +3,7 @@
 OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6.7. It vendors original upstream skills, `principle-*` skills, standalone principles, slash commands, personas, playbooks, and checklists **byte-for-byte** (tracked in `VENDOR_MANIFEST.json`), then layers a single-owner, human-gated SDLC process on top:
 
 - **11 OpenCode V2 agents** (`.opencode/agents/sdlc-*.md`) with deny-first `permissions` arrays
-- **24 custom `/sdlc-*` slash commands** (incl. `/sdlc-tutor` self-coach) — one phase, one owner, one command
+- **25 custom `/sdlc-*` slash commands** (incl. `/sdlc-full` + `/sdlc-tutor` self-coach) — one phase, one owner, one command
 - **SHA-pinned GitHub Actions** (40-char commit SHAs, least-privilege `permissions`, `persist-credentials: false`)
 - **Deterministic local-first CI** — `./scripts/local-ci.sh`, zero secrets, zero global installs
 - **Safe Outputs outer loop** — read-only job emits schema-validated JSON; write-token job applies allowlisted actions only
@@ -15,7 +15,7 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Verbatim skills (incl. 24 `principle-*`) | **113** | `.agents/skills/` |
 | Verbatim rules docs | **8** | `.agents/rules/` |
 | Original upstream commands | **10** | `.opencode/commands/addyosmani/` |
-| Custom SDLC commands | **24** | `.opencode/commands/sdlc*.md` |
+| Custom SDLC commands | **25** | `.opencode/commands/sdlc*.md` |
 | OpenCode V2 agents | **11** | `.opencode/agents/sdlc-*.md` |
 | Deterministic scripts (8 Python + 3 shell) | **11** | `scripts/` |
 | SHA-pinned workflows | **5** | `.github/workflows/` |
@@ -58,7 +58,8 @@ Installs `<target>/.sdlc-profile.json` + `<target>/docs/profile.md` (plus `docs/
 
 | Command | Phase | Owner agent | Human gate |
 |---|---|---|---|
-| `/sdlc` | Auto-Router | `sdlc-router` | classifies Fast / Standard / High-Assurance |
+| `/sdlc` | Auto-Router | `sdlc-router` | auto-selects `fast` / `full` via `sdlc-auto-route` |
+| `/sdlc-fast`, `/sdlc-full` | Workflow length | `sdlc-router` | explicit profile; `sdlc-auto-route` yields (non-interference) |
 | `/sdlc-foundation` | 0 | `sdlc-foundation` | context & constraints confirmed |
 | `/sdlc-plan`, `/sdlc-feedback` | 1 / Loop | `sdlc-triage` | **Product owner** |
 | `/sdlc-spike` | 2 (optional) | `sdlc-spike` | timeboxed, disposable |
@@ -71,7 +72,7 @@ Installs `<target>/.sdlc-profile.json` + `<target>/docs/profile.md` (plus `docs/
 | `/sdlc-operate` | 9 | `sdlc-sre` | **On-call**; Rung 1 read-only RCA |
 | `/sdlc-tutor` | Self-teach | `sdlc-router` | none — explains stage/why/next, never edits |
 
-Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (track shortcuts), and 10 `/addyosmani/*` commands (4 ready, 6 reference-only pending `agent-skills:*` vendoring).
+Also: `/sdlc-help`, `/sdlc-standard`, `/sdlc-high-assurance` (track shortcuts), and 10 `/addyosmani/*` commands (4 ready, 6 reference-only pending `agent-skills:*` vendoring). Workflow-length profiles: `profiles/workflows/fast.json`, `profiles/workflows/full.json`. **Non-Interference Rule:** explicit workflow-length or phase commands always override `sdlc-auto-route`.
 
 ## CI Workflows (SHA-Pinned)
 
@@ -87,7 +88,7 @@ Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (trac
 
 - **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** — start here: 5-minute quick start, mental model, track decision table, end-to-end walkthrough
 - **[docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md)** — AI-agent operating manual: phase contract, permission table, handoff artifacts, self-teaching footer
-- **[docs/COMMAND_REFERENCE.md](docs/COMMAND_REFERENCE.md)** — all 24 `/sdlc*` + 10 `/addyosmani/*` commands and the 15-row cheat sheet
+- **[docs/COMMAND_REFERENCE.md](docs/COMMAND_REFERENCE.md)** — all 25 `/sdlc*` + 10 `/addyosmani/*` commands and the 15-row cheat sheet
 - **[docs/HARNESS_COMPATIBILITY.md](docs/HARNESS_COMPATIBILITY.md)** — 8-harness support matrix, permission parity, zero-context isolation
 - [AGENTS.md](AGENTS.md) — operating contract, routing table, hard safety invariants
 - [SECURITY.md](SECURITY.md) — Rule of Two, isolation, telemetry opt-out, vendored-script caution
@@ -106,3 +107,4 @@ Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (trac
 - [x] **Step 6** — Initial commit, `gh repo create vijaychaudhari88/ai-sdlc-workflow-pack`, push
 - [x] **Step 7** — `docs/USER_GUIDE.md`, `docs/AGENT_GUIDE.md`, `docs/COMMAND_REFERENCE.md`, `/sdlc-tutor` (24 commands)
 - [x] **Step 8** — `scripts/export_harnesses.py`, `install.sh --harness` (8 targets), `docs/HARNESS_COMPATIBILITY.md`
+- [x] **Step 10** — `fast`/`full` workflow profiles, `sdlc-auto-route` skill, `/sdlc-full`, non-interference rule (25 commands)

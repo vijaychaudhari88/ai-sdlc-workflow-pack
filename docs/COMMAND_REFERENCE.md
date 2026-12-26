@@ -1,12 +1,14 @@
 # Command Reference — Complete Slash-Command & Decision Matrix
 
-24 custom `/sdlc*` commands (23 phase commands + `/sdlc-tutor`) and 10 vendored `/addyosmani/*` commands.
+25 custom `/sdlc*` commands (24 phase/track/help/tutor commands + `/sdlc-full`) and 10 vendored `/addyosmani/*` commands.
 
-## 1. Custom `/sdlc*` Commands (24)
+## 1. Custom `/sdlc*` Commands (25)
 
 | Command | Agent | Track(s) | When to Use | When to Skip | Key Original Skills | Human Gate / Fresh Session |
 |---|---|---|---|---|---|---|
-| `/sdlc` | `sdlc-router` | All | Start any request; auto-classify Fast/Standard/High-Assurance | When you already know the exact phase command | `karpathy-guidelines`, `poteto-help` | Hands off to one owner |
+| `/sdlc` | `sdlc-router` | All | Start any request; auto-select `fast`/`full` via `sdlc-auto-route` | When you already know the exact phase command | `karpathy-guidelines`, `poteto-help` | Hands off to one owner |
+| `/sdlc-fast` | `sdlc-router` | Fast | Explicit `fast` profile (`profiles/workflows/fast.json`): Phases 1,5,6,7,8 | High-risk / multi-file (use `/sdlc-full`) | `egm-lite`, `verification-before-completion` | Non-interference: no upgrade |
+| `/sdlc-full` | `sdlc-router` | All | Explicit `full` profile (`profiles/workflows/full.json`): Phases 0–9 | ≤50-line low-risk fix | `triage`, `grill-with-docs`, `writing-plans` | Non-interference: no downgrade |
 | `/sdlc-help` | `sdlc-router` | All | List commands, tracks, gates | In scripts/CI | — | None |
 | `/sdlc-fast` | `sdlc-router` | Fast | ≤50-line low-risk change (typo, log, README) | Multi-file features | `karpathy-guidelines` | Brief Phase 1 only |
 | `/sdlc-standard` | `sdlc-router` | Standard | Multi-file feature, normal change | Auth/payments/schema | — | Phases 1→8 |
@@ -47,6 +49,8 @@
 | `/addyosmani/test` | reference-only | `browser-testing-with-devtools` |
 
 Reference-only = read as a checklist; auto-invocation of the missing skill will not resolve until vendored.
+
+**Non-Interference Rule:** `sdlc-auto-route` runs only on `/sdlc` or open-ended requests. Explicit workflow-length or phase commands always override it — never re-classified, expanded, or downgraded.
 
 ## 3. "If You Want X → Run Y" Cheat Sheet (15)
 

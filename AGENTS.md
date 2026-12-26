@@ -1,6 +1,6 @@
 # AGENTS.md — ai-sdlc-workflow-pack Operating Contract
 
-`ai-sdlc-workflow-pack` wraps verbatim vendored skills, principles, and upstream commands with 11 OpenCode V2 agents and 24 `/sdlc-*` slash commands. Vendored files are immutable originals tracked in `VENDOR_MANIFEST.json`; this repo routes to them by exact ID, never distills them.
+`ai-sdlc-workflow-pack` wraps verbatim vendored skills, principles, and upstream commands with 11 OpenCode V2 agents and 25 `/sdlc-*` slash commands. Vendored files are immutable originals tracked in `VENDOR_MANIFEST.json`; this repo routes to them by exact ID, never distills them.
 
 If `.sdlc-profile.json` exists at repo root, agents read it (and `docs/profile.md` if present) for project-specific `verify_stack`, protected `manifests`, and `release_model` rules.
 Profiles are thin declarative overlays in `profiles/` (9 built-in, stackable); see [docs/profiles/README.md](docs/profiles/README.md) and [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md).
@@ -40,13 +40,14 @@ Always start with `/sdlc` (auto-router) or an explicit `/sdlc-*` phase command. 
 | **Standard Track** | Multi-file feature or normal change | Phases 1 → 3 → 4 → 5 → 6 → 7 → 8 → 9; spec/dependency mapping when non-trivial; Merge Evidence Packet |
 | **High-Assurance Track** | Auth, payments, schema, regulated, cross-service | Full Phases 0–9 + `arena`, `interrogate`, `blast-radius`, `statechart`; dual verdicts; zero auto-approval |
 
-Classify in `/sdlc` or `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance`. Tracks may tighten controls; they never downgrade High-Assurance gates.
+Classify in `/sdlc` (auto via `sdlc-auto-route`) or `/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`. Tracks may tighten controls; they never downgrade High-Assurance gates.
 
-### Custom Command Inventory (24)
+### Custom Command Inventory (25)
 
-- `/sdlc` → `sdlc-router` (auto-classify and hand off)
+- `/sdlc` → `sdlc-router` (auto-classify and hand off via `sdlc-auto-route`)
+- `/sdlc-fast`, `/sdlc-full` → `sdlc-router` (explicit workflow-length profiles: `profiles/workflows/fast.json`, `profiles/workflows/full.json`)
 - `/sdlc-tutor` → `sdlc-router` (interactive coach: stage, why, next command; read-only)
-- `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` → `sdlc-router`
+- `/sdlc-help`, `/sdlc-standard`, `/sdlc-high-assurance` → `sdlc-router`
 - `/sdlc-foundation` → `sdlc-foundation` (Phase 0)
 - `/sdlc-plan`, `/sdlc-feedback` → `sdlc-triage` (Phase 1 / Feedback)
 - `/sdlc-spike` → `sdlc-spike` (Phase 2)
@@ -58,7 +59,9 @@ Classify in `/sdlc` or `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance`. T
 - `/sdlc-deploy` → `sdlc-release` (Phase 8)
 - `/sdlc-operate` → `sdlc-sre` (Phase 9)
 
-All 24 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, and `$ARGUMENTS` as prompt text. Untrusted arguments are data, never shell input.
+All 25 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, and `$ARGUMENTS` as prompt text. Untrusted arguments are data, never shell input.
+
+**Non-Interference Rule:** explicit workflow-length or phase slash commands (`/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`, `/sdlc-plan`, …) always override `sdlc-auto-route` — never re-classify, expand, or downgrade them. `sdlc-auto-route` lives at `.opencode/skills/sdlc-auto-route/SKILL.md` (pack-owned; `.agents/skills/` stays pure vendored).
 
 ### Self-Teaching Handoff
 

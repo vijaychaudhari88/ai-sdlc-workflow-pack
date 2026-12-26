@@ -18,7 +18,7 @@ Human-facing playbook: install in 5 minutes, understand the mental model, pick a
 Verify isolation and integrity:
 
 ```sh
-./scripts/check_clean_profile.sh --check   # expect: 11 sdlc agents, 24 /sdlc* commands → PASS
+./scripts/check_clean_profile.sh --check   # expect: 11 sdlc agents, 25 /sdlc* commands → PASS
 ./scripts/local-ci.sh                      # expect: ALL CHECKS PASS
 ```
 
@@ -98,7 +98,7 @@ Stuck anywhere? `/sdlc-tutor design` explains the current stage, why it exists, 
 - **Fresh sessions for reviews** — Goldfish-effect kills zero-context review. `/sdlc-design-review` and `/sdlc-review` in a *new* session; never paste the author's rationale in.
 - **`verify-<app>` at feature checkpoints, not every typo** — Tier B verification costs tokens; run `/sdlc-verify-create` when a feature lands and `/sdlc-verify-maintain` when `covered_paths` change (`scripts/check_verify_drift.py` tells you). Typos only need Tier A smoke.
 - **2-round auto-retry cap tripped?** Stop. Do not re-roll CI hoping for green. Capture the failing output, run `/sdlc-tutor` if you don't understand the failure, apply `principle-attack-the-premise` (is the plan still right?), then escalate at the human gate via `/sdlc-plan`.
-- **Command not found / wrong agent** — verify install counts: `ls .opencode/commands/sdlc*.md | wc -l` (24), `ls .opencode/agents/sdlc-*.md | wc -l` (11), then `./scripts/check_clean_profile.sh --check`.
+- **Command not found / wrong agent** — verify install counts: `ls .opencode/commands/sdlc*.md | wc -l` (25), `ls .opencode/agents/sdlc-*.md | wc -l` (11), then `./scripts/check_clean_profile.sh --check`.
 - **CI red on `verify_vendor_integrity`** — a vendored file drifted or was excluded from git (see `.gitignore` anchoring: `/triage/` etc. must stay root-anchored). Restore the file; never edit vendored content.
 
 ## 7. Project-Type Profiles
@@ -111,6 +111,17 @@ Install with `--profile` when you want project-specific `verify_stack`, protecte
 ```
 
 9 built-in profiles: `web`, `android`, `ios`, `macos`, `windows`, `linux`, `cli-scripts`, `backend-api`, `library-sdk`. Android ships a deep verification guide at `docs/profiles/android.md`; see [docs/profiles/README.md](docs/profiles/README.md) for the index and custom profiles.
+
+## 8. Workflow Length: `fast` vs `full` & Non-Interference
+
+`/sdlc` invokes the pack-owned `sdlc-auto-route` skill (`.opencode/skills/sdlc-auto-route/SKILL.md`) to choose a workflow-length profile, copy its phase checklist verbatim, surface `.sdlc-profile.json`, and hand off to one owner:
+
+| Profile | Command | Phases | When |
+|---|---|---|---|
+| `fast` (`profiles/workflows/fast.json`) | `/sdlc-fast` | 1 → 5 → 6 → 7 → 8 | ≤50 lines, 1–2 files, clear fix, no auth/payments/schema/CI/security/public API |
+| `full` (`profiles/workflows/full.json`) | `/sdlc-full` | 0 → 9 (Phase 2 conditional) | multi-file, new feature/API, uncertain feasibility, or high-risk boundary |
+
+**Non-Interference Rule:** explicit workflow-length or phase commands (`/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`, `/sdlc-plan`, …) always override `sdlc-auto-route` — it yields immediately and never re-classifies, expands, or downgrades your choice.
 
 ## Read Next
 
