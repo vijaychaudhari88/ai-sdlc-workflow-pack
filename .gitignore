@@ -6,11 +6,11 @@
 *.key
 secrets/
 
-# Local SDLC working artifacts
-triage/
-plans/
-releases/
-spikes/
+# Local SDLC working artifacts (repo root only — never shadow .agents/skills/<name>)
+/triage/
+/plans/
+/releases/
+/spikes/
 
 # Runtime and tool caches
 .opencode/.cache/
