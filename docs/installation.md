@@ -8,7 +8,7 @@ One command installs all 4 layers into any target repo. No global installs, no n
 |---|---|---|
 | 1. Skills (113 incl. 24 `principle-*`) | `.agents/skills/` | `<target>/.agents/skills/` |
 | 2. Rules docs (8) | `.agents/rules/` | `<target>/.agents/rules/` |
-| 3. Commands (23 `/sdlc*` + 10 `/addyosmani/*`) | `.opencode/commands/` | `<target>/.opencode/commands/` |
+| 3. Commands (24 `/sdlc*` + 10 `/addyosmani/*`) | `.opencode/commands/` | `<target>/.opencode/commands/` |
 | 4. Agents (11 `sdlc-*`) | `.opencode/agents/` | `<target>/.opencode/agents/` |
 
 Plus `AGENTS.md` (operating contract) unless `--no-agents-md`.
@@ -45,11 +45,25 @@ Verify the pack loads in an isolated OpenCode profile (no `~/.config/opencode` p
 
 ```sh
 ./scripts/check_clean_profile.sh --check
-# CLEAN_PROFILE: config_docs=4 agents_total=18 sdlc_agents=11 sdlc_commands=23
+# CLEAN_PROFILE: config_docs=4 agents_total=18 sdlc_agents=11 sdlc_commands=24
 # CLEAN_PROFILE: PASS
 ```
 
-It starts a throwaway server with temp `HOME`/`XDG_*`/`OPENCODE_CONFIG_DIR` and a free port, runs `opencode debug config` + `debug agents` + `GET /api/command`, asserts 11 `sdlc-*` agents and 23 `sdlc*` commands, then tears everything down. Without `--check` it just execs `opencode` under the isolated profile.
+It starts a throwaway server with temp `HOME`/`XDG_*`/`OPENCODE_CONFIG_DIR` and a free port, runs `opencode debug config` + `debug agents` + `GET /api/command`, asserts 11 `sdlc-*` agents and 24 `sdlc*` commands, then tears everything down. Without `--check` it just execs `opencode` under the isolated profile.
+
+## Multi-Harness Support
+
+The same 4 layers install into 8 harnesses (Claude Code, Codex, Antigravity, Cursor, Copilot, Gemini CLI, Windsurf) — generated on demand from the canonical sources, never forked. Full matrix and permission-parity notes: [HARNESS_COMPATIBILITY.md](HARNESS_COMPATIBILITY.md).
+
+```sh
+./scripts/install.sh --harness all --target /path/to/repo          # every harness at once
+./scripts/install.sh --harness claude --target /path/to/repo      # Claude Code only
+./scripts/install.sh --harness gemini --target /path/to/repo      # Gemini CLI only
+./scripts/install.sh --harness codex --no-skills --target /path/to/repo  # skills installed separately (npx skills add)
+python3 scripts/export_harnesses.py --harness all --out "$TMPDIR/adapters" --dry-run  # preview only
+```
+
+Extra flags: `--harness <opencode|claude|codex|antigravity|cursor|copilot|gemini|windsurf|all>` (default `opencode`, backwards compatible) and `--no-skills` (skip the skills layer to avoid double-loading). The installer ends with a per-harness summary table of installed layer counts.
 
 ## Opt-In Local Hooks
 

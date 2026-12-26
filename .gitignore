@@ -21,3 +21,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.tmp
+# generated harness exports (regenerate via scripts/export_harnesses.py; never commit)
+/adapters/

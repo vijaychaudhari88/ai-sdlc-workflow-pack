@@ -1,0 +1,50 @@
+# Harness Compatibility — 8 AI Coding Tools, One Source of Truth
+
+The pack's canonical sources are `.opencode/agents/sdlc-*.md`, `.opencode/commands/sdlc*.md`, `.agents/skills/`, `.agents/rules/`, and `AGENTS.md`. Nothing else is hand-maintained: `scripts/export_harnesses.py` generates per-harness adapter trees on demand, and `scripts/install.sh --harness <name>` installs them into a target repo. **Never fork or hand-edit 8 copies of the 113 skills.**
+
+## Support Matrix
+
+| Harness | Skills Path | Commands/Prompts Path | Rules/Context Path | Agents Path | Install Command | One-Method-Only Warning |
+|---|---|---|---|---|---|---|
+| **opencode** (native) | `.agents/skills/` | `.opencode/commands/sdlc*.md` + `addyosmani/` | `.agents/rules/` + `AGENTS.md` | `.opencode/agents/sdlc-*.md` | `./scripts/install.sh --target <repo>` | None — canonical layout |
+| **claude** (Claude Code) | `.claude/skills/` | `.claude/commands/sdlc*.md` + `addyosmani/` | `CLAUDE.md` → `@AGENTS.md` | `.claude/agents/sdlc-*.md` | `./scripts/install.sh --harness claude --target <repo>` | Don't load skills twice if you also run `npx skills add` |
+| **codex** (OpenAI Codex CLI) | `.agents/skills/` | `.codex/prompts/sdlc*.md` | `AGENTS.md` (native) | — (Codex has no subagents) | `./scripts/install.sh --harness codex --target <repo>` | `--no-skills` if skills installed separately |
+| **antigravity** (Google `agy`) | `.agents/skills/` | `.agents/workflows/sdlc*.md` | `.agents/rules/` + `AGENTS.md` | — | `./scripts/install.sh --harness antigravity --target <repo>` | `--no-skills` if skills installed separately |
+| **cursor** (Cursor / Grok Build) | `.agents/skills/` (or `.cursor/skills` via `--cursor-skills`) | `.cursor/commands/sdlc*.md` | `.cursor/rules/sdlc-router.mdc` + `.mdc` rules + `AGENTS.md` | — | `./scripts/install.sh --harness cursor --target <repo>` | Enable Cursor's `enableSkills` setting |
+| **copilot** (GitHub Copilot) | `.agents/skills/` | `.github/prompts/sdlc*.prompt.md` | `.github/copilot-instructions.md` + `AGENTS.md` | — | `./scripts/install.sh --harness copilot --target <repo>` | Prompt files need Copilot agent mode |
+| **gemini** (Gemini CLI) | `.agents/skills/` | `.gemini/commands/sdlc*.toml` | `GEMINI.md` → `@AGENTS.md` | — | `./scripts/install.sh --harness gemini --target <repo>` | TOML `{{args}}` not `$ARGUMENTS` (handled by exporter) |
+| **windsurf** (Windsurf / Devin Desktop) | `.agents/skills/` | `.windsurf/workflows/sdlc*.md` | `.windsurf/rules/sdlc-router.md` + `egm.md` + `AGENTS.md` | — | `./scripts/install.sh --harness windsurf --target <repo>` | `--no-skills` if skills installed separately |
+
+Install everything at once: `./scripts/install.sh --harness all --target <repo>`. Export without installing: `python3 scripts/export_harnesses.py --harness all --out <dir> [--include-skills] [--dry-run]`.
+
+**One method only:** pick either the installer **or** `npx skills add` for the skills layer — never both in the same target, or every skill loads twice and doubles context cost.
+
+## Permission Parity
+
+OpenCode V2 enforces least-privilege `permissions` arrays **natively** in `.opencode/agents/sdlc-*.md` (deny-first `*`, scoped `edit`/`shell`/`skill` allows). On the other 7 harnesses, role boundaries are **prompt-only and advisory** — Claude/Codex/Cursor/Copilot/Gemini will read the `Role & Boundaries` note but cannot enforce it. Pair every non-OpenCode install with hard gates:
+
+- `scripts/check_protected_diff.py` — blocks edits to `.github/`, `.opencode/`, `.agents/`, `vendor/`, `AGENTS.md`, `opencode.jsonc`, manifests.
+- `CODEOWNERS` — human review required on protected paths.
+- CI gates (`validate-pack.yml`, `drift-report.yml`) — vendored-integrity SHA-256 check, command/agent count asserts, `TEST_DIFF_VERDICT`.
+
+Rule of Two still applies on every harness: never combine untrusted input + live secrets + write/egress in one turn.
+
+## Zero-Context Isolation
+
+Two commands **must** run in a fresh isolated session (zero shared context with the author): `/sdlc-design-review` and `/sdlc-review`. Per harness:
+
+- **opencode / claude / codex:** open a new session/window, paste the command.
+- **cursor / copilot:** new chat with the prompt file; clear context first.
+- **gemini / windsurf / antigravity:** new conversation — no prior turns carried in.
+
+The reviewer must see only the approved spec, diff, tests, and evidence — never the author's rationale.
+
+## Repo Bloat
+
+`adapters/` is **not committed**: the exporter regenerates host layouts on demand at install time, so the 113 skills are never duplicated in git. Test exports belong in `$TMPDIR`, not the repo.
+
+## See Also
+
+- [installation.md](installation.md) — installer flags and per-harness examples
+- [USER_GUIDE.md](USER_GUIDE.md) — which harness fits your team
+- [../AGENTS.md](../AGENTS.md) — operating contract (read by every harness via pointer files)

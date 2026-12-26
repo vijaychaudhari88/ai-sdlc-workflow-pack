@@ -19,7 +19,7 @@ Verify isolation and integrity:
 
 ```sh
 ./scripts/check_clean_profile.sh --check   # expect: 11 sdlc agents, 24 /sdlc* commands → PASS
-./scripts/local-ci.sh                      # expect: ALL CHECKS PASS (10 scripts)
+./scripts/local-ci.sh                      # expect: ALL CHECKS PASS
 ```
 
 Open your project in OpenCode v2.6.7 and type `/sdlc` — the router classifies your request and hands it to exactly one owner agent.

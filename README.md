@@ -17,7 +17,7 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Original upstream commands | **10** | `.opencode/commands/addyosmani/` |
 | Custom SDLC commands | **24** | `.opencode/commands/sdlc*.md` |
 | OpenCode V2 agents | **11** | `.opencode/agents/sdlc-*.md` |
-| Deterministic scripts (7 Python + 3 shell) | **10** | `scripts/` |
+| Deterministic scripts (8 Python + 3 shell) | **11** | `scripts/` |
 | SHA-pinned workflows | **5** | `.github/workflows/` |
 | Templates | **10** | `templates/` |
 
@@ -30,6 +30,18 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 ```
 
 Layers: 1) skills → `.agents/skills/` · 2) rules → `.agents/rules/` · 3) commands → `.opencode/commands/` · 4) agents → `.opencode/agents/`, plus `AGENTS.md`. `--force` backs up before replacing. Details: [docs/installation.md](docs/installation.md).
+
+## Multi-Harness Support (8 AI Coding Tools)
+
+Same canonical sources, generated per host — never forked:
+
+```sh
+./scripts/install.sh --harness all --target /path/to/repo     # opencode + 7 adapters
+./scripts/install.sh --harness claude --target /path/to/repo  # Claude Code only
+./scripts/install.sh --harness gemini --target /path/to/repo  # Gemini CLI only (TOML {{args}})
+```
+
+Supports **opencode, claude, codex, antigravity, cursor, copilot, gemini, windsurf** via `scripts/export_harnesses.py` + `scripts/install.sh --harness`. Full matrix, permission-parity caveats, and zero-context isolation rules: [docs/HARNESS_COMPATIBILITY.md](docs/HARNESS_COMPATIBILITY.md).
 
 ## Core Routing: `/sdlc` Auto-Router
 
@@ -65,6 +77,7 @@ Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (trac
 - **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** — start here: 5-minute quick start, mental model, track decision table, end-to-end walkthrough
 - **[docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md)** — AI-agent operating manual: phase contract, permission table, handoff artifacts, self-teaching footer
 - **[docs/COMMAND_REFERENCE.md](docs/COMMAND_REFERENCE.md)** — all 24 `/sdlc*` + 10 `/addyosmani/*` commands and the 15-row cheat sheet
+- **[docs/HARNESS_COMPATIBILITY.md](docs/HARNESS_COMPATIBILITY.md)** — 8-harness support matrix, permission parity, zero-context isolation
 - [AGENTS.md](AGENTS.md) — operating contract, routing table, hard safety invariants
 - [SECURITY.md](SECURITY.md) — Rule of Two, isolation, telemetry opt-out, vendored-script caution
 - [docs/](docs/) — [architecture](docs/architecture.md) · [installation](docs/installation.md) · [security & permissions](docs/security-and-permissions.md) · [verification ladder](docs/verification-ladder.md) · [adoption stacks](docs/adoption-stacks.md) · [blueprint](docs/sdlc-blueprint.md)
@@ -77,7 +90,8 @@ Also: `/sdlc-help`, `/sdlc-fast`, `/sdlc-standard`, `/sdlc-high-assurance` (trac
 - [x] **Step 1** — Environment/schema discovery and architecture decisions
 - [x] **Step 2 / 2b** — Command smoke test, verbatim vendoring, foundation scaffold
 - [x] **Step 3** — `AGENTS.md`, 11 SDLC agents, `/sdlc-*` commands (clean-profile verified)
-- [x] **Step 4** — 10 scripts, evals, local-first CI, 4-layer `install.sh`, opt-in `lefthook.yml`
+- [x] **Step 4** — 11 scripts, evals, local-first CI, 4-layer `install.sh`, opt-in `lefthook.yml`
 - [x] **Step 5** — 5 SHA-pinned workflows, `docs/` guides, README v1.0
 - [x] **Step 6** — Initial commit, `gh repo create vijaychaudhari88/ai-sdlc-workflow-pack`, push
 - [x] **Step 7** — `docs/USER_GUIDE.md`, `docs/AGENT_GUIDE.md`, `docs/COMMAND_REFERENCE.md`, `/sdlc-tutor` (24 commands)
+- [x] **Step 8** — `scripts/export_harnesses.py`, `install.sh --harness` (8 targets), `docs/HARNESS_COMPATIBILITY.md`
