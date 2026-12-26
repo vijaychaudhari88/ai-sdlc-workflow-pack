@@ -144,6 +144,8 @@ def main():
         "manifests", "recommended_skills", "optional_external_tools",
     }
     for p in profiles:
+        if p.name == "skill-tiers.json":
+            continue  # tier allowlist config, not a project-type profile
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
             missing = required_profile_keys - set(data)
@@ -157,6 +159,27 @@ def main():
                 errors.append(f"profile {p.name}: release_model incomplete")
         except Exception as exc:
             errors.append(f"profile parse error {p.name}: {exc}")
+    tiers_path = ROOT / "profiles/skill-tiers.json"
+    if not tiers_path.is_file():
+        errors.append("missing profiles/skill-tiers.json")
+        tiers = {}
+    else:
+        try:
+            tiers = json.loads(tiers_path.read_text(encoding="utf-8"))
+            for tier in ("core", "standard"):
+                ids = tiers.get(tier)
+                if not isinstance(ids, list):
+                    errors.append(f"skill-tiers.json: {tier} must be a list")
+                    continue
+                missing_skills = [s for s in ids if s not in skill_names]
+                if missing_skills:
+                    errors.append(f"skill-tiers.json {tier}: unknown skills {missing_skills}")
+            if tiers.get("full") is not None:
+                errors.append("skill-tiers.json: full must be null (all 113 skills)")
+            if not set(tiers.get("core", [])) <= set(tiers.get("standard", [])):
+                errors.append("skill-tiers.json: core must be a subset of standard")
+        except Exception as exc:
+            errors.append(f"skill-tiers.json parse error: {exc}")
     workflows = sorted(WORKFLOW_PROFILES.glob("*.json")) if WORKFLOW_PROFILES.is_dir() else []
     required_workflow_keys = {
         "id", "command", "phases", "max_ci_retry_rounds", "required_gates", "recommended_skills",
@@ -175,7 +198,7 @@ def main():
                 errors.append(f"workflow profile {p.name}: gates/skills must be lists")
         except Exception as exc:
             errors.append(f"workflow profile parse error {p.name}: {exc}")
-    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} errors={len(errors)} warnings={len(warnings)}")
+    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} errors={len(errors)} warnings={len(warnings)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:

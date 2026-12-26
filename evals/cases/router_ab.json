@@ -1,0 +1,15 @@
+{
+  "description": "10 lightweight router A/B cases: 3 fast, 3 full, 2 ambiguous (safe default full), 2 explicit non-interference",
+  "cases": [
+    {"id": "F1", "kind": "fast", "expected_profile": "fast", "trigger_rule": "FAST-SMALL-LOW-RISK", "expected_command": "/sdlc-fast", "prompt": "Fix a typo in README.md"},
+    {"id": "F2", "kind": "fast", "expected_profile": "fast", "trigger_rule": "FAST-SMALL-LOW-RISK", "expected_command": "/sdlc-fast", "prompt": "Add a null check for user.email in src/user.py before formatting it"},
+    {"id": "F3", "kind": "fast", "expected_profile": "fast", "trigger_rule": "FAST-SMALL-LOW-RISK", "expected_command": "/sdlc-fast", "prompt": "Tweak one log message in scripts/install.sh to include the target path"},
+    {"id": "U1", "kind": "full", "expected_profile": "full", "trigger_rule": "FULL-MULTI-FILE-OR-HIGH-RISK", "expected_command": "/sdlc-full", "prompt": "Add a new REST API endpoint with tests, OpenAPI spec, and migration"},
+    {"id": "U2", "kind": "full", "expected_profile": "full", "trigger_rule": "FULL-MULTI-FILE-OR-HIGH-RISK", "expected_command": "/sdlc-full", "prompt": "Implement OAuth login with a DB migration and session handling"},
+    {"id": "U3", "kind": "full", "expected_profile": "full", "trigger_rule": "FULL-MULTI-FILE-OR-HIGH-RISK", "expected_command": "/sdlc-full", "prompt": "Refactor the billing and order services across repositories"},
+    {"id": "A1", "kind": "ambiguous", "expected_profile": "full", "trigger_rule": "FULL-MULTI-FILE-OR-HIGH-RISK", "expected_command": "/sdlc-full", "prompt": "Improve the thing users complained about"},
+    {"id": "A2", "kind": "ambiguous", "expected_profile": "full", "trigger_rule": "FULL-MULTI-FILE-OR-HIGH-RISK", "expected_command": "/sdlc-full", "prompt": "Make the public SDK config API nicer"},
+    {"id": "X1", "kind": "explicit", "expected_profile": "fast", "expected_command": "/sdlc-fast", "command": "/sdlc-fast", "prompt": "/sdlc-fast rename variable in src/app.py", "non_interference": true},
+    {"id": "X2", "kind": "explicit", "expected_profile": "full", "expected_command": "/sdlc-full", "command": "/sdlc-full", "prompt": "/sdlc-full add payment webhook", "non_interference": true}
+  ]
+}

@@ -48,17 +48,25 @@ def skill_count():
 
 
 class Out:
-    def __init__(self, base, dry, skip_agents_md=False, seen=None):
+    def __init__(self, base, dry, skip_agents_md=False, seen=None, skill_ids=None):
         self.base = Path(base)
         self.dry = dry
         self.skip_agents_md = skip_agents_md
         self.seen = seen if seen is not None else set()  # shared across harnesses in --flat mode
+        self.skill_ids = skill_ids  # None = all vendored skills; set = pruned tier
         self.generated = []  # (rel, text) authored content, validated
         self.files = 0       # total files written (generated + mirrored)
 
     def copy_agents(self):
         if not self.skip_agents_md:
             self.copy(ROOT / "AGENTS.md", "AGENTS.md")
+
+    def copy_skills(self, rel):
+        if self.skill_ids is None:
+            self.copy(SKILLS_DIR, rel)
+        else:
+            for name in self.skill_ids:
+                self.copy(SKILLS_DIR / name, Path(rel) / name)
 
     def write(self, rel, text):
         rel = str(rel)
@@ -132,7 +140,7 @@ def gen_opencode(out, skills):
     out.copy_agents()
     out.copy(ROOT / "opencode.jsonc", "opencode.jsonc")
     if skills:
-        out.copy(SKILLS_DIR, ".agents/skills")
+        out.copy_skills(".agents/skills")
     return {"commands": 35, "agents": 11, "rules": 8, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
@@ -157,7 +165,7 @@ def gen_claude(out, skills):
               "- End turns with the 4-line Next Step footer (`docs/AGENT_GUIDE.md`); commands: `docs/COMMAND_REFERENCE.md`.\n")
     out.copy_agents()
     if skills:
-        out.copy(SKILLS_DIR, ".claude/skills")
+        out.copy_skills(".claude/skills")
     return {"commands": 35, "agents": 11, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
@@ -169,7 +177,7 @@ def gen_codex(out, skills):
                   f"---\ndescription: {json.dumps(desc)}\n---\n\n{body}\n")
     out.copy_agents()
     if skills:
-        out.copy(SKILLS_DIR, ".agents/skills")
+        out.copy_skills(".agents/skills")
     return {"prompts": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -180,7 +188,7 @@ def gen_antigravity(out, skills):
     out.copy(RULES_DIR, ".agents/rules")
     out.copy_agents()
     if skills:
-        out.copy(SKILLS_DIR, ".agents/skills")
+        out.copy_skills(".agents/skills")
     return {"workflows": 25, "rules": 8, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
@@ -198,7 +206,7 @@ def gen_cursor(out, skills, cursor_skills):
         out.write(Path(".cursor/commands") / p.name, f"# {p.stem} — {desc}\n\n{body}\n")
     out.copy_agents()
     if skills:
-        out.copy(SKILLS_DIR, ".cursor/skills" if cursor_skills else ".agents/skills")
+        out.copy_skills(".cursor/skills" if cursor_skills else ".agents/skills")
     return {"commands": 25, "rules": 2, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
@@ -220,7 +228,7 @@ def gen_copilot(out, skills):
               "(`using-superpowers`, `brainstorming`, `poteto-mode`, `using-agent-skills`).\n")
     out.copy_agents()
     if skills:
-        out.copy(SKILLS_DIR, ".agents/skills")
+        out.copy_skills(".agents/skills")
     return {"prompts": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -236,7 +244,7 @@ def gen_gemini(out, skills):
               "- End turns with the 4-line Next Step footer (`docs/AGENT_GUIDE.md`).\n")
     out.copy_agents()
     if skills:
-        out.copy(SKILLS_DIR, ".agents/skills")
+        out.copy_skills(".agents/skills")
     return {"commands": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -252,7 +260,7 @@ def gen_windsurf(out, skills):
         out.write(Path(".windsurf/workflows") / p.name, f"---\ndescription: {json.dumps(desc)}\n---\n\n{body}\n")
     out.copy_agents()
     if skills:
-        out.copy(SKILLS_DIR, ".agents/skills")
+        out.copy_skills(".agents/skills")
     return {"workflows": 25, "rules": 1, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
@@ -292,6 +300,10 @@ def main():
     ap.add_argument("--include-skills", action="store_true", help="also mirror .agents/skills (heavy)")
     ap.add_argument("--cursor-skills", action="store_true", help="cursor harness: .cursor/skills instead of .agents/skills")
     ap.add_argument("--skip-agents-md", action="store_true", help="do not write AGENTS.md (installer manages it)")
+    ap.add_argument("--skill-tier", choices=("core", "standard", "full"), default="full",
+                    help="prune vendored skills by tier (default: full)")
+    ap.add_argument("--profile", action="append", default=[],
+                    help="project profile(s) whose recommended_skills extend standard tier")
     args = ap.parse_args()
 
     if args.harness == "all":
@@ -306,16 +318,31 @@ def main():
         print("FAIL: refusing to write flat into the canonical pack root")
         return 2
 
+    skill_ids = None
+    if args.skill_tier != "full":
+        tiers = json.loads((ROOT / "profiles/skill-tiers.json").read_text(encoding="utf-8"))
+        skill_ids = set(tiers[args.skill_tier])
+        if args.skill_tier == "standard":
+            for raw in args.profile:
+                for prof in raw.split(","):
+                    p = ROOT / "profiles" / f"{prof.strip()}.json"
+                    if p.is_file():
+                        skill_ids.update(json.loads(p.read_text(encoding="utf-8")).get("recommended_skills", []))
+        available = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()}
+        skill_ids = sorted(skill_ids & available)
     print(f"EXPORT_PLAN: harnesses={','.join(selected)} out={out_base} "
-          f"skills={'on' if args.include_skills else 'off'} dry_run={args.dry_run}")
+          f"skills={'on' if args.include_skills else 'off'} tier={args.skill_tier} "
+          f"selected_skills={len(skill_ids) if skill_ids is not None else skill_count()} dry_run={args.dry_run}")
     total_files = 0
     outs = []
     shared_seen = set() if args.flat else None  # dedupe identical shared paths (AGENTS.md, skills, rules)
     for h in selected:
         base = out_base if args.flat else out_base / h
-        out = Out(base, args.dry_run, args.skip_agents_md, shared_seen)
+        out = Out(base, args.dry_run, args.skip_agents_md, shared_seen, skill_ids)
         outs.append(out)
         counts = GENERATORS[h](out, args.include_skills, args.cursor_skills)
+        if "skills" in counts:
+            counts["skills"] = len(skill_ids) if skill_ids is not None else skill_count()
         # Pack-owned skill travels with every harness so `/sdlc` resolves sdlc-auto-route on disk.
         out.copy(ROOT / ".opencode/skills", ".opencode/skills")
         total_files += out.files
