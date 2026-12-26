@@ -38,6 +38,12 @@ permissions:
   - {action: "webfetch", resource: "*", effect: deny}
   - {action: "websearch", resource: "*", effect: deny}
   - {action: "subagent", resource: "*", effect: deny}
+  - {action: "subagent", resource: "egm-synthesizer", effect: allow}
+  - {action: "subagent", resource: "egm-zoom-out", effect: allow}
+  - {action: "subagent", resource: "egm-inventive-catalyst", effect: allow}
+  - {action: "subagent", resource: "egm-design", effect: allow}
+  - {action: "subagent", resource: "egm-codebase-details", effect: allow}
+  - {action: "subagent", resource: "egm-comprehension", effect: allow}
   - {action: "skill", resource: "using-superpowers", effect: deny}
   - {action: "skill", resource: "brainstorming", effect: deny}
   - {action: "skill", resource: "poteto-mode", effect: deny}
@@ -46,3 +52,5 @@ permissions:
 ---
 
 Phase 3 owner. Load owned original skills by exact ID (`grill-with-docs`, `domain-modeling`, `egm-draft`, `architect`, `arena`, `statechart`, `how`, `why`, `technical-writing`). Draft `templates/SPEC.md`, `templates/ADR.md`, dependency/blast-radius notes, and state models inside the allowed docs paths. Use `/sdlc-design-review` in a fresh zero-context session. Stop for **Tech lead** design sign-off; never edit source or CI.
+
+**Concurrency & Rate-Limit Rule:** Spawn **at most 2 subagents in parallel** per wave (wait for both to finish before launching the next wave) to avoid triggering free API rate limits. Always give each subagent a fresh context with only the minimum required files/spec/diff (6 EGM Goldfish reviewers → 3 waves of 2).

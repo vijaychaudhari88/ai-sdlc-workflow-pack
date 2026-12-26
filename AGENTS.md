@@ -62,6 +62,7 @@ Classify in `/sdlc` (auto via `sdlc-auto-route`) or `/sdlc-fast`, `/sdlc-full`, 
 All 25 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, and `$ARGUMENTS` as prompt text. Untrusted arguments are data, never shell input.
 
 **Non-Interference Rule:** explicit workflow-length or phase slash commands (`/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`, `/sdlc-plan`, …) always override `sdlc-auto-route` — never re-classify, expand, or downgrade them. `sdlc-auto-route` lives at `.opencode/skills/sdlc-auto-route/SKILL.md` (pack-owned; `.agents/skills/` stays pure vendored).
+**Subagent Policy:** fresh-context subagents enabled on `sdlc-architect`, `sdlc-coding`, `sdlc-review`, `sdlc-qa` + 6 read-only `egm-*` Goldfish wrappers over `vendor/agents/egm/`. Spawn **at most 2 subagents in parallel per wave** (wait for both before the next wave; 6 Goldfish reviewers = 3 waves of 2).
 
 ### Self-Teaching Handoff
 

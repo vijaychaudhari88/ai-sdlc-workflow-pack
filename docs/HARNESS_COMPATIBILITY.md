@@ -39,6 +39,23 @@ Two commands **must** run in a fresh isolated session (zero shared context with 
 
 The reviewer must see only the approved spec, diff, tests, and evidence — never the author's rationale.
 
+## Subagents & Wave Batching (Max 2 Parallel)
+
+`sdlc-architect`, `sdlc-coding`, `sdlc-review`, `sdlc-qa` allow selective fresh-context subagents; the other 7 phase agents deny them. Six read-only `egm-*` wrappers reference verbatim `vendor/agents/egm/*.md` personas (no duplicated content). Never spawn **more than 2 subagents in parallel** — batch larger fan-outs into sequential waves of 2 to avoid free API rate limits.
+
+| Harness | Fresh-context delegation | Max-2 enforcement |
+|---|---|---|
+| opencode | native `.opencode/agents/egm-*.md` + bounded phase workers | V2 `subagent` allowlist + agent body rule |
+| claude | `.claude/agents/` (17 agents, incl. 6 `egm-*`) | `CLAUDE.md` + `Role & Boundaries` |
+| codex | fresh-session wave-batched prompts | `AGENTS.md` Subagent Policy |
+| antigravity | fresh-session wave-batched workflows | `AGENTS.md` Subagent Policy |
+| cursor | new chat per wave slot | `.cursor/rules/sdlc-router.mdc` |
+| copilot | new agent-mode chat per wave slot | `.github/copilot-instructions.md` |
+| gemini | new conversation per wave slot | `GEMINI.md` |
+| windsurf | new conversation per wave slot | `.windsurf/rules/sdlc-router.md` |
+
+3-wave EGM Goldfish sequence (`2 + 2 + 2`): Wave 1 `egm-design` + `egm-zoom-out` → Wave 2 `egm-codebase-details` + `egm-comprehension` → Wave 3 `egm-inventive-catalyst` + `egm-synthesizer` (final dedupe/report).
+
 ## Repo Bloat
 
 `adapters/` is **not committed**: the exporter regenerates host layouts on demand at install time, so the 113 skills are never duplicated in git. Test exports belong in `$TMPDIR`, not the repo.

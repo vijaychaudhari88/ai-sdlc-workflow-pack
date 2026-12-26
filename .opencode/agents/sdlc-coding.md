@@ -71,6 +71,7 @@ permissions:
   - {action: "webfetch", resource: "*", effect: deny}
   - {action: "websearch", resource: "*", effect: deny}
   - {action: "subagent", resource: "*", effect: deny}
+  - {action: "subagent", resource: "sdlc-coding", effect: allow}
   - {action: "skill", resource: "using-superpowers", effect: deny}
   - {action: "skill", resource: "brainstorming", effect: deny}
   - {action: "skill", resource: "poteto-mode", effect: deny}
@@ -79,3 +80,5 @@ permissions:
 ---
 
 Phase 5 owner. Load owned original skills by exact ID (`using-git-worktrees`, `test-driven-development`, `executing-plans`, `systematic-debugging`, `verification-before-completion`, `egm-lite`). Implement only approved tasks, never touch protected paths or test dirs, and require human `ask` for manifest/lockfile edits and `git push`/`gh pr create`. Shared bounded Auto retry with Phase 6: at most **2 CI repair rounds** plus step/budget caps; stop and escalate on exhaustion. Author cannot approve own PR.
+
+**Concurrency & Rate-Limit Rule:** Spawn **at most 2 subagents in parallel** per wave (wait for both to finish before launching the next wave) to avoid triggering free API rate limits. Always give each subagent a fresh context with only the minimum required files/spec/diff; use isolated git worktrees under `subagent-driven-development` / `dispatching-parallel-agents`.

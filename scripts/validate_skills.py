@@ -121,8 +121,43 @@ def main():
                 if r[0] == "skill" and r[2] == "allow" and r[1] != "principle-*":
                     if r[1] not in allowed_skills:
                         errors.append(f"{p.name}: allowed skill missing on disk: {r[1]}")
+                if r[0] == "subagent" and r[2] == "allow":
+                    allowed_subs = {"sdlc-coding", "sdlc-review", "sdlc-qa"} | {
+                        f.stem for f in AGENTS.glob("egm-*.md")}
+                    if r[1] not in allowed_subs:
+                        errors.append(f"{p.name}: unknown subagent allowlist target {r[1]}")
         except Exception as exc:
             errors.append(f"agent parse error {p.name}: {exc}")
+    # Read-only EGM Goldfish subagents (thin wrappers over vendor/agents/egm/*.md)
+    egm_files = sorted(AGENTS.glob("egm-*.md"))
+    if len(egm_files) != 6:
+        errors.append(f"expected 6 egm-* subagents, found {len(egm_files)}")
+    for p in egm_files:
+        try:
+            fm, body = frontmatter(p)
+            rules = [(r.get("action"), r.get("resource"), r.get("effect")) for r in fm.get("permissions", [])]
+            if fm.get("mode") != "subagent":
+                errors.append(f"{p.name}: mode must be subagent")
+            if not rules or rules[0] != ("*", "*", "deny"):
+                errors.append(f"{p.name}: own permissions must start with */*/deny")
+            for action in ("edit", "shell", "subagent", "browser", "external_directory", "webfetch", "websearch"):
+                if (action, "*", "deny") not in rules:
+                    errors.append(f"{p.name}: missing deny {action}/*/deny")
+            for req in REQUIRED_AGENT_RULES:
+                if req[0] == "subagent":
+                    continue
+                if req not in rules:
+                    errors.append(f"{p.name}: missing rule {req}")
+            for r in rules:
+                if r[0] in BAD_ACTIONS:
+                    errors.append(f"{p.name}: legacy action {r[0]}")
+            m = re.search(r"vendor/agents/egm/[a-z_]+\.md", body)
+            if not m or not (ROOT / m.group(0)).is_file():
+                errors.append(f"{p.name}: missing or invalid verbatim persona path")
+            if "2 subagents in parallel" not in body:
+                errors.append(f"{p.name}: missing max-2 parallel rule")
+        except Exception as exc:
+            errors.append(f"egm subagent parse error {p.name}: {exc}")
     # Our commands
     cmd_files = sorted(CMDS.glob("sdlc*.md"))
     if len(cmd_files) != 25:
@@ -198,7 +233,7 @@ def main():
                 errors.append(f"workflow profile {p.name}: gates/skills must be lists")
         except Exception as exc:
             errors.append(f"workflow profile parse error {p.name}: {exc}")
-    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} errors={len(errors)} warnings={len(warnings)}")
+    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} egm_subagents={len(egm_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} errors={len(errors)} warnings={len(warnings)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:

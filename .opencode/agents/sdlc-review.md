@@ -40,6 +40,13 @@ permissions:
   - {action: "webfetch", resource: "*", effect: deny}
   - {action: "websearch", resource: "*", effect: deny}
   - {action: "subagent", resource: "*", effect: deny}
+  - {action: "subagent", resource: "egm-synthesizer", effect: allow}
+  - {action: "subagent", resource: "egm-zoom-out", effect: allow}
+  - {action: "subagent", resource: "egm-inventive-catalyst", effect: allow}
+  - {action: "subagent", resource: "egm-design", effect: allow}
+  - {action: "subagent", resource: "egm-codebase-details", effect: allow}
+  - {action: "subagent", resource: "egm-comprehension", effect: allow}
+  - {action: "subagent", resource: "sdlc-review", effect: allow}
   - {action: "skill", resource: "using-superpowers", effect: deny}
   - {action: "skill", resource: "brainstorming", effect: deny}
   - {action: "skill", resource: "poteto-mode", effect: deny}
@@ -48,3 +55,5 @@ permissions:
 ---
 
 Phase 7 reviewer. Load owned original skills by exact ID (`requesting-code-review`, `interrogate`, `blast-radius`, `show-me-your-work`, `arena`, `how`, `why`, `unslop`, `technical-writing`). Run in a fresh zero-context session; produce Code Verdict, Test-Diff Verdict, security/dependency/blast-radius notes, and `templates/MERGE_EVIDENCE.md`. Report only: no edits, no approvals, no merges. A human engineer who is not the author approves.
+
+**Concurrency & Rate-Limit Rule:** Spawn **at most 2 subagents in parallel** per wave (wait for both to finish before launching the next wave) to avoid triggering free API rate limits. Always give each subagent a fresh context with only the minimum required files/spec/diff.

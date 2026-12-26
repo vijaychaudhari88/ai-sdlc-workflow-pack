@@ -74,3 +74,20 @@ Next Step
 ```
 
 Rules: exactly 4 bullets, one line each, always an exact command, mark fresh-session requirements explicitly, no file edits from the footer itself. For any user question about *stage, why, or next command*, use `/sdlc-tutor` (agent `sdlc-router`) instead of improvising.
+
+## Subagents & Wave Batching (Max 2 Parallel)
+
+Selective `subagent` allow rules are enabled only on `sdlc-architect` (6 `egm-*`), `sdlc-coding` (`sdlc-coding` workers), `sdlc-review` (`egm-*` + `sdlc-review`), `sdlc-qa` (`sdlc-qa`); denied on the other 7 phase agents. Six read-only `.opencode/agents/egm-*.md` wrappers point at verbatim `vendor/agents/egm/*.md` personas.
+
+| Harness | Fresh-context delegation | Max-2 enforcement |
+|---|---|---|
+| opencode | native `mode: subagent` (`egm-*`, bounded phase workers) | V2 `subagent` allowlist + 2-line rule in agent bodies |
+| claude | `.claude/agents/` (+ 6 `egm-*`, permissions stripped → `Role & Boundaries`) | `CLAUDE.md` + agent boundary note |
+| codex | fresh-session wave-batched prompts (`.codex/prompts/`) | `AGENTS.md` Subagent Policy |
+| antigravity | fresh-session wave-batched workflows | `AGENTS.md` Subagent Policy |
+| cursor | new chat per wave slot with cleared context | `.cursor/rules/sdlc-router.mdc` |
+| copilot | new agent-mode chat per wave slot | `.github/copilot-instructions.md` |
+| gemini | new conversation per wave slot | `GEMINI.md` |
+| windsurf | new conversation per wave slot | `.windsurf/rules/sdlc-router.md` |
+
+EGM Goldfish 3-wave sequence (wait for both in a wave before launching the next): **Wave 1** `egm-design` + `egm-zoom-out` · **Wave 2** `egm-codebase-details` + `egm-comprehension` · **Wave 3** `egm-inventive-catalyst` + `egm-synthesizer` (aggregates findings last). Never exceed 2 concurrent subagents.

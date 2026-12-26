@@ -7,6 +7,7 @@
   "skipped_phases": [],
   "phase_notes": {"2": "conditional on feasibility uncertainty (spike only when needed)"},
   "max_ci_retry_rounds": 2,
+  "max_parallel_subagents": 2,
   "required_gates": [
     "Product owner scope approval",
     "Tech lead spec + acceptance test sign-off",
@@ -25,6 +26,7 @@
     "egm-resolve",
     "writing-plans",
     "using-git-worktrees",
+    "subagent-driven-development",
     "create-verification-skill",
     "interrogate",
     "blast-radius",
@@ -32,6 +34,5 @@
     "shipping-and-launch",
     "observability-and-instrumentation",
     "egm-drift-report"
-  ],
-  "human_orchestrated_only": ["subagent-driven-development"]
+  ]
 }

@@ -46,10 +46,12 @@ w,root=sys.argv[1],sys.argv[2]
 cfg=json.load(open(os.path.join(w,'config.out')))
 ags=json.load(open(os.path.join(w,'agents.out')))
 sdlc=sorted(a['id'] for a in ags if a['id'].startswith('sdlc-'))
+egm=sorted(a['id'] for a in ags if a['id'].startswith('egm-'))
 cmds=json.loads(__import__('subprocess').check_output(['opencode','api','GET','/api/command','--header',f'x-opencode-directory: {root}'],text=True))['data']
 sdlc_cmds=sorted(c['name'] for c in cmds if c['name'].startswith('sdlc'))
-print(f"CLEAN_PROFILE: config_docs={len(cfg)} agents_total={len(ags)} sdlc_agents={len(sdlc)} sdlc_commands={len(sdlc_cmds)}")
+print(f"CLEAN_PROFILE: config_docs={len(cfg)} agents_total={len(ags)} sdlc_agents={len(sdlc)} egm_subagents={len(egm)} sdlc_commands={len(sdlc_cmds)}")
 assert len(sdlc)==11, sdlc
+assert len(egm)==6, egm
 assert len(sdlc_cmds)==25, sdlc_cmds
 PY
   echo "CLEAN_PROFILE: PASS"
