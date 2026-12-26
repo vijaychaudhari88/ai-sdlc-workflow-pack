@@ -74,6 +74,11 @@ def main():
     else:
         cmd = ["git", "diff", "HEAD" if args.head else "--cached"]
         diff_text = subprocess.check_output(cmd, text=True, errors="replace")
+        if not args.head:
+            porcelain = subprocess.check_output(["git", "status", "--porcelain"], text=True, errors="replace")
+            unstaged = [ln for ln in porcelain.splitlines() if len(ln) >= 2 and ln[1] != " "]
+            if unstaged:
+                print(f"WARN: checking staged diff only; {len(unstaged)} unstaged/untracked path(s) not inspected (use --head or stage first).")
     touched = parse_diff(diff_text)
     protected, test_fail, manifest = [], [], []
     for path, deleted, added in touched:

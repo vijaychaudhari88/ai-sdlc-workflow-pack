@@ -13,7 +13,7 @@ If the user invoked `/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-as
 
 ## 2. Auto-Selection Criteria (`/sdlc` or open-ended request only)
 
-Read `profiles/workflows/fast.json` and `profiles/workflows/full.json`.
+If `profiles/workflows/fast.json` and `profiles/workflows/full.json` exist (pack repo), read them; otherwise use the inlined checklists in §3 below.
 
 - Choose **`fast`** when **all** hold: ≤50 changed lines, 1–2 files, clear reproduction/fix, and **none** of auth, payments, schema/migrations, CI/workflows, security boundaries, shared public APIs, or regulated logic. Trigger rule: `FAST-SMALL-LOW-RISK`.
 - Choose **`full`** when **any** holds: multi-file change, new feature/API/contract, uncertain feasibility, or touches auth, payments, schema/migrations, regulated logic, CI/security boundaries, or cross-service boundaries. Trigger rule: `FULL-MULTI-FILE-OR-HIGH-RISK`.

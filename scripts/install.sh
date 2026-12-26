@@ -124,7 +124,7 @@ SRC_SKILLS_COUNT="$(find "$SRC/.agents/skills" -mindepth 1 -maxdepth 1 -type d |
 SRC_RULES_COUNT="$(find "$SRC/.agents/rules" -type f | wc -l | tr -d ' ')"
 SRC_CUSTOM_CMDS_COUNT="$(find "$SRC/.opencode/commands" -maxdepth 1 -name 'sdlc*.md' | wc -l | tr -d ' ')"
 SRC_UPSTREAM_CMDS_COUNT="$(find "$SRC/.opencode/commands/addyosmani" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')"
-SRC_AGENTS_COUNT="$(find "$SRC/.opencode/agents" -maxdepth 1 -name 'sdlc-*.md' | wc -l | tr -d ' ')"
+SRC_AGENTS_COUNT="$(find "$SRC/.opencode/agents" -maxdepth 1 \( -name 'sdlc-*.md' -o -name 'egm-*.md' \) | wc -l | tr -d ' ')"
 echo "INSTALL_PLAN: harness=$HARNESS skills=$([ "$NO_SKILLS" -eq 1 ] && echo off || echo on) skill_tier=$SKILL_TIER rules=$SRC_RULES_COUNT commands=$((SRC_CUSTOM_CMDS_COUNT + SRC_UPSTREAM_CMDS_COUNT)) agents=$SRC_AGENTS_COUNT profiles=$([ -n "$PROFILE_ARGS" ] && echo "$PROFILE_ARGS" | tr -s ' ' | sed 's/^ *//; s/ --profile/,/g' || echo none)"
 echo "  managed paths:$MANAGED"
 if [ "$NEED_PY" -eq 1 ]; then
@@ -203,7 +203,7 @@ case " $HARNESSES " in *" opencode "*)
   set -- "$SRC/.opencode/commands"/sdlc*.md
   if [ -e "$1" ]; then cp -R "$@" "$CMDS_DST/"; fi
   cp -R "$SRC/.opencode/commands/addyosmani" "$CMDS_DST/"
-  cp -R "$SRC/.opencode/agents"/sdlc-*.md "$AGENTS_DST/"
+  cp -R "$SRC/.opencode/agents"/sdlc-*.md "$SRC/.opencode/agents"/egm-*.md "$AGENTS_DST/"
   mkdir -p "$OWN_SKILLS_DST"
   cp -R "$SRC/.opencode/skills/." "$OWN_SKILLS_DST/"
   ;;
@@ -222,7 +222,15 @@ if [ "$EXPORT_PY" -eq 1 ]; then
   fi
 fi
 if [ "$NO_AGENTS_MD" -eq 0 ]; then cp -R "$SRC/AGENTS.md" "$AGENTS_MD_DST"; fi
-if [ "$INCLUDE_VENDOR" -eq 1 ]; then cp -R "$SRC/vendor" "$VENDOR_DST"; fi
+if [ "$INCLUDE_VENDOR" -eq 1 ]; then
+  cp -R "$SRC/vendor" "$VENDOR_DST"
+else
+  # Runtime-required personas referenced by all 6 egm-* Goldfish subagents.
+  mkdir -p "$VENDOR_DST/agents/egm"
+  for f in codebase_details.md comprehension.md design_critic.md inventive_catalyst.md synthesizer.md zoom_out.md; do
+    cp -R "$SRC/vendor/agents/egm/$f" "$VENDOR_DST/agents/egm/$f"
+  done
+fi
 if [ -n "$PROFILE_ARGS" ]; then
   PROFILE_FORCE=""
   [ "$FORCE" -eq 1 ] && PROFILE_FORCE="--force" || true
@@ -232,7 +240,7 @@ if [ -n "$PROFILE_ARGS" ]; then
     cp -R "$SRC/docs/profiles/android.md" "$ROOT_DIR/docs/profiles/android.md" ;;
   esac
 fi
-echo "HARNESS SUMMARY (target: $ROOT_DIR)"
+echo "HARNESS SUMMARY (target: $ROOT_DIR; counts are files; shared: .opencode/skills, vendor/agents/egm, AGENTS.md)"
 for h in $HARNESSES; do
   total=0
   layers=""
@@ -242,7 +250,12 @@ for h in $HARNESSES; do
     elif [ -e "$d" ]; then n=1
     else n=0; fi
     total=$((total + n))
-    layers="$layers $p=$n"
+    if [ "$p" = ".agents/skills" ] && [ -d "$d" ]; then
+      nd="$(find "$d" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+      layers="$layers $p=${n}f/${nd}d"
+    else
+      layers="$layers $p=$n"
+    fi
   done
   printf '  %-12s files=%-6s%s\n' "$h" "$total" "$layers"
 done

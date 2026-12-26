@@ -51,12 +51,17 @@
     "security-and-hardening",
     "deprecation-and-migration",
     "correct",
-    "no-prose"
+    "no-prose",
+    "egm-bootstrap",
+    "setup-matt-pocock-skills",
+    "writing-for-agents",
+    "constraint-driven-development",
+    "poteto-help"
   ],
   "full": null,
   "notes": {
     "core": "14 minimal always-on skills for lowest Tier 1 startup tokens",
-    "standard": "core + 22 lifecycle skills + recommended_skills of any active --profile",
+    "standard": "core + 27 lifecycle/entrypoint skills + recommended_skills of any active --profile",
     "full": "all 113 vendored skills (default; backwards compatible)",
     "own_skill": ".opencode/skills/sdlc-auto-route/SKILL.md always ships regardless of tier"
   }
