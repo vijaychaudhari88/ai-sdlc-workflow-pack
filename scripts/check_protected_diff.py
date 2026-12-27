@@ -25,7 +25,7 @@ TEST_RE = re.compile(
     r"(_test|_spec|\.test|\.spec)\.[A-Za-z0-9]+$"
 )
 SKIP_RE = re.compile(
-    r"\.skip\s*\(|xit\s*\(|xdescribe\s*\(|@pytest\.mark\.skip|@Ignore|t\.Skip\s*\(|@Disabled|skipTests"
+    r"\.skip\s*\(|\{\s*skip\s*:|\{\s*todo\s*:|\.todo\s*\(|xit\s*\(|xdescribe\s*\(|@pytest\.mark\.skip|@Ignore|t\.Skip\s*\(|@Disabled|skipTests"
 )
 BYPASS_RE = re.compile(
     r"\bassert\s+True\b|\bassertTrue\s*\(\s*True\s*\)|\bexpect\s*\(\s*true\s*\)\.toBe\s*\(\s*true\s*\)"

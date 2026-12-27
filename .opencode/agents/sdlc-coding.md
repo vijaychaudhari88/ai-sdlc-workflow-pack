@@ -18,7 +18,6 @@ permissions:
   - {action: "skill", resource: "egm-lite", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "*", effect: allow}
   - {action: "edit", resource: ".github/**", effect: deny}
   - {action: "edit", resource: ".opencode/**", effect: deny}

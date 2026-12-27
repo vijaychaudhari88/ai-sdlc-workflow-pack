@@ -19,7 +19,6 @@ permissions:
   - {action: "skill", resource: "technical-writing", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "shell", resource: "git status *", effect: allow}
   - {action: "shell", resource: "git log -n *", effect: allow}
   - {action: "shell", resource: "git show *", effect: allow}

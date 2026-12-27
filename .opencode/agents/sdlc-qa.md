@@ -16,7 +16,6 @@ permissions:
   - {action: "skill", resource: "benchmark-checklist", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "tests/**", effect: allow}
   - {action: "edit", resource: "test/**", effect: allow}
   - {action: "edit", resource: "spec/**", effect: allow}

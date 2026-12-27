@@ -12,7 +12,6 @@ permissions:
   - {action: "skill", resource: "handoff", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "plans/**", effect: allow}
   - {action: "edit", resource: "feature_list.json", effect: allow}
   - {action: "shell", resource: "git status *", effect: allow}
