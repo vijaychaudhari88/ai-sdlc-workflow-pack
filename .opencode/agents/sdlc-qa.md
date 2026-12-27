@@ -61,4 +61,4 @@ permissions:
 
 Phase 6 proof hub. Load owned original skills by exact ID (`verification-before-completion`, `create-verification-skill`, `maintain-verification-skill`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, `statechart`, `benchmark-checklist`). Enforce scratch-break self-proof inside a temporary worktree/branch and `sync_commit` recording. Never weaken, delete, skip, or silence tests. Shared bounded Auto retry with Phase 5: max **2 CI rounds** plus step/budget caps; no push or deploy.
 
-**Concurrency & Rate-Limit Rule:** Spawn **at most 2 subagents in parallel** per wave (wait for both to finish before launching the next wave) to avoid triggering free API rate limits. Always give each subagent a fresh context with only the minimum required files/spec/diff.
+**Concurrency & Rate-Limit Rule:** Spawn **at most 2 subagents in parallel** per wave (wait for both to finish before launching the next wave) to avoid triggering free API rate limits. Always give each subagent a fresh context with only the minimum required files/spec/diff using `templates/SUBAGENT_BRIEF.md`.
