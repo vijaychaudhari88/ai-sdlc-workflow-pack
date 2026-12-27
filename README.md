@@ -2,7 +2,7 @@
 
 OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6.7. It vendors original upstream skills, `principle-*` skills, standalone principles, slash commands, personas, playbooks, and checklists **byte-for-byte** (tracked in `VENDOR_MANIFEST.json`), then layers a single-owner, human-gated SDLC process on top:
 
-- **11 OpenCode V2 agents** (`.opencode/agents/sdlc-*.md`) with deny-first `permissions` arrays
+- **17 OpenCode V2 agents** (11 `sdlc-*` phase owners + 6 read-only `egm-*` Goldfish reviewers, max 2 parallel per wave) with deny-first `permissions` arrays
 - **25 custom `/sdlc-*` slash commands** (incl. `/sdlc-full` + `/sdlc-tutor` self-coach) — one phase, one owner, one command
 - **SHA-pinned GitHub Actions** (40-char commit SHAs, least-privilege `permissions`, `persist-credentials: false`)
 - **Deterministic local-first CI** — `./scripts/local-ci.sh`, zero secrets, zero global installs
@@ -16,20 +16,22 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Verbatim rules docs | **8** | `.agents/rules/` |
 | Original upstream commands | **10** | `.opencode/commands/addyosmani/` |
 | Custom SDLC commands | **25** | `.opencode/commands/sdlc*.md` |
-| OpenCode V2 agents | **11** | `.opencode/agents/sdlc-*.md` |
-| Deterministic scripts (8 Python + 3 shell) | **11** | `scripts/` |
+| OpenCode V2 agents | **17** | `.opencode/agents/` (`11 sdlc-*` + `6 egm-*`) |
+| Deterministic scripts (10 Python + 3 shell) | **13** | `scripts/` |
 | SHA-pinned workflows | **5** | `.github/workflows/` |
-| Templates | **10** | `templates/` |
+| Templates | **9** | `templates/` |
 
 ## Install (All 4 Layers, One Command)
 
 ```sh
-./scripts/install.sh --target /path/to/repo            # project install
-./scripts/install.sh --target /path/to/repo --dry-run  # preview only
-./scripts/install.sh --global                          # ~/.agents + ~/.config/opencode
+./scripts/install.sh --target /path/to/repo                          # full install (113 skills)
+./scripts/install.sh --target /path/to/repo --skill-tier standard    # 41 skills (+ profile recommended)
+./scripts/install.sh --target /path/to/repo --skill-tier core        # 14 minimal skills
+./scripts/install.sh --target /path/to/repo --dry-run                # preview only
+./scripts/install.sh --global                                        # ~/.agents + ~/.config/opencode
 ```
 
-Layers: 1) skills → `.agents/skills/` · 2) rules → `.agents/rules/` · 3) commands → `.opencode/commands/` · 4) agents → `.opencode/agents/`, plus `AGENTS.md`. `--force` backs up before replacing. Details: [docs/installation.md](docs/installation.md).
+Layers: 1) skills → `.agents/skills/` (prunable via `--skill-tier core|standard|full`) · 2) rules → `.agents/rules/` · 3) commands → `.opencode/commands/` · 4) agents → `.opencode/agents/` (`11 sdlc-*` + `6 egm-*`), plus `.opencode/skills/sdlc-auto-route/`, the 6 runtime-required `vendor/agents/egm/*.md` personas, and `AGENTS.md`. `--force` backs up before replacing. Details: [docs/installation.md](docs/installation.md).
 
 ## Multi-Harness Support (8 AI Coding Tools)
 
@@ -78,7 +80,7 @@ Also: `/sdlc-help`, `/sdlc-standard`, `/sdlc-high-assurance` (track shortcuts), 
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `validate-pack.yml` | push/PR to `main` | runs `./scripts/local-ci.sh` (integrity, skills, evals, pins, drift) |
+| `validate-pack.yml` | push/PR to `main`, `workflow_dispatch` | runs `./scripts/local-ci.sh` (integrity, skills, evals, pins, drift) |
 | `pr-guardrails.yml` | `pull_request` | `CODE_PROTECTED` / `TEST_DIFF` / `MANIFEST` verdicts + pin audit on workflow changes |
 | `base-branch-verify.yml` | `pull_request` | PR evals vs **unmodified base-branch** `evals/` + `scripts/` (anti-weakening) |
 | `safe-triage.yml` | `issues` | sanitized issue body → allowlisted labels via 2-job Safe Outputs |
@@ -108,3 +110,4 @@ Also: `/sdlc-help`, `/sdlc-standard`, `/sdlc-high-assurance` (track shortcuts), 
 - [x] **Step 7** — `docs/USER_GUIDE.md`, `docs/AGENT_GUIDE.md`, `docs/COMMAND_REFERENCE.md`, `/sdlc-tutor` (24 commands)
 - [x] **Step 8** — `scripts/export_harnesses.py`, `install.sh --harness` (8 targets), `docs/HARNESS_COMPATIBILITY.md`
 - [x] **Step 10** — `fast`/`full` workflow profiles, `sdlc-auto-route` skill, `/sdlc-full`, non-interference rule (25 commands)
+- [x] **Step 11** — Fresh-context subagents (6 `egm-*` Goldfish, max-2 wave cap), `--skill-tier core|standard|full` (`14/41/113`), inline-return override, and E2E smoke-test fixes (`c74cb91`)
