@@ -15,30 +15,226 @@ HARNESS="opencode"
 SKILL_TIER="full"
 PROFILE_ARGS=""
 PROFILE_NAMES=""
+CHECK_UPGRADE=0
+UPGRADE=0
+HARNESS_SET=0
+SKILL_TIER_SET=0
+PROFILE_SET=0
+INCLUDE_SCRIPTS_SET=0
+INCLUDE_CHECKLISTS_SET=0
+INCLUDE_VENDOR_SET=0
+NO_AGENTS_MD_SET=0
+NO_SKILLS_SET=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --target) TARGET="${2:?missing target}"; shift 2 ;;
-    --harness) HARNESS="${2:?missing harness}"; shift 2 ;;
-    --skill-tier) SKILL_TIER="${2:?missing tier}"; shift 2 ;;
+    --harness) HARNESS="${2:?missing harness}"; HARNESS_SET=1; shift 2 ;;
+    --skill-tier) SKILL_TIER="${2:?missing tier}"; SKILL_TIER_SET=1; shift 2 ;;
     --profile)
       PROFILE_ARGS="$PROFILE_ARGS --profile ${2:?missing profile}"
       PROFILE_NAMES="$PROFILE_NAMES $(echo "$2" | tr ',' ' ')"
+      PROFILE_SET=1
       shift 2 ;;
     --global) GLOBAL_MODE=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --force) FORCE=1; shift ;;
-    --no-skills) NO_SKILLS=1; shift ;;
-    --include-vendor) INCLUDE_VENDOR=1; shift ;;
-    --include-scripts) INCLUDE_SCRIPTS=1; shift ;;
-    --include-checklists) INCLUDE_CHECKLISTS=1; shift ;;
-    --no-agents-md) NO_AGENTS_MD=1; shift ;;
+    --check-upgrade) CHECK_UPGRADE=1; shift ;;
+    --upgrade) UPGRADE=1; shift ;;
+    --no-skills) NO_SKILLS=1; NO_SKILLS_SET=1; shift ;;
+    --include-vendor) INCLUDE_VENDOR=1; INCLUDE_VENDOR_SET=1; shift ;;
+    --include-scripts) INCLUDE_SCRIPTS=1; INCLUDE_SCRIPTS_SET=1; shift ;;
+    --include-checklists) INCLUDE_CHECKLISTS=1; INCLUDE_CHECKLISTS_SET=1; shift ;;
+    --no-agents-md) NO_AGENTS_MD=1; NO_AGENTS_MD_SET=1; shift ;;
     -h|--help)
       sed -n '2p' "$0"
-      printf '%s\n' "Options: --target DIR --harness NAME|all --skill-tier core|standard|full --profile NAME --global --dry-run --force --no-skills --no-agents-md --include-vendor --include-scripts --include-checklists"
+      printf '%s\n' "Options: --target DIR --harness NAME|all --skill-tier core|standard|full --profile NAME --global --dry-run --force --check-upgrade --upgrade --no-skills --no-agents-md --include-vendor --include-scripts --include-checklists"
       exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
+if [ "$CHECK_UPGRADE" -eq 1 ] && [ "$UPGRADE" -eq 1 ]; then
+  echo "FAIL: --check-upgrade and --upgrade are mutually exclusive" >&2
+  exit 2
+fi
+if [ "$CHECK_UPGRADE" -eq 1 ] || [ "$UPGRADE" -eq 1 ]; then
+  command -v python3 >/dev/null 2>&1 || { echo "FAIL: python3 required for --check-upgrade/--upgrade" >&2; exit 1; }
+  if [ "$GLOBAL_MODE" -eq 1 ]; then
+    UPG_ROOT="$HOME/.config/opencode"
+  else
+    UPG_ROOT="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
+  fi
+  STAMP_FILE="$UPG_ROOT/.sdlc-install.json"
+  if [ ! -f "$STAMP_FILE" ]; then
+    echo "FAIL: $STAMP_FILE not found (run a normal install first)" >&2
+    exit 1
+  fi
+  TMP_BASE="${TMPDIR:-/tmp}"
+  STAGE_DIR="$(mktemp -d "$TMP_BASE/sdlc-upgrade-stage-XXXXXX")"
+  trap 'rm -rf "$STAGE_DIR"' EXIT INT TERM
+  # Resolve flags from .sdlc-install.json with explicit CLI overrides, then stage via subprocess (no eval).
+  python3 - "$SRC/scripts/install.sh" "$STAGE_DIR" "$STAMP_FILE" "$HARNESS_SET" "$HARNESS" "$SKILL_TIER_SET" "$SKILL_TIER" "$PROFILE_SET" "$PROFILE_NAMES" "$INCLUDE_SCRIPTS_SET" "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS_SET" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR_SET" "$INCLUDE_VENDOR" "$NO_AGENTS_MD_SET" "$NO_AGENTS_MD" "$NO_SKILLS_SET" "$NO_SKILLS" <<'PY'
+import json, subprocess, sys
+installer, stage_dir, stamp_file = sys.argv[1], sys.argv[2], sys.argv[3]
+stamp = json.loads(open(stamp_file, encoding="utf-8").read())
+h_set, h_cli = sys.argv[4] == "1", sys.argv[5]
+t_set, t_cli = sys.argv[6] == "1", sys.argv[7]
+p_set, p_cli = sys.argv[8] == "1", sys.argv[9]
+is_set, is_cli = sys.argv[10] == "1", sys.argv[11] == "1"
+ic_set, ic_cli = sys.argv[12] == "1", sys.argv[13] == "1"
+iv_set, iv_cli = sys.argv[14] == "1", sys.argv[15] == "1"
+na_set, na_cli = sys.argv[16] == "1", sys.argv[17] == "1"
+ns_set, ns_cli = sys.argv[18] == "1", sys.argv[19] == "1"
+
+harness = h_cli if h_set else str(stamp.get("harness") or "opencode")
+tier = t_cli if t_set else str(stamp.get("skill_tier") or "full")
+profiles = [x for x in p_cli.split() if x] if p_set else list(stamp.get("profiles") or [])
+inc_scripts = is_cli if is_set else bool(stamp.get("include_scripts"))
+inc_checklists = ic_cli if ic_set else bool(stamp.get("include_checklists"))
+inc_vendor = iv_cli if iv_set else bool(stamp.get("include_vendor"))
+old_hashes = stamp.get("managed_hashes") or {}
+no_agents_md = na_cli if na_set else ("AGENTS.md" not in old_hashes)
+if ns_set:
+    no_skills = ns_cli
+elif harness == "opencode" and not any(k.startswith(".agents/skills/") for k in old_hashes):
+    no_skills = True
+else:
+    no_skills = False
+
+cmd = ["sh", installer, "--target", stage_dir, "--harness", harness, "--skill-tier", tier]
+if profiles:
+    cmd.extend(["--profile", ",".join(profiles)])
+if inc_scripts:
+    cmd.append("--include-scripts")
+if inc_checklists:
+    cmd.append("--include-checklists")
+if inc_vendor:
+    cmd.append("--include-vendor")
+if no_agents_md:
+    cmd.append("--no-agents-md")
+if no_skills:
+    cmd.append("--no-skills")
+proc = subprocess.run(cmd, shell=False, capture_output=True, text=True)
+if proc.returncode != 0:
+    sys.stderr.write(proc.stdout)
+    sys.stderr.write(proc.stderr)
+    sys.exit(proc.returncode)
+PY
+  UPG_MODE="check"
+  [ "$UPGRADE" -eq 1 ] && UPG_MODE="apply"
+  python3 - "$UPG_ROOT" "$STAGE_DIR" "$STAMP_FILE" "$UPG_MODE" <<'PY'
+import hashlib, json, shutil, sys, datetime
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+stage = Path(sys.argv[2]).resolve()
+stamp_path = Path(sys.argv[3]).resolve()
+apply_mode = sys.argv[4] == "apply"
+
+old_stamp = json.loads(stamp_path.read_text(encoding="utf-8"))
+new_stamp = json.loads((stage / ".sdlc-install.json").read_text(encoding="utf-8"))
+old_hashes = dict(old_stamp.get("managed_hashes") or {})
+
+def sha256_file(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+staged_files = {}
+for p in sorted(stage.rglob("*")):
+    if not p.is_file():
+        continue
+    rel = p.relative_to(stage).as_posix()
+    if rel == ".sdlc-install.json":
+        continue
+    staged_files[rel] = p
+
+all_keys = sorted(set(old_hashes) | set(staged_files))
+updates, new_files, conflicts, stale, unchanged = [], [], [], [], []
+next_hashes = {}
+
+for rel in all_keys:
+    old_h = old_hashes.get(rel)
+    disk_p = root / rel
+    disk_h = sha256_file(disk_p) if disk_p.is_file() else None
+    stg_p = staged_files.get(rel)
+    stg_h = sha256_file(stg_p) if stg_p is not None else None
+
+    if stg_h is None:
+        if disk_h is not None:
+            stale.append(rel)
+            next_hashes[rel] = old_h
+        continue
+
+    if disk_h == stg_h:
+        unchanged.append(rel)
+        next_hashes[rel] = stg_h
+    elif old_h is None:
+        if disk_h is None:
+            new_files.append(rel)
+            next_hashes[rel] = stg_h
+        else:
+            conflicts.append(("USER_COLLISION", rel))
+    elif disk_h == old_h:
+        updates.append(rel)
+        next_hashes[rel] = stg_h
+    else:
+        conflicts.append(("LOCAL_MODIFICATION", rel))
+        next_hashes[rel] = old_h
+
+print(
+    f"UPGRADE_PLAN: updates={len(updates)} new={len(new_files)} "
+    f"conflicts={len(conflicts)} stale={len(stale)} unchanged={len(unchanged)}"
+)
+for rel in updates:
+    print(f"  SAFE_UPDATE         {rel}")
+for rel in new_files:
+    print(f"  NEW_FILE            {rel}")
+for kind, rel in conflicts:
+    print(f"  {kind:19s} {rel}")
+if stale:
+    print("STALE_MANAGED_FILES:")
+    for rel in stale:
+        print(f"  {rel}")
+
+if not apply_mode:
+    sys.exit(0)
+
+backup_dir = None
+if updates:
+    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_dir = root / f".sdlc-install-backup-{ts}"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    for rel in updates:
+        bdest = backup_dir / rel
+        bdest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / rel, bdest)
+    print(f"BACKUP: {backup_dir}")
+
+for rel in updates + new_files:
+    dest = root / rel
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(staged_files[rel], dest)
+
+for kind, rel in conflicts:
+    pnew = root / f"{rel}.pack-new"
+    pnew.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(staged_files[rel], pnew)
+    print(f"  WROTE_PACK_NEW      {rel}.pack-new")
+
+updated_stamp = {
+    "schema_version": 1,
+    "pack_sha": new_stamp.get("pack_sha", "unknown"),
+    "installed_at": new_stamp.get("installed_at"),
+    "harness": new_stamp.get("harness"),
+    "profiles": new_stamp.get("profiles", []),
+    "skill_tier": new_stamp.get("skill_tier"),
+    "include_scripts": new_stamp.get("include_scripts", False),
+    "include_checklists": new_stamp.get("include_checklists", False),
+    "include_vendor": new_stamp.get("include_vendor", False),
+    "managed_hashes": dict(sorted(next_hashes.items())),
+}
+stamp_path.write_text(json.dumps(updated_stamp, indent=2) + "\n", encoding="utf-8")
+PY
+  exit 0
+fi
 case "$HARNESS" in
   all) HARNESSES="opencode claude codex antigravity cursor copilot gemini windsurf" ;;
   opencode|claude|codex|antigravity|cursor|copilot|gemini|windsurf) HARNESSES="$HARNESS" ;;
