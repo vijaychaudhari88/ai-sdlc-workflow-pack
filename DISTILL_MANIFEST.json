@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "distillations": [
+    {
+      "id": "allrounder-check-careful",
+      "mode": "adapted-code",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-setup/scripts/hooks/check_careful.py"
+      ],
+      "target_files": [
+        "scripts/check_careful.py"
+      ],
+      "max_lines": {},
+      "what_taken": [
+        "Destructive CLI command regex patterns and safe-path checks",
+        "PreToolUse JSON payload parsing with exit/block decision formatting",
+        "Zero-token deterministic guard execution"
+      ],
+      "why_taken": "Blocks destructive CLI commands and unsafe PreToolUse JSON payloads deterministically with zero prompt tokens.",
+      "what_skipped": [
+        "Allrounder plugin hook registration and settings wiring (pack stays harness-agnostic)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "allrounder-prove-run",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-workflow/bin/allrounder.py"
+      ],
+      "target_files": [
+        "scripts/prove_run.py"
+      ],
+      "max_lines": {},
+      "what_taken": [
+        "Redacted 0600 proof log capture for verification commands",
+        "Git-fingerprint receipt recording and RECEIPT_STALE detection"
+      ],
+      "why_taken": "Produces redacted 0600 proof logs and catches stale verification receipts when the repo fingerprint changes after proof runs.",
+      "what_skipped": [
+        "2,343-line monolith CLI (too heavy for lean opt-in helper)",
+        "workflow-run/ state ledger (pack uses explicit phase artifacts and templates)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "allrounder-link-containment",
+      "mode": "micro-rule",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-workflow/evals/run_evals.py"
+      ],
+      "target_files": [
+        "scripts/validate_skills.py"
+      ],
+      "max_lines": {},
+      "what_taken": [
+        "Relative Markdown link containment check for pack-owned .opencode/ docs"
+      ],
+      "why_taken": "Catches broken or escaping relative links inside pack-owned .opencode/ documentation during local CI.",
+      "what_skipped": [
+        "Duplicate eval runner (pack already owns scripts/validate_evals.py)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "allrounder-security-gate",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-p8-security/references/appsec-audit-checklist.md",
+        "skills/allrounder-p8-security/references/security-audit-workflows.md"
+      ],
+      "target_files": [
+        "docs/checklists/security-gate.md"
+      ],
+      "max_lines": {
+        "docs/checklists/security-gate.md": 70
+      },
+      "what_taken": [
+        "7-question false-positive gate",
+        "3-verdict contract (confirmed, needs_validation, rejected)",
+        "Post-DNS SSRF TOCTOU/rebinding checks",
+        "GitHub Actions script injection check for github.event.* interpolation"
+      ],
+      "why_taken": "Adds a disciplined 7-Q FP gate, 3-verdict contract, post-DNS SSRF check, and Actions script-injection check without bloating Phase 7.",
+      "what_skipped": [
+        "Standalone P8 security skill and slash command (avoids extra router/command surface)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "allrounder-ui-review",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-p7-review/references/ui-redline-passes.md",
+        "skills/allrounder-p7-review/references/rtl-checklist.md"
+      ],
+      "target_files": [
+        "docs/checklists/ui-review.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-review.md": 35
+      },
+      "what_taken": [
+        "9-pass UI anti-slop redline rubric",
+        "RTL mirroring checklist (logical CSS, directional icons, bidi isolation, controls)"
+      ],
+      "why_taken": "Provides a compact lazy-loaded 9-pass anti-slop and RTL mirroring rubric for web and android UI diffs.",
+      "what_skipped": [
+        "Always-on UI rules (would bloat backend, CLI, and library-sdk contexts)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "allrounder-spec-delta",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-workflow/templates/SPEC-DELTA.template.md",
+        "skills/allrounder-p3-spec/references/spec-driven-gates.md"
+      ],
+      "target_files": [
+        "templates/SPEC-DELTA.md",
+        ".opencode/agents/sdlc-planner.md"
+      ],
+      "max_lines": {
+        "templates/SPEC-DELTA.md": 35
+      },
+      "what_taken": [
+        "Brownfield ADDED/MODIFIED/REMOVED spec-delta template",
+        "5-item Spec-Ready Gate before EGM Wave 1"
+      ],
+      "why_taken": "Supports incremental brownfield spec deltas and a 5-item Spec-Ready Gate before EGM Wave 1 without rewriting full design docs.",
+      "what_skipped": [
+        "CONTEXT_LEDGER.md and standalone P3 spec skill (overlaps sdlc-architect and docs/specs/)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "allrounder-subagent-brief",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-workflow/templates/SUBAGENT_BRIEF.template.md",
+        "skills/allrounder-setup/scripts/hooks/session_start_map.py"
+      ],
+      "target_files": [
+        "templates/SUBAGENT_BRIEF.md",
+        ".opencode/agents/sdlc-architect.md",
+        ".opencode/agents/sdlc-coding.md",
+        ".opencode/agents/sdlc-qa.md",
+        ".opencode/agents/sdlc-review.md"
+      ],
+      "max_lines": {
+        "templates/SUBAGENT_BRIEF.md": 35
+      },
+      "what_taken": [
+        "Standardized YAML subagent delegation brief with allowed_paths and wave_slot",
+        "Child-context reload-skip rule to avoid re-reading orientation banners"
+      ],
+      "why_taken": "Standardizes subagent delegation briefs and prevents child contexts from wasting tokens reloading full repo orientation across harnesses.",
+      "what_skipped": [
+        "Allrounder-specific banner paths and SessionStart hook plumbing"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "allrounder-upstream-watch",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/vijaychaudhari88/allrounder-workflow-plugins",
+      "source_sha": "2b7e60ca21491a562829684798d5177982a6d121",
+      "source_paths": [
+        "skills/allrounder-workflow/bin/upstream_watch.py"
+      ],
+      "target_files": [
+        "scripts/check_upstream_updates.py"
+      ],
+      "max_lines": {},
+      "what_taken": [
+        "Zero-clone git ls-remote HEAD check",
+        "Path-filtered GitHub Compare API drift classification"
+      ],
+      "why_taken": "Enables maintainer-only zero-clone drift alerts scoped to watched upstream paths without cloning full repositories.",
+      "what_skipped": [
+        "Auto-update mutators and target-repo runtime execution (detection only; human triage required)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "ponytail-review-lean",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/DietrichGebert/ponytail",
+      "source_sha": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "source_paths": [
+        "skills/ponytail/SKILL.md",
+        "skills/ponytail-review/SKILL.md",
+        "skills/ponytail-debt/SKILL.md"
+      ],
+      "target_files": [
+        "docs/checklists/review-lean.md",
+        ".opencode/agents/sdlc-review.md",
+        ".opencode/agents/sdlc-coding.md"
+      ],
+      "max_lines": {
+        "docs/checklists/review-lean.md": 35
+      },
+      "what_taken": [
+        "Never-cut carve-outs and named shortcut/DEFERRED limit skipping",
+        "Concrete-case, caller-grep, boundary +/-1, and expected-load scale checks",
+        "Lean cut tags and four-part finding format",
+        "Read-only shortcut/DEFERRED debt grep with no-trigger flagging"
+      ],
+      "why_taken": "Sharpens review and coding discipline with Never-cut guardrails, boundary/scale checks, Lean cut tags, and shortcut debt visibility.",
+      "what_skipped": [
+        "ponytail plugin, hooks, ponytail-band*, ponytail-map.js, ponytail-task-to-pr",
+        "Standalone ponytail-audit, ponytail-gain, and ponytail-help skills (avoid competing routers and bloat)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "anthropics-frontend-design",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/anthropics/skills",
+      "source_sha": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "source_paths": [
+        "skills/frontend-design/SKILL.md"
+      ],
+      "target_files": [
+        "docs/checklists/ui-review.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-review.md": 35
+      },
+      "what_taken": [
+        "Unbriefed AI-visual-tell and template-chrome detection rules",
+        "Subject-specific token-plan check for new pages",
+        "Active UX microcopy checks (matching CTA/toast verbs, actionable errors, clear empty states)"
+      ],
+      "why_taken": "Adds concrete unbriefed AI-visual-tell/template-chrome detection, token-plan check, and UX microcopy rules without bloating the skill index or backend installs.",
+      "what_skipped": [
+        "Full frontend-design SKILL.md (overlaps vendored frontend-ui-engineering)",
+        "webapp-testing (shell=True and /tmp hardcode), web-artifacts-builder, mcp-builder, skill-creator (Claude Code coupling)",
+        "claude-api, doc-coauthoring, discernment-nudge, academy-guide, brand-guidelines, theme-factory, and 8 non-SDLC doc/creative skills"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    }
+  ]
+}

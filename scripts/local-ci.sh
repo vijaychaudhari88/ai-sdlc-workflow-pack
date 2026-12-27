@@ -20,6 +20,7 @@ run "verify_vendor_integrity.py" "$PY" scripts/verify_vendor_integrity.py
 run "validate_skills.py" "$PY" scripts/validate_skills.py
 run "validate_evals.py" "$PY" scripts/validate_evals.py
 run "check_verify_drift.py" "$PY" scripts/check_verify_drift.py
+run "check_upstream_updates.py --offline" "$PY" scripts/check_upstream_updates.py --offline
 if [ -n "$(ls .github/workflows/*.y*ml 2>/dev/null | head -n 1)" ]; then
   run "check_action_pins.py" "$PY" scripts/check_action_pins.py
 else

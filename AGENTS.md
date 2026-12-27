@@ -101,6 +101,7 @@ Every `sdlc-*` agent uses `mode: all` and a deny-first V2 `permissions` array: `
 - [Standalone rules](.agents/rules/) — 8 verbatim principle/rules docs (e.g. `CLAUDE.md`, `08-principles.md`).
 - [Upstream slash commands](.opencode/commands/addyosmani/) — 10 verbatim originals (`/addyosmani/a11y` … `/addyosmani/webperf`); reference-only where `agent-skills:*` dependencies are not vendored.
 - [Vendored provenance](VENDOR_MANIFEST.json) — source repos, 40-char commit SHAs, destinations, SHA-256 digests.
+- [Distilled provenance](DISTILL_MANIFEST.json) — record `source_sha`, `source_paths`, `what_taken`, `why_taken`, and `what_skipped` for every new distillation (leave `VENDOR_MANIFEST.json` untouched).
 
 ## Stop, Escalate, and Definition of Done
 

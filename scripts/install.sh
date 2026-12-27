@@ -264,6 +264,68 @@ if [ -n "$PROFILE_ARGS" ]; then
     cp -R "$SRC/docs/profiles/android.md" "$ROOT_DIR/docs/profiles/android.md" ;;
   esac
 fi
+if command -v python3 >/dev/null 2>&1; then
+  PACK_SHA="$(git -C "$SRC" rev-parse HEAD 2>/dev/null || echo unknown)"
+  python3 - "$ROOT_DIR" "$PACK_SHA" "$HARNESS" "$SKILL_TIER" "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR" "$NO_AGENTS_MD" "$MANAGED" "$PROFILE_DISPLAY" <<'PY'
+import datetime, hashlib, json, sys
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+pack_sha, harness, skill_tier = sys.argv[2], sys.argv[3], sys.argv[4]
+inc_scripts = sys.argv[5] == "1"
+inc_checklists = sys.argv[6] == "1"
+inc_vendor = sys.argv[7] == "1"
+no_agents_md = sys.argv[8] == "1"
+managed = sys.argv[9].split()
+profiles = [p for p in sys.argv[10].split(",") if p]
+
+paths = list(managed)
+if not no_agents_md:
+    paths.append("AGENTS.md")
+if inc_vendor:
+    paths.append("vendor")
+else:
+    paths.append("vendor/agents/egm")
+if inc_scripts:
+    paths.extend(f"scripts/{f}" for f in (
+        "check_protected_diff.py", "sanitize_untrusted.py",
+        "check_verify_drift.py", "check_careful.py", "prove_run.py",
+    ))
+if inc_checklists:
+    paths.extend((
+        "docs/checklists/security-gate.md", "docs/checklists/ui-review.md",
+        "docs/checklists/review-lean.md", "templates/SPEC-DELTA.md",
+        "templates/SUBAGENT_BRIEF.md",
+    ))
+
+managed_hashes = {}
+for rel in paths:
+    p = root / rel
+    if not p.exists():
+        continue
+    files = sorted(f for f in p.rglob("*") if f.is_file()) if p.is_dir() else [p]
+    for f in files:
+        key = f.relative_to(root).as_posix()
+        if key not in managed_hashes:
+            managed_hashes[key] = hashlib.sha256(f.read_bytes()).hexdigest()
+
+stamp = {
+    "schema_version": 1,
+    "pack_sha": pack_sha,
+    "installed_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+    "harness": harness,
+    "profiles": profiles,
+    "skill_tier": skill_tier,
+    "include_scripts": inc_scripts,
+    "include_checklists": inc_checklists,
+    "include_vendor": inc_vendor,
+    "managed_hashes": dict(sorted(managed_hashes.items())),
+}
+(root / ".sdlc-install.json").write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
+PY
+else
+  echo "WARN: python3 not found; skipping .sdlc-install.json stamp" >&2
+fi
 echo "HARNESS SUMMARY (target: $ROOT_DIR; counts are files; shared: .opencode/skills, vendor/agents/egm, AGENTS.md)"
 for h in $HARNESSES; do
   total=0
