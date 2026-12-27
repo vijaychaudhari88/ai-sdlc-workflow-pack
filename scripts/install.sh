@@ -8,6 +8,7 @@ DRY_RUN=0
 FORCE=0
 INCLUDE_VENDOR=0
 INCLUDE_SCRIPTS=0
+INCLUDE_CHECKLISTS=0
 NO_AGENTS_MD=0
 NO_SKILLS=0
 HARNESS="opencode"
@@ -29,8 +30,12 @@ while [ $# -gt 0 ]; do
     --no-skills) NO_SKILLS=1; shift ;;
     --include-vendor) INCLUDE_VENDOR=1; shift ;;
     --include-scripts) INCLUDE_SCRIPTS=1; shift ;;
+    --include-checklists) INCLUDE_CHECKLISTS=1; shift ;;
     --no-agents-md) NO_AGENTS_MD=1; shift ;;
-    -h|--help) sed -n '2p' "$0"; exit 0 ;;
+    -h|--help)
+      sed -n '2p' "$0"
+      printf '%s\n' "Options: --target DIR --harness NAME|all --skill-tier core|standard|full --profile NAME --global --dry-run --force --no-skills --no-agents-md --include-vendor --include-scripts --include-checklists"
+      exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -136,6 +141,9 @@ fi
 if [ "$NO_AGENTS_MD" -eq 0 ]; then echo "  AGENTS.md     -> $AGENTS_MD_DST"; fi
 if [ "$INCLUDE_VENDOR" -eq 1 ]; then echo "  vendor/       -> $VENDOR_DST (optional)"; fi
 if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then echo "  scripts/      -> $ROOT_DIR/scripts (5 guardrail helpers)"; fi
+if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
+  echo "  checklists/   -> $ROOT_DIR (docs/checklists/security-gate.md, docs/checklists/ui-review.md, templates/SPEC-DELTA.md, templates/SUBAGENT_BRIEF.md)"
+fi
 if [ "$DRY_RUN" -eq 1 ]; then
   if [ -n "$PROFILE_ARGS" ]; then
     python3 "$SRC/scripts/apply_profile.py" --target "$ROOT_DIR" $PROFILE_ARGS --dry-run
@@ -239,6 +247,12 @@ if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then
   mkdir -p "$ROOT_DIR/scripts"
   for f in check_protected_diff.py sanitize_untrusted.py check_verify_drift.py check_careful.py prove_run.py; do
     cp -R "$SRC/scripts/$f" "$ROOT_DIR/scripts/$f"
+  done
+fi
+if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
+  for f in docs/checklists/security-gate.md docs/checklists/ui-review.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md; do
+    mkdir -p "$ROOT_DIR/$(dirname "$f")"
+    cp -R "$SRC/$f" "$ROOT_DIR/$f"
   done
 fi
 if [ -n "$PROFILE_ARGS" ]; then
