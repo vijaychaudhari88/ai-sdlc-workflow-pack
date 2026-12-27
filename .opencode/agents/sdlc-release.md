@@ -12,7 +12,6 @@ permissions:
   - {action: "skill", resource: "deprecation-and-migration", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "releases/**", effect: allow}
   - {action: "shell", resource: "git status *", effect: allow}
   - {action: "shell", resource: "git log -n *", effect: allow}

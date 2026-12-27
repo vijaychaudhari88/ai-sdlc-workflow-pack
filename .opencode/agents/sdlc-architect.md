@@ -21,7 +21,6 @@ permissions:
   - {action: "skill", resource: "technical-writing", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "docs/specs/**", effect: allow}
   - {action: "edit", resource: "docs/designs/**", effect: allow}
   - {action: "edit", resource: "docs/adr/**", effect: allow}

@@ -110,6 +110,11 @@ def main():
                 errors.append(f"{p.name}: mode must be all")
             if not rules or rules[0] != ("*", "*", "deny"):
                 errors.append(f"{p.name}: own permissions must start with */*/deny")
+            seen_rules = set()
+            for r in rules:
+                if r in seen_rules:
+                    errors.append(f"{p.name}: duplicate permission rule {r}")
+                seen_rules.add(r)
             for req in REQUIRED_AGENT_RULES:
                 if p.name == "sdlc-foundation.md" and req == ("skill", "no-prose", "deny"):
                     continue
@@ -140,6 +145,11 @@ def main():
                 errors.append(f"{p.name}: mode must be subagent")
             if not rules or rules[0] != ("*", "*", "deny"):
                 errors.append(f"{p.name}: own permissions must start with */*/deny")
+            seen_rules = set()
+            for r in rules:
+                if r in seen_rules:
+                    errors.append(f"{p.name}: duplicate permission rule {r}")
+                seen_rules.add(r)
             for action in ("edit", "shell", "subagent", "browser", "external_directory", "webfetch", "websearch"):
                 if (action, "*", "deny") not in rules:
                     errors.append(f"{p.name}: missing deny {action}/*/deny")

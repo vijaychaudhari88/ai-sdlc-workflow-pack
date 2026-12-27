@@ -27,14 +27,20 @@ def parse_metadata(text):
 
 
 def discover():
-    found = []
+    found = set()
     for p in ROOT.rglob("SKILL.md"):
         rel = p.relative_to(ROOT)
         if any(part in EXCLUDE for part in rel.parts[:-1]):
             continue
         name = p.parent.name
         if name.startswith("verify-") or name.endswith("-verify"):
-            found.append(p)
+            found.add(p)
+    opencode_skills = ROOT / ".opencode" / "skills"
+    if opencode_skills.is_dir():
+        for p in opencode_skills.glob("*/SKILL.md"):
+            name = p.parent.name
+            if name.startswith("verify-") or name.endswith("-verify"):
+                found.add(p)
     return sorted(found)
 
 

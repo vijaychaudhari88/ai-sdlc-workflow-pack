@@ -11,7 +11,6 @@ permissions:
   - {action: "skill", resource: "grill-me", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "spikes/**", effect: allow}
   - {action: "shell", resource: "*", effect: ask}
   - {action: "shell", resource: "git push*", effect: deny}

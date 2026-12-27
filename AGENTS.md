@@ -117,6 +117,8 @@ Stop and ask a human when a requirement or trust boundary is ambiguous, a human 
 
 ## Key Docs & Templates
 
+> Note: references to `templates/`, `docs/AGENT_GUIDE.md`, and `SECURITY.md` point to the pack repository unless copied locally.
+
 - [SDLC blueprint](docs/sdlc-blueprint.md) — 1:1 stage mapping, gates, optional rigor.
 - [Security policy](SECURITY.md) — Rule of Two, isolation, telemetry, vendored script caution.
 - Templates: [TICKET](templates/TICKET.md), [SPEC](templates/SPEC.md), [ADR](templates/ADR.md), [GLOSSARY](templates/GLOSSARY.md), [feature_list.json](templates/feature_list.json), [MERGE_EVIDENCE](templates/MERGE_EVIDENCE.md), [RELEASE_PLAN](templates/RELEASE_PLAN.md), [DRIFT_REPORT](templates/DRIFT_REPORT.md), [POSTMORTEM](templates/POSTMORTEM.md).

@@ -20,7 +20,6 @@ permissions:
   - {action: "skill", resource: "retro", effect: allow}
   - {action: "skill", resource: "karpathy-guidelines", effect: allow}
   - {action: "skill", resource: "principle-*", effect: allow}
-  - {action: "skill", resource: "principle-*", effect: allow}
   - {action: "edit", resource: "triage/**", effect: allow}
   - {action: "shell", resource: "git status *", effect: allow}
   - {action: "shell", resource: "git log -n *", effect: allow}
