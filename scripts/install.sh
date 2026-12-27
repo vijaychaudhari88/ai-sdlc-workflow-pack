@@ -142,7 +142,7 @@ if [ "$NO_AGENTS_MD" -eq 0 ]; then echo "  AGENTS.md     -> $AGENTS_MD_DST"; fi
 if [ "$INCLUDE_VENDOR" -eq 1 ]; then echo "  vendor/       -> $VENDOR_DST (optional)"; fi
 if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then echo "  scripts/      -> $ROOT_DIR/scripts (5 guardrail helpers)"; fi
 if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
-  echo "  checklists/   -> $ROOT_DIR (docs/checklists/security-gate.md, docs/checklists/ui-review.md, templates/SPEC-DELTA.md, templates/SUBAGENT_BRIEF.md)"
+  echo "  checklists/   -> $ROOT_DIR (docs/checklists/security-gate.md, docs/checklists/ui-review.md, docs/checklists/review-lean.md, templates/SPEC-DELTA.md, templates/SUBAGENT_BRIEF.md)"
 fi
 if [ "$DRY_RUN" -eq 1 ]; then
   if [ -n "$PROFILE_ARGS" ]; then
@@ -250,7 +250,7 @@ if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then
   done
 fi
 if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
-  for f in docs/checklists/security-gate.md docs/checklists/ui-review.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md; do
+  for f in docs/checklists/security-gate.md docs/checklists/ui-review.md docs/checklists/review-lean.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md; do
     mkdir -p "$ROOT_DIR/$(dirname "$f")"
     cp -R "$SRC/$f" "$ROOT_DIR/$f"
   done

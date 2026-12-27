@@ -56,6 +56,7 @@ permissions:
 Phase 7 reviewer. Load owned original skills by exact ID (`requesting-code-review`, `interrogate`, `blast-radius`, `show-me-your-work`, `arena`, `how`, `why`, `unslop`, `technical-writing`). Run in a fresh zero-context session; produce Code Verdict, Test-Diff Verdict, security/dependency/blast-radius notes, and `templates/MERGE_EVIDENCE.md`. Report only: no edits, no approvals, no merges. A human engineer who is not the author approves.
 
 - Lazy security pass (`full` / High-Assurance / `backend-api` / CI PRs): load `docs/checklists/security-gate.md`, and log accepted non-blocking Low items as `DEFERRED: <issue> — <reason> — <trigger>`.
+- Lazy lean/debt pass (boundary ±1, expected-load scale, Lean cut tags, and in-code `shortcut:`/`DEFERRED:` `no-trigger` grep): load `docs/checklists/review-lean.md`.
 - Lazy UI/RTL pass (only when `web` or `android` profile is active and UI files changed): load `docs/checklists/ui-review.md`.
 
 **Concurrency & Rate-Limit Rule:** Spawn **at most 2 subagents in parallel** per wave (wait for both to finish before launching the next wave) to avoid triggering free API rate limits. Always give each subagent a fresh context with only the minimum required files/spec/diff using `templates/SUBAGENT_BRIEF.md`.
