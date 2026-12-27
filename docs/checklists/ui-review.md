@@ -20,3 +20,12 @@ Load during **Phase 7 (`sdlc-review`)** only when the `web` or `android` profile
 - **Directional icons:** Mirror arrows, chevrons, back/forward, and progress indicators; keep symmetric, media-playback, and brand icons unmirrored.
 - **Bidi isolation:** Wrap embedded LTR tokens (URLs, IDs, code, emails, numbers with units) in `<bdi>` or `dir="auto"`.
 - **Controls & navigation:** Verify horizontal scroll, swipe gestures, and keyboard arrow keys behave naturally under `dir="rtl"`.
+
+## Visual Direction, AI Tells & Microcopy
+
+*(An explicit project brief always wins when one of these looks is intentionally requested.)*
+
+- **Unbriefed defaults:** Flag warm-cream + serif + terracotta, near-black + acid-green/vermilion, broadsheet hairline/0-radius layouts, single-word headline accents, non-sequence `01/02/03` markers, and scattered per-section fade-up entrances (favor one orchestrated motion).
+- **Template chrome:** Flag ALL-CAPS eyebrow labels, `A · B · C` dot-separated meta strings, `WORD — fragment` headers, monospace micro-labels, and trailing `→` arrows on links or buttons.
+- **Brief uniqueness & tokens:** On new pages, confirm typography, palette, and layout reflect a concrete subject-specific token plan rather than generic defaults.
+- **UX microcopy:** Confirm CTA button verbs match result toast verbs, errors explain the fix without apologizing, and empty states invite one clear next action.
