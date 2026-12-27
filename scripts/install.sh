@@ -135,7 +135,7 @@ if [ "$NEED_PY" -eq 1 ]; then
 fi
 if [ "$NO_AGENTS_MD" -eq 0 ]; then echo "  AGENTS.md     -> $AGENTS_MD_DST"; fi
 if [ "$INCLUDE_VENDOR" -eq 1 ]; then echo "  vendor/       -> $VENDOR_DST (optional)"; fi
-if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then echo "  scripts/      -> $ROOT_DIR/scripts (3 guardrail helpers)"; fi
+if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then echo "  scripts/      -> $ROOT_DIR/scripts (5 guardrail helpers)"; fi
 if [ "$DRY_RUN" -eq 1 ]; then
   if [ -n "$PROFILE_ARGS" ]; then
     python3 "$SRC/scripts/apply_profile.py" --target "$ROOT_DIR" $PROFILE_ARGS --dry-run
@@ -237,7 +237,7 @@ else
 fi
 if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then
   mkdir -p "$ROOT_DIR/scripts"
-  for f in check_protected_diff.py sanitize_untrusted.py check_verify_drift.py; do
+  for f in check_protected_diff.py sanitize_untrusted.py check_verify_drift.py check_careful.py prove_run.py; do
     cp -R "$SRC/scripts/$f" "$ROOT_DIR/scripts/$f"
   done
 fi

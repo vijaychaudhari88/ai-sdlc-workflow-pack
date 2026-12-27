@@ -243,6 +243,33 @@ def main():
                 errors.append(f"workflow profile {p.name}: gates/skills must be lists")
         except Exception as exc:
             errors.append(f"workflow profile parse error {p.name}: {exc}")
+    # Link containment check for pack-owned .opencode/ markdown files.
+    for p in sorted((ROOT / ".opencode").rglob("*.md")):
+        if "addyosmani" in p.relative_to(ROOT).parts:
+            continue
+        in_fence = False
+        for lineno, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if re.match(r"^\s*(```|~~~)", line):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            cleaned = re.sub(r"`[^`]*`", "", line)
+            for raw_target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", cleaned):
+                tgt = raw_target.strip().strip("<>").split()[0] if raw_target.strip() else ""
+                if not tgt or tgt.startswith(("#", "http://", "https://", "mailto:", "tel:", "data:")):
+                    continue
+                rel_part = tgt.split("#", 1)[0].split("?", 1)[0]
+                if not rel_part:
+                    continue
+                resolved = (p.parent / rel_part).resolve() if not rel_part.startswith("/") else Path(rel_part)
+                try:
+                    resolved.relative_to(ROOT.resolve())
+                except ValueError:
+                    errors.append(f"{p.relative_to(ROOT)}:{lineno}: link escapes repo: {tgt}")
+                    continue
+                if not resolved.exists():
+                    errors.append(f"{p.relative_to(ROOT)}:{lineno}: broken relative link: {tgt}")
     print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} egm_subagents={len(egm_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} errors={len(errors)} warnings={len(warnings)}")
     for w in warnings:
         print("  WARN:", w)
