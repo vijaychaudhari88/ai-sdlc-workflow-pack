@@ -3,6 +3,7 @@
 exec python3 "$0" "$@"
 '''
 """Validate our V2 agents and slash commands; warn on vendored upstream quirks."""
+import argparse
 import glob
 import json
 import os
@@ -12,6 +13,58 @@ import sys
 from pathlib import Path
 
 import yaml
+
+TOKEN_DIVISORS = {
+    "frontmatter": 3.99,
+    "skillmd": 4.21,
+    "reference": 4.15,
+    "artifact": 3.67,
+    "legacy": 3.47,
+}
+TOKEN_FALLBACK = 3.9
+
+
+def _est_tokens(kind, nbytes):
+    return round(nbytes / TOKEN_DIVISORS.get(kind, TOKEN_FALLBACK))
+
+
+def _frontmatter_bytes(path):
+    raw = path.read_bytes()
+    if not raw.startswith(b"---\n"):
+        return 0
+    end = raw.find(b"\n---", 4)
+    return (end + 4) if end != -1 else 0
+
+
+def _print_token_bill():
+    roots = [("vendored", SKILLS), ("pack", OWN_SKILLS)]
+    rows = []
+    for group, base in roots:
+        if not base.is_dir():
+            continue
+        for d in sorted(p for p in base.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()):
+            sm = d / "SKILL.md"
+            fm_b = _frontmatter_bytes(sm)
+            sm_b = sm.stat().st_size
+            extra_b = 0
+            for md in d.rglob("*.md"):
+                if md == sm:
+                    continue
+                extra_b += md.stat().st_size
+            rows.append((
+                group, d.name,
+                _est_tokens("frontmatter", fm_b),
+                _est_tokens("skillmd", sm_b),
+                _est_tokens("skillmd", sm_b) + _est_tokens("reference", extra_b),
+            ))
+    print("TOKEN_BILL (offline heuristic: Opus-class byte divisors, ~7.4% mean / +/-40% worst-case per-file variance)")
+    print(f"{'GROUP':<10} {'SKILL':<34} {'PASSIVE':>8} {'INVOKED':>8} {'FULL_RUN':>9}")
+    tot_p = tot_i = tot_f = 0
+    for grp, name, p, inv, full in rows:
+        tot_p += p; tot_i += inv; tot_f += full
+        print(f"{grp:<10} {name:<34} {p:>8} {inv:>8} {full:>9}")
+    print(f"TOKEN_BILL_TOTAL: skills={len(rows)} passive=~{tot_p} invoked=~{tot_i} full_run=~{tot_f}")
+    return 0
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / ".agents/skills"
@@ -45,7 +98,12 @@ def frontmatter(path):
     return yaml.safe_load(parts[1]) or {}, parts[2]
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--token-bill", action="store_true", help="Print offline skill token estimates (passive/invoked/full-run).")
+    args = ap.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.token_bill:
+        return _print_token_bill()
     errors, warnings = [], []
     skill_names = sorted(d.name for d in SKILLS.iterdir() if d.is_dir() and (d / "SKILL.md").is_file())
     own_skill_names = sorted(d.name for d in OWN_SKILLS.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()) if OWN_SKILLS.is_dir() else []

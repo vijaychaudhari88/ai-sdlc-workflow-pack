@@ -17,6 +17,12 @@
 
 > High-Assurance requires both verdicts explicit. A `fail` blocks merge. A reviewer with zero author context should be able to reproduce the verdict from this packet and the diff.
 
+## Three Landing Questions
+
+1. **Did required tests pass on this exact commit?** `<yes / no — missing or unrun = no>`
+2. **Is any serious finding, hold, rejected approval, or secret-like text open?** `<no / yes — any open = block>`
+3. **Did a change that can't be undone get its second look?** `<This can be undone by <how>. | Can't be undone: <harm> — read by <non-author> on <SHA>>`
+
 ## Change Summary and Scope
 
 - **What changed (intent):**

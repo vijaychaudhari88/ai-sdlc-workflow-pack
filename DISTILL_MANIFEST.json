@@ -304,6 +304,120 @@
       ],
       "update_policy": "human-triage",
       "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "gstack-careful-gaps",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/garrytan/gstack",
+      "source_sha": "61a22f75b3cd08a6397c23e428f82d90549636ca",
+      "source_paths": [
+        "careful/SKILL.md",
+        "careful/bin/check-careful.sh"
+      ],
+      "target_files": [
+        "scripts/check_careful.py"
+      ],
+      "max_lines": {},
+      "what_taken": [
+        "BLOCK vs ASK tier split with --strict and PreToolUse JSON permissionDecision output",
+        "Missing destructive families: find -delete/-exec rm, rsync --delete, shred/unlink, git loss/history, SQL DELETE/MERGE DELETE & DB resets, cloud/kubectl/docker deletes, wipefs/diskutil/dev redirects, PowerShell/cmd rules",
+        "Traversal-rejecting scratch whitelist and additive-only custom patterns file"
+      ],
+      "why_taken": "Closes concrete destructive-command blind spots in scripts/check_careful.py while staying stdlib-only, offline, and Termux-safe.",
+      "what_skipped": [
+        "2.2kL Bash check-careful.sh guard, Bun hook wrapper, and gstack config plumbing",
+        "Deleted skills (cso, investigate, qa, qa-only, design-review) and browse/cookies/pair-agent ngrok"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "gstack-digital-twin",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/garrytan/gstack",
+      "source_sha": "61a22f75b3cd08a6397c23e428f82d90549636ca",
+      "source_paths": [
+        "digital-twin/SKILL.md",
+        "digital-twin/references/contract-honesty.md",
+        "digital-twin/references/tool-recipes.md"
+      ],
+      "target_files": [
+        "docs/checklists/digital-twin.md",
+        ".opencode/agents/sdlc-qa.md"
+      ],
+      "max_lines": {
+        "docs/checklists/digital-twin.md": 45
+      },
+      "what_taken": [
+        "4-tier buy-before-build external API/webhook fake router",
+        "Fail-closed plain http:// loopback BASE_URL, ephemeral 127.0.0.1:0 port, response-time Retry-After clock",
+        "RFC 9457 application/problem+json errors (422/501), E2E_TWIN_UNUSED, 4-class no_claim, contract_parity vs live_smoke"
+      ],
+      "why_taken": "Fills the external-API/webhook contract-fake QA gap without bloating default installs or adding runtime dependencies.",
+      "what_skipped": [
+        "gstack-e2e-receipt runtime and .gstack/e2e.json ledger schema",
+        "ci-audit, complexity-killer, test-audit, modernize, office-hours skills and gstack-ci-audit runtime"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "gstack-review-lean-gate",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/garrytan/gstack",
+      "source_sha": "61a22f75b3cd08a6397c23e428f82d90549636ca",
+      "source_paths": [
+        "review/SKILL.md",
+        "review/gate-integrity.md",
+        "docs/ship-policy.md",
+        "land-and-deploy/sections/readiness-gate.md"
+      ],
+      "target_files": [
+        "docs/checklists/review-lean.md",
+        "templates/MERGE_EVIDENCE.md"
+      ],
+      "max_lines": {
+        "docs/checklists/review-lean.md": 35
+      },
+      "what_taken": [
+        "One-line irreversible-harm escalation gate",
+        "4 edge-case checks (sentinels, side effects, call ordering, widened guards)",
+        "Gate-integrity/zero-run wording (RH-12, RH-15, PL-2) and Three Landing Questions block"
+      ],
+      "why_taken": "Sharpens single- vs second-reader review escalation, catches test-sniffing/relaxed-gate/zero-run exits, and standardizes pre-merge questions.",
+      "what_skipped": [
+        "edge-case-audit.md external codex CLI invocation",
+        "gstack-land-check GitHub API/comment-trust runtime and review-army specialist suite"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "gstack-eval-cut-context-bill",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/garrytan/gstack",
+      "source_sha": "61a22f75b3cd08a6397c23e428f82d90549636ca",
+      "source_paths": [
+        "docs/cut-skills.md",
+        "docs/context-bill.md",
+        "lib/context-bill.ts"
+      ],
+      "target_files": [
+        "evals/README.md",
+        "scripts/validate_skills.py"
+      ],
+      "max_lines": {},
+      "what_taken": [
+        "Plain-prompt baseline pruning discipline and cut-ledger policy",
+        "Opt-in offline --token-bill heuristic using calibrated Opus-class byte divisors"
+      ],
+      "why_taken": "Documents empirical cut standards and exposes passive/invoked/full-run skill token weight offline with zero CI overhead.",
+      "what_skipped": [
+        "Bun/TS bin/gstack-context-bill CLI and --exact Anthropic API token counter",
+        "gstack-evals harness and published board reports"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
     }
   ]
 }

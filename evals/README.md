@@ -12,3 +12,11 @@ Synthetic fixtures prove deterministic guards catch failures before they reach a
 ## Freezing a Historical PR Eval Set
 
 Adopters can copy `pr-eval-template.json` and populate **30–50 historical PRs** with `pr_id`, `track`, `risk_area`, `expected_outcome`, `base_commit`, and `notes`. Freeze commit SHAs and expected verdicts so changes to prompts, permissions, or validators are measured against a stable baseline rather than anecdotes. Do not include secrets or private customer data in eval fixtures.
+
+## Plain-Prompt Baseline & Cut Ledger
+
+Keep a pack-owned skill, rule, or checklist only while it beats asking the agent plainly on real tasks (or enforces a deterministic safety/policy guardrail). When evaluating or pruning a component, record:
+
+- **Comparison & numbers:** task count, model, pass rate/findings, cost/time delta, and confidence interval against a plain prompt.
+- **Caveats & limits:** sample size, self-host/label bias, and what the measurement does *not* prove.
+- **Cut ledger & replacement:** if a component ties at higher cost or loses, remove it (never leave dead weight) and log the exact plain request users should send instead.

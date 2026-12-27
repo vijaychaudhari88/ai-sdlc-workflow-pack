@@ -22,3 +22,9 @@ Load during **Phase 7 (`sdlc-review`)** when auditing diffs for bugs, load limit
 - Report each match as: `<file>:<line>, <simplified>. ceiling: <limit>. upgrade: <trigger>.`
 - Flag any entry missing an upgrade path or revisit trigger as **`no-trigger`**.
 - If no matches exist, note `No shortcut debt.`
+
+## 4. Escalation, Edge Cases & Gate Integrity
+
+- **Irreversible-harm gate:** Write in one line what a revert won't undo, and for whom. Trigger second-reader / cross-cutting review only for data loss, private data/access exposure, money/messages sent, permanent release/number, people hurt, or outside code trusted; otherwise stay single-reader.
+- **4 edge-case checks:** Check sentinels (`null`/`undefined`/`0`/`""`/falsy), side effects (`process.env`, module/shared state), call ordering before throws/returns, and widened guards before reporting clean.
+- **Gate-integrity & zero-run:** Treat any unjustified gate-scan hunk as a finding; flag `process.env.CI` / `NODE_ENV === 'test'` sniffing in product code (`RH-12`), numeric threshold/coverage/timeout/retry moved in the relaxing direction (`RH-15`), and `ZERO-RUN` green exits (`0 tests ran`, `PL-2`).
