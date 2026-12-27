@@ -29,3 +29,15 @@ Load during **Phase 7 (`sdlc-review`)** only when the `web` or `android` profile
 - **Template chrome:** Flag ALL-CAPS eyebrow labels, `A · B · C` dot-separated meta strings, `WORD — fragment` headers, monospace micro-labels, and trailing `→` arrows on links or buttons.
 - **Brief uniqueness & tokens:** On new pages, confirm typography, palette, and layout reflect a concrete subject-specific token plan rather than generic defaults.
 - **UX microcopy:** Confirm CTA button verbs match result toast verbs, errors explain the fix without apologizing, and empty states invite one clear next action.
+
+## Forms, Resilience & Platform Edge Cases
+
+- **Form & input ergonomics:**
+  - Allow paste in every field (including passwords/confirmations/OTP) and support password managers/passkeys.
+  - Keep submit enabled until submitting; preserve entered values on failed submit; warn on unsaved dirty changes.
+  - Avoid premature validation, clear field errors once corrected, normalize forgiving inputs (whitespace/hyphens), and focus a top error summary when multiple errors occur.
+- **IME-safe Enter:** On custom Enter-to-send/search handlers, call `e.preventDefault()` *before* guarding `e.isComposing || e.keyCode === 229` (read `nativeEvent` in React); never submit from `compositionend`.
+- **Focus & overflow:** Offset sticky chrome with `scroll-padding`/insets so focus stays unobscured; wrap long tokens (`overflow-wrap: anywhere` + `min-width: 0`) and reflow chip rows.
+- **Controls & transitions:** Offer button/keyboard alternatives for drag or swipe actions, prefer an Undo toast over confirm dialogs for routine reversible actions, and cancel/replace in-flight transitions.
+- **Mobile / Android** *(when `android`/mobile UI changed)*: Honor safe-area insets; keep touch targets >=48dp Android / >=44pt iOS (vs. web SC 2.5.8 `24×24 CSS px`); support Dynamic Type/`fontScale`; preserve screen state on back/tab switches; avoid gesture-only actions and structural emoji icons; use measured scrim opacity.
+- **Charts & maps** *(when data-viz/map UI changed)*: Pair every visual with a visible data-table/text fallback, use color-independent symbology, normalize choropleths (never raw counts by area), escape map popup content (XSS), and support keyboard zoom/pan.

@@ -112,7 +112,7 @@
         "docs/checklists/ui-review.md"
       ],
       "max_lines": {
-        "docs/checklists/ui-review.md": 35
+        "docs/checklists/ui-review.md": 45
       },
       "what_taken": [
         "9-pass UI anti-slop redline rubric",
@@ -249,7 +249,7 @@
         "docs/checklists/ui-review.md"
       ],
       "max_lines": {
-        "docs/checklists/ui-review.md": 35
+        "docs/checklists/ui-review.md": 45
       },
       "what_taken": [
         "Unbriefed AI-visual-tell and template-chrome detection rules",
@@ -261,6 +261,46 @@
         "Full frontend-design SKILL.md (overlaps vendored frontend-ui-engineering)",
         "webapp-testing (shell=True and /tmp hardcode), web-artifacts-builder, mcp-builder, skill-creator (Claude Code coupling)",
         "claude-api, doc-coauthoring, discernment-nudge, academy-guide, brand-guidelines, theme-factory, and 8 non-SDLC doc/creative skills"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "nextlevelbuilder-ui-ux-heuristics",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "source_sha": "6232af2d96dd32274d7fbbac67c3ae3f3fffc71d",
+      "source_paths": [
+        "src/ui-ux-pro-max/data/ux-guidelines.csv",
+        "docs/ime-composition.md",
+        "src/ui-ux-pro-max/data/app-interface.csv",
+        ".claude/skills/ui-ux-pro-max/references/pro-rules.md",
+        "src/ui-ux-pro-max/data/charts.csv"
+      ],
+      "target_files": [
+        "docs/checklists/ui-review.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-review.md": 45
+      },
+      "what_taken": [
+        "Form/input ergonomics (paste/password managers, enabled submit, input preservation, delayed/clearing validation, forgiving normalization, dirty warning, focusable error summary)",
+        "IME-safe Enter shortcut rule (preventDefault before isComposing/keyCode 229; no compositionend submit)",
+        "Focus, overflow, and transition resilience (scroll-padding for sticky chrome, drag/swipe alternatives, long-token wrap and chip reflow, Undo toast, cancellable transitions)",
+        "Mobile/Android checks (safe-area insets, >=48dp/>=44pt targets, Dynamic Type/fontScale, preserved screen state, no gesture-only actions or structural emoji icons, measured scrim opacity)",
+        "Chart/map checks (visible data-table/text fallback, color-independent symbology, normalized choropleths, XSS-safe map popups, keyboard zoom/pan)"
+      ],
+      "why_taken": "Closes concrete form, IME, overflow, mobile-touch-target, and chart/map resilience gaps missing from frontend-ui-engineering, accessibility-engineering, and ui-review.md without pulling in heavy CSV/font dumps or competing routers.",
+      "what_skipped": [
+        "ui-ux-pro-max SKILL.md + templates/ (broad UI trigger collides with sdlc-auto-route; overlaps frontend-ui-engineering and ui-review.md)",
+        "ux-guidelines.csv rows #1-#99 (overlap existing engineering, a11y, perf, and ui-review rules)",
+        "src/ui-ux-pro-max/scripts/*.py (heavy BM25/design_system CLI writing root files)",
+        "Remaining bundled CSV/JSON catalogs & 23 stacks/ (~2.9 MB triplicated to ~9 MB; stale-prone)",
+        "cli/ uipro installer (fetch downloads, npm deps, conflicts with install.sh) & 26 platform JSONs",
+        "6 other skills: ui-styling (5.27 MB fonts, subprocess.run), design (external API-key urllib calls), design-system, brand, slides, banner-design",
+        "stack/ Playwright MCP kit (unpinned npx -y, Read(//home/**), 1.99 MB screenshots)",
+        "Plugin manifests & maintainer scripts/ (competing packaging, network catalog refreshers)",
+        "charts.csv deprecated Accessibility Grade column and library taxonomy"
       ],
       "update_policy": "human-triage",
       "last_reviewed": "2026-12-27"
