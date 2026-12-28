@@ -63,7 +63,7 @@ def check_skill(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Check project verify-* skills for drift since their recorded sync_commit.")
     ap.add_argument("--skill", help="specific verify-* SKILL.md to check")
     args = ap.parse_args()
     skills = [Path(args.skill)] if args.skill else discover()

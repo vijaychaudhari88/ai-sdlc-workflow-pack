@@ -102,7 +102,7 @@ def main(argv):
     receipt_path = Path(args.receipt) if args.receipt else (proof_dir / f"{stem}.receipt.json")
     _write_0600(log_path, combined)
     receipt = {
-        "version": 1, "command": cmd, "cwd": cwd, "exit_code": proc.returncode,
+        "version": 1, "command": [redact(c) for c in cmd], "cwd": cwd, "exit_code": proc.returncode,
         "timestamp": stem.split("-")[0], "head": head, "status_porcelain": lines,
         "dirty_hashes": hashes, "log_path": str(log_path),
         "output_sha256": hashlib.sha256(combined.encode("utf-8")).hexdigest(),

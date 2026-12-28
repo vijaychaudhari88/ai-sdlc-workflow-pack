@@ -62,7 +62,7 @@ def match_manifest(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Detect protected-path edits, test tampering, and manifest/lockfile changes.")
     ap.add_argument("--diff", help="path to unified diff file")
     ap.add_argument("--cached", action="store_true", help="use git diff --cached")
     ap.add_argument("--head", action="store_true", help="use git diff HEAD")

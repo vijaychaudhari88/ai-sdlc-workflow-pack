@@ -34,7 +34,7 @@ def sanitize(text):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+    ap = argparse.ArgumentParser(description="Strip hidden markup from untrusted markdown; supports --check and --out.")
     ap.add_argument("--path", help="input file (default: stdin)")
     ap.add_argument("--out", help="write sanitized text to this path")
     ap.add_argument("--check", action="store_true", help="exit 1 if hidden markup was found")
