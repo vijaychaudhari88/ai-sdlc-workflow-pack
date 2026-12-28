@@ -3,6 +3,7 @@
 `ai-sdlc-workflow-pack` wraps verbatim vendored skills, principles, and upstream commands with 11 OpenCode V2 agents and 25 `/sdlc-*` slash commands. Vendored files are immutable originals tracked in `VENDOR_MANIFEST.json`; this repo routes to them by exact ID, never distills them.
 
 If `.sdlc-profile.json` exists at repo root, agents read it (and `docs/profile.md` if present) for project-specific `verify_stack`, protected `manifests`, and `release_model` rules.
+If `.sdlc-profile.json` is missing while project manifests exist (e.g., `package.json`, `build.gradle*`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `Package.swift`, `*.csproj`), flag it once and suggest enabling the matching profile via `install.sh --upgrade --profile <detected>` (if the pack repo is on disk) or drafting a local `.sdlc-profile.json` during `/sdlc-foundation`.
 Profiles are thin declarative overlays in `profiles/` (9 built-in, stackable); see [docs/profiles/README.md](docs/profiles/README.md) and [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md).
 
 ## Entry Point & Single-Owner Routing

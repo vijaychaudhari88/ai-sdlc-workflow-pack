@@ -121,7 +121,18 @@ def main():
     ap.add_argument("--profiles-dir", default=str(DEFAULT_PROFILES_DIR), help="directory holding <id>.json")
     ap.add_argument("--dry-run", action="store_true", help="print merged summary without writing")
     ap.add_argument("--force", action="store_true", help="allow overwriting existing profile files")
+    ap.add_argument("--detect", action="store_true", help="scan target manifests read-only and suggest profiles")
+    ap.add_argument("--json", action="store_true", help="emit JSON output (with --detect)")
     args = ap.parse_args()
+
+    if args.detect:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import detect_target
+        argv = ["detect_target.py", "--target", args.target]
+        if args.json:
+            argv.append("--json")
+        sys.argv = argv
+        return detect_target.main()
 
     names = []
     for raw in args.profile:

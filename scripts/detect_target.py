@@ -2,6 +2,8 @@
 """Read-only target repo inspector for agent-first ai-sdlc-workflow-pack installs."""
 import argparse
 import json
+import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -19,17 +21,38 @@ HARNESS_MARKERS = {
     "windsurf": (".windsurf",),
 }
 
+SKIP_DIRS = frozenset({
+    ".git", ".agents", ".opencode", ".claude",
+    "node_modules", ".venv", "venv", "vendor",
+    "target", "dist", "build", ".next",
+    "__pycache__", ".gradle", "Pods", "bin", "obj",
+})
+
 MANIFEST_PROFILES = (
     ("build.gradle.kts", "android"),
     ("build.gradle", "android"),
     ("AndroidManifest.xml", "android"),
     ("Package.swift", "ios"),
     ("package.json", "web"),
-    ("pyproject.toml", "backend-api"),
-    ("requirements.txt", "backend-api"),
+    ("pom.xml", "backend-api"),
     ("go.mod", "backend-api"),
-    ("Cargo.toml", "cli-scripts"),
+    ("requirements.txt", "backend-api"),
 )
+
+AMBIGUOUS_MANIFESTS = {
+    "pyproject.toml": ("cli-scripts", "backend-api", "library-sdk"),
+    "Cargo.toml": ("cli-scripts", "backend-api", "library-sdk"),
+    "meson.build": ("cli-scripts", "library-sdk", "linux"),
+    "Directory.Packages.props": ("backend-api", "cli-scripts", "library-sdk", "windows"),
+}
+
+DOTNET_CANDIDATES = ("backend-api", "cli-scripts", "library-sdk", "windows")
+APPLE_CANDIDATES = ("ios", "macos")
+
+PBXP_KEY_RE = re.compile(r'^\s*(?:SDKROOT|SUPPORTED_PLATFORMS)\s*=\s*"?([^";]+)"?\s*;', re.MULTILINE)
+PODFILE_IOS_RE = re.compile(r"^\s*platform\s+:ios\b", re.MULTILINE)
+PODFILE_OSX_RE = re.compile(r"^\s*platform\s+:(?:osx|macos)\b", re.MULTILINE)
+TFM_RE = re.compile(r"<targetframeworks?>(.*?)</targetframeworks?>", re.IGNORECASE | re.DOTALL)
 
 COLLISION_PATHS = (
     "AGENTS.md",
@@ -78,33 +101,133 @@ def detect_harnesses(target):
     return found
 
 
+def classify_xcodeproj(xp_dir):
+    pbx = xp_dir / "project.pbxproj"
+    if not pbx.is_file():
+        return None, list(APPLE_CANDIDATES)
+    try:
+        text = pbx.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None, list(APPLE_CANDIDATES)
+    has_ios = False
+    has_mac = False
+    for val in PBXP_KEY_RE.findall(text):
+        low = val.lower()
+        if "iphoneos" in low or "iphonesimulator" in low:
+            has_ios = True
+        if "macosx" in low:
+            has_mac = True
+    if has_mac and not has_ios:
+        return "macos", None
+    if has_ios and not has_mac:
+        return "ios", None
+    return None, list(APPLE_CANDIDATES)
+
+
+def classify_podfile_lock(parent_dir):
+    podfile = parent_dir / "Podfile"
+    if not podfile.is_file():
+        return None, list(APPLE_CANDIDATES)
+    try:
+        text = podfile.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None, list(APPLE_CANDIDATES)
+    has_ios = bool(PODFILE_IOS_RE.search(text))
+    has_mac = bool(PODFILE_OSX_RE.search(text))
+    if has_mac and not has_ios:
+        return "macos", None
+    if has_ios and not has_mac:
+        return "ios", None
+    return None, list(APPLE_CANDIDATES)
+
+
+def classify_csproj(path):
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None, list(DOTNET_CANDIDATES)
+    low = text.lower()
+    if "microsoft.net.sdk.web" in low:
+        return "backend-api", None
+    tfm_blob = " ".join(m.lower() for m in TFM_RE.findall(text))
+    if "-windows" in tfm_blob or "<usewpf>true</usewpf>" in low or "<usewindowsforms>true</usewindowsforms>" in low:
+        return "windows", None
+    return None, list(DOTNET_CANDIDATES)
+
+
 def detect_profiles(target):
     found = []
     seen = set()
-    # Depth <= 2 relative to target (target/*/*), ignoring hidden/build dirs.
-    skip = {".git", "node_modules", ".venv", "venv", "dist", "build", "target", ".next"}
-    candidates = [target]
+    manifests = []
+    candidates_map = {}
+    # Depth <= 2 relative to target (target/*/*), ignoring hidden/build/harness/dependency dirs.
+    dirs = [target]
     try:
         for child in sorted(target.iterdir()):
-            if child.name in skip or child.name.startswith(".") or not child.is_dir() or child.is_symlink():
+            if child.name in SKIP_DIRS or child.name.startswith(".") or not child.is_dir() or child.is_symlink():
                 continue
-            candidates.append(child)
+            dirs.append(child)
             for grand in sorted(child.iterdir()):
-                if grand.name in skip or grand.name.startswith(".") or not grand.is_dir() or grand.is_symlink():
+                if grand.name in SKIP_DIRS or grand.name.startswith(".") or not grand.is_dir() or grand.is_symlink():
                     continue
-                candidates.append(grand)
+                dirs.append(grand)
     except OSError:
         pass
 
-    for d in candidates:
+    def add_profile(prof):
+        if prof not in seen:
+            seen.add(prof)
+            found.append(prof)
+
+    def rel(p):
+        try:
+            return p.relative_to(target).as_posix()
+        except ValueError:
+            return p.name
+
+    for d in dirs:
         for fname, prof in MANIFEST_PROFILES:
-            if (d / fname).is_file() and prof not in seen:
-                seen.add(prof)
-                found.append(prof)
-        if any(d.glob("*.csproj")) and "backend-api" not in seen:
-            seen.add("backend-api")
-            found.append("backend-api")
-    return found
+            p = d / fname
+            if p.is_file():
+                manifests.append(rel(p))
+                add_profile(prof)
+        for xp in sorted(d.glob("*.xcodeproj")):
+            if xp.is_dir():
+                r = rel(xp)
+                manifests.append(r)
+                prof, cands = classify_xcodeproj(xp)
+                if prof:
+                    add_profile(prof)
+                else:
+                    candidates_map[r] = cands
+        podlock = d / "Podfile.lock"
+        if podlock.is_file():
+            r = rel(podlock)
+            manifests.append(r)
+            prof, cands = classify_podfile_lock(d)
+            if prof:
+                add_profile(prof)
+            else:
+                candidates_map[r] = cands
+        if (d / "debian" / "control").is_file():
+            manifests.append(rel(d / "debian" / "control"))
+            add_profile("linux")
+        for csproj in sorted(d.glob("*.csproj")):
+            if csproj.is_file():
+                r = rel(csproj)
+                manifests.append(r)
+                prof, cands = classify_csproj(csproj)
+                if prof:
+                    add_profile(prof)
+                else:
+                    candidates_map[r] = cands
+        for fname, cands in AMBIGUOUS_MANIFESTS.items():
+            p = d / fname
+            if p.is_file():
+                r = rel(p)
+                manifests.append(r)
+                candidates_map[r] = list(cands)
+    return found, sorted(set(manifests)), candidates_map
 
 
 def detect_collisions(target):
@@ -118,13 +241,6 @@ def detect_collisions(target):
         elif p.exists():
             existing.append(rel)
     return existing, symlinks
-
-
-def shell_quote(val):
-    s = str(val)
-    if s and all(c.isalnum() or c in "-_./:=" for c in s):
-        return s
-    return "'" + s.replace("'", "'\"'\"'") + "'"
 
 
 def main():
@@ -145,8 +261,10 @@ def main():
     self_target = target == ROOT or ROOT in target.parents
     git_state, git_root = git_info(target)
     harnesses = detect_harnesses(target)
-    profiles = detect_profiles(target)
+    profiles, manifests, profile_candidates = detect_profiles(target)
     collisions, symlinks = detect_collisions(target)
+    has_profile = (target / ".sdlc-profile.json").is_file()
+    has_install_stamp = (target / ".sdlc-install.json").is_file()
     warnings = []
 
     if self_target:
@@ -159,19 +277,37 @@ def main():
         warnings.append("Existing skills detected; consider --no-skills to avoid double-loading or collisions.")
     if symlinks:
         warnings.append(f"Symlink hazard(s) detected: {', '.join(symlinks)} (install.sh will refuse).")
+    if has_profile:
+        warnings.append("Existing .sdlc-profile.json detected; review before replacing or upgrading profiles.")
+    if profile_candidates:
+        for m, cands in sorted(profile_candidates.items()):
+            warnings.append(f"Ambiguous manifest {m}: choose from {', '.join(cands)}.")
 
-    rec_harness = harnesses[0] if len(harnesses) == 1 else (harnesses[0] if harnesses else "opencode")
-    cmd_parts = [
-        "sh",
-        shell_quote(ROOT / "scripts/install.sh"),
-        "--target", shell_quote(target),
-        "--harness", rec_harness,
-        "--skill-tier", "standard",
-        "--include-scripts",
-        "--include-checklists",
-    ]
-    if profiles:
-        cmd_parts.extend(["--profile", ",".join(profiles)])
+    rec_harness = harnesses[0] if harnesses else "opencode"
+    if not profiles and profile_candidates:
+        cmd_parts = []
+    elif has_install_stamp and profiles:
+        cmd_parts = [
+            "sh",
+            shlex.quote(str(ROOT / "scripts/install.sh")),
+            "--upgrade",
+            "--profile", ",".join(profiles),
+            "--target", shlex.quote(str(target)),
+        ]
+    elif has_install_stamp and not profiles:
+        cmd_parts = []
+    else:
+        cmd_parts = [
+            "sh",
+            shlex.quote(str(ROOT / "scripts/install.sh")),
+            "--target", shlex.quote(str(target)),
+            "--harness", rec_harness,
+            "--skill-tier", "standard",
+            "--include-scripts",
+            "--include-checklists",
+        ]
+        if profiles:
+            cmd_parts.extend(["--profile", ",".join(profiles)])
 
     report = {
         "target": str(target),
@@ -179,12 +315,16 @@ def main():
         "self_target": self_target,
         "git_state": git_state,
         "git_root": git_root,
+        "has_profile": has_profile,
+        "has_install_stamp": has_install_stamp,
         "detected_harnesses": harnesses,
+        "detected_manifests": manifests,
         "detected_profiles": profiles,
+        "profile_candidates": profile_candidates,
         "collisions": collisions,
         "symlink_hazards": symlinks,
         "warnings": warnings,
-        "recommended_cmd": " ".join(cmd_parts),
+        "recommended_cmd": " ".join(cmd_parts) if cmd_parts else None,
     }
 
     if args.json:
@@ -192,14 +332,21 @@ def main():
     else:
         print(f"DETECT: target={target}")
         print(f"  git_state={git_state}" + (f" git_root={git_root}" if git_root else ""))
+        print(f"  has_profile={has_profile} has_install_stamp={has_install_stamp}")
         print(f"  harnesses={','.join(harnesses) or 'none'}")
-        print(f"  profiles={','.join(profiles) or 'none'}")
+        print(f"  manifests={','.join(manifests) or 'none'}")
+        print(f"  profiles={','.join(profiles) or 'none (stack-agnostic)'}")
         print(f"  collisions={','.join(collisions) or 'none'}")
         if symlinks:
             print(f"  symlink_hazards={','.join(symlinks)}")
         for w in warnings:
             print(f"  WARN: {w}")
-        print(f"  recommended_cmd: {report['recommended_cmd']}")
+        if report["recommended_cmd"]:
+            print(f"  recommended_cmd: {report['recommended_cmd']}")
+        elif profile_candidates:
+            print("  recommended_cmd: none (ambiguous manifest(s) only; choose profile(s) from profile_candidates)")
+        else:
+            print("  recommended_cmd: none (already installed; no profile manifests detected)")
     return 0
 
 
