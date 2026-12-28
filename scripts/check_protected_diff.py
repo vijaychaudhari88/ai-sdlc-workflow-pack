@@ -73,12 +73,22 @@ def main():
         diff_text = Path(args.diff).read_text(encoding="utf-8", errors="replace")
     else:
         cmd = ["git", "diff", "HEAD" if args.head else "--cached"]
-        diff_text = subprocess.check_output(cmd, text=True, errors="replace")
-        if not args.head:
-            porcelain = subprocess.check_output(["git", "status", "--porcelain"], text=True, errors="replace")
-            unstaged = [ln for ln in porcelain.splitlines() if len(ln) >= 2 and ln[1] != " "]
-            if unstaged:
-                print(f"WARN: checking staged diff only; {len(unstaged)} unstaged/untracked path(s) not inspected (use --head or stage first).")
+        try:
+            diff_text = subprocess.check_output(cmd, text=True, errors="replace", stderr=subprocess.PIPE)
+            if not args.head:
+                porcelain = subprocess.check_output(["git", "status", "--porcelain"], text=True, errors="replace", stderr=subprocess.PIPE)
+                unstaged = [ln for ln in porcelain.splitlines() if len(ln) >= 2 and ln[1] != " "]
+                if unstaged:
+                    print(f"WARN: checking staged diff only; {len(unstaged)} unstaged/untracked path(s) not inspected (use --head or stage first).")
+        except FileNotFoundError:
+            print("FAIL: git executable not found (cannot inspect diffs)", file=sys.stderr)
+            return 1
+        except subprocess.CalledProcessError as exc:
+            first_line = (exc.stderr or "").strip().splitlines()
+            msg = first_line[0] if first_line else f"exit {exc.returncode}"
+            hint = " (initialize git and create a baseline commit first)" if exc.returncode in (128, 129) else ""
+            print(f"FAIL: git diff failed: {msg}{hint}", file=sys.stderr)
+            return 1
     touched = parse_diff(diff_text)
     protected, test_fail, manifest = [], [], []
     for path, deleted, added in touched:

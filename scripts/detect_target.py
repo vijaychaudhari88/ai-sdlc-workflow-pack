@@ -60,8 +60,10 @@ COLLISION_PATHS = (
     "GEMINI.md",
     ".github/copilot-instructions.md",
     ".agents/skills",
+    ".agents/rules",
     ".claude/skills",
     ".opencode/skills",
+    ".opencode/agents",
     "skills-lock.json",
     ".sdlc-install.json",
     ".sdlc-profile.json",
@@ -103,7 +105,7 @@ def detect_harnesses(target):
 
 def classify_xcodeproj(xp_dir):
     pbx = xp_dir / "project.pbxproj"
-    if not pbx.is_file():
+    if pbx.is_symlink() or not pbx.is_file():
         return None, list(APPLE_CANDIDATES)
     try:
         text = pbx.read_text(encoding="utf-8", errors="ignore")
@@ -126,7 +128,7 @@ def classify_xcodeproj(xp_dir):
 
 def classify_podfile_lock(parent_dir):
     podfile = parent_dir / "Podfile"
-    if not podfile.is_file():
+    if podfile.is_symlink() or not podfile.is_file():
         return None, list(APPLE_CANDIDATES)
     try:
         text = podfile.read_text(encoding="utf-8", errors="ignore")
@@ -159,6 +161,7 @@ def detect_profiles(target):
     found = []
     seen = set()
     manifests = []
+    symlink_manifests = []
     candidates_map = {}
     # Depth <= 2 relative to target (target/*/*), ignoring hidden/build/harness/dependency dirs.
     dirs = [target]
@@ -185,13 +188,23 @@ def detect_profiles(target):
         except ValueError:
             return p.name
 
+    def check_manifest_symlink(p):
+        if p.is_symlink():
+            symlink_manifests.append(rel(p))
+            return True
+        return False
+
     for d in dirs:
         for fname, prof in MANIFEST_PROFILES:
             p = d / fname
+            if check_manifest_symlink(p):
+                continue
             if p.is_file():
                 manifests.append(rel(p))
                 add_profile(prof)
         for xp in sorted(d.glob("*.xcodeproj")):
+            if check_manifest_symlink(xp):
+                continue
             if xp.is_dir():
                 r = rel(xp)
                 manifests.append(r)
@@ -201,7 +214,9 @@ def detect_profiles(target):
                 else:
                     candidates_map[r] = cands
         podlock = d / "Podfile.lock"
-        if podlock.is_file():
+        if check_manifest_symlink(podlock):
+            pass
+        elif podlock.is_file():
             r = rel(podlock)
             manifests.append(r)
             prof, cands = classify_podfile_lock(d)
@@ -209,10 +224,13 @@ def detect_profiles(target):
                 add_profile(prof)
             else:
                 candidates_map[r] = cands
-        if (d / "debian" / "control").is_file():
-            manifests.append(rel(d / "debian" / "control"))
+        deb_ctrl = d / "debian" / "control"
+        if not (d / "debian").is_symlink() and not check_manifest_symlink(deb_ctrl) and deb_ctrl.is_file():
+            manifests.append(rel(deb_ctrl))
             add_profile("linux")
         for csproj in sorted(d.glob("*.csproj")):
+            if check_manifest_symlink(csproj):
+                continue
             if csproj.is_file():
                 r = rel(csproj)
                 manifests.append(r)
@@ -223,23 +241,34 @@ def detect_profiles(target):
                     candidates_map[r] = cands
         for fname, cands in AMBIGUOUS_MANIFESTS.items():
             p = d / fname
+            if check_manifest_symlink(p):
+                continue
             if p.is_file():
                 r = rel(p)
                 manifests.append(r)
                 candidates_map[r] = list(cands)
-    return found, sorted(set(manifests)), candidates_map
+    return found, sorted(set(manifests)), candidates_map, sorted(set(symlink_manifests))
 
 
 def detect_collisions(target):
     existing = []
     symlinks = []
+    seen_sym = set()
     for rel in COLLISION_PATHS:
         p = target / rel
         if p.is_symlink():
-            symlinks.append(rel)
+            if rel not in seen_sym:
+                symlinks.append(rel)
+                seen_sym.add(rel)
             existing.append(rel)
         elif p.exists():
             existing.append(rel)
+    for markers in HARNESS_MARKERS.values():
+        for rel in markers:
+            p = target / rel
+            if p.is_symlink() and rel not in seen_sym:
+                symlinks.append(rel)
+                seen_sym.add(rel)
     return existing, symlinks
 
 
@@ -261,8 +290,12 @@ def main():
     self_target = target == ROOT or ROOT in target.parents
     git_state, git_root = git_info(target)
     harnesses = detect_harnesses(target)
-    profiles, manifests, profile_candidates = detect_profiles(target)
+    profiles, manifests, profile_candidates, symlink_manifests = detect_profiles(target)
     collisions, symlinks = detect_collisions(target)
+    for sm in symlink_manifests:
+        if sm not in symlinks:
+            symlinks.append(sm)
+    symlinks = sorted(set(symlinks))
     has_profile = (target / ".sdlc-profile.json").is_file()
     has_install_stamp = (target / ".sdlc-install.json").is_file()
     warnings = []
@@ -284,7 +317,7 @@ def main():
             warnings.append(f"Ambiguous manifest {m}: choose from {', '.join(cands)}.")
 
     rec_harness = harnesses[0] if harnesses else "opencode"
-    if not profiles and profile_candidates:
+    if self_target or (not profiles and profile_candidates):
         cmd_parts = []
     elif has_install_stamp and profiles:
         cmd_parts = [
@@ -343,6 +376,8 @@ def main():
             print(f"  WARN: {w}")
         if report["recommended_cmd"]:
             print(f"  recommended_cmd: {report['recommended_cmd']}")
+        elif self_target:
+            print("  recommended_cmd: none (target resolves inside pack repo root)")
         elif profile_candidates:
             print("  recommended_cmd: none (ambiguous manifest(s) only; choose profile(s) from profile_candidates)")
         else:

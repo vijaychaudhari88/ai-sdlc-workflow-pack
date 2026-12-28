@@ -8,6 +8,8 @@ Follow this deterministic protocol when a user asks you to install `ai-sdlc-work
 - **Never install into the pack repo itself.** `install.sh` refuses any `--target` resolving inside the pack root.
 - **Never follow or force past symlink hazards.** If `install.sh` reports a symlink destination, stop and escalate to the human.
 - **Never pass `--global` with `--profile`.** Project profiles belong per repository, not in `$HOME/.config/opencode`.
+- **Requires `python3` + `PyYAML` for non-`opencode` harnesses, pruning, and upgrades.** Bare default `opencode` (`full`) without `python3` installs unstamped (no `.sdlc-install.json`, so `--check-upgrade` requires re-running with `python3`).
+- **Write `prove_run.py --receipt` outside the repo** (e.g., `$TMPDIR/...`) or to a `.gitignore`d path; placing an untracked receipt inside the repo changes `git status --porcelain` and immediately marks `--verify-receipt` stale.
 - **Always quote paths** (workspaces and `$TMPDIR` may contain spaces).
 
 ## Install Workflow
@@ -50,5 +52,5 @@ Follow this deterministic protocol when a user asks you to install `ai-sdlc-work
    ```sh
    sh "<pack>/scripts/install.sh" --upgrade --json --target "<target>"
    ```
-   - Pass `--fail-on-conflict` in CI to exit `3` when `conflicts > 0`.
+   - Default `--upgrade` (and `--upgrade --json`) exits `0` with `"status": "conflicts"` when conflicts occur; pass `--fail-on-conflict` in CI/automation to exit `3` when `conflicts > 0`.
    - Never auto-commit `*.pack-new` files. List every item in `pack_new_files` and `stale_files` for human merge/cleanup.

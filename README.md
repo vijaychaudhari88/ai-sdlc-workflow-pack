@@ -27,7 +27,7 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 
 ## Prerequisites
 
-- **Git** and **Python 3** (stdlib only for runtime helpers and `install.sh` stamping; `PyYAML` is needed for non-`opencode` harness export and pack-repo validators like `validate_skills.py` / `local-ci.sh`).
+- **Git** and **Python 3** (stdlib only for runtime helpers and `install.sh` stamping; `PyYAML` is required for non-`opencode` harness export, `--skill-tier core|standard`, and pack-repo validators like `validate_skills.py` / `local-ci.sh`). Bare default `opencode` (`full`) without `python3` installs unstamped (no `.sdlc-install.json`, so `--check-upgrade` requires re-running with `python3`).
 - **POSIX shell** (`/bin/sh` or `bash`/`zsh`). Quote paths that contain spaces.
 - **On Termux / Android:** Ensure `$TMPDIR` is set (pack scripts use `${TMPDIR:-/tmp}` instead of `/tmp`).
 - **Rule of thumb:** Install **one method per harness per tool** (do not run both `npx skills add ...` and `install.sh` with skills enabled for the same repo, or skills may load twice).
@@ -80,10 +80,14 @@ Details: [docs/installation.md](docs/installation.md).
 | `--include-vendor` | off | Copies the full `vendor/` archive. *(Not normally needed: the 6 `vendor/agents/egm/` personas ship automatically with `egm-*` subagents.)* |
 | `--no-skills` | off | Skips copying skills (use if you already manage skills with another installer like `npx skills add`). |
 | `--no-agents-md` | off | Skips copying root `AGENTS.md`. *(Warning: pointer files like `CLAUDE.md` and `GEMINI.md` reference `@AGENTS.md`.)* |
+| `--preset <recommended>` | none | Shorthand for `--skill-tier standard --include-scripts --include-checklists` (explicit CLI flags override it). |
+| `--detect` | off | Read-only target scan: git state, harnesses, manifests/profiles, collisions, and symlink hazards (writes nothing). |
+| `--json` | off | Emit machine-readable JSON for `--detect`, `--check-upgrade`, and `--upgrade`. |
 | `--dry-run` | off | Prints the install/profile/checklist plan without modifying `<target>`. |
 | `--force` | off | Backs up existing managed directories/files to a timestamped backup folder before overwriting. |
 | `--check-upgrade` | off | Read-only 3-way hash check against `<target>/.sdlc-install.json` (writes nothing). |
-| `--upgrade` | off | Upgrades unmodified managed files (with backup), writes `.pack-new` on local edits, and keeps stale managed files untouched. |
+| `--upgrade` | off | Upgrades unmodified managed files (with backup), writes `.pack-new` on local edits, and keeps stale managed files untouched. Exits `0` with `"status": "conflicts"` unless `--fail-on-conflict` is set. |
+| `--fail-on-conflict` | off | Exit `3` when `--check-upgrade` or `--upgrade` reports conflicts (recommended for CI and automated agents). |
 | `-h`, `--help` | — | Prints full usage summary. |
 
 > **Maintainer-only files stay out of target repos:** `VENDOR_MANIFEST.json`, `DISTILL_MANIFEST.json`, `scripts/sync_vendor.py`, and `scripts/check_upstream_updates.py` are not copied into target projects.
@@ -322,8 +326,9 @@ python3 scripts/check_careful.py --patterns-file ./custom.patterns "my-command"
 python3 scripts/check_careful.py --self-test
 
 # Run a verification command with redacted 0600 log + git-fingerprint receipt
-python3 scripts/prove_run.py --receipt qa/test-receipt.json -- npm test
-python3 scripts/prove_run.py --verify-receipt qa/test-receipt.json
+# Write --receipt outside the repo (e.g. $TMPDIR/...) or to a .gitignored path so it does not self-stale
+python3 scripts/prove_run.py --receipt "$TMPDIR/test-receipt.json" -- npm test
+python3 scripts/prove_run.py --verify-receipt "$TMPDIR/test-receipt.json"
 
 # Guard tests, protected paths, and manifests (use --head for committed branch or stage first)
 python3 scripts/check_protected_diff.py --head

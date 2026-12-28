@@ -86,13 +86,100 @@ if [ "$CHECK_UPGRADE" -eq 1 ] && [ "$UPGRADE" -eq 1 ]; then
   echo "FAIL: --check-upgrade and --upgrade are mutually exclusive" >&2
   exit 2
 fi
+# Pure-POSIX helpers shared across upgrade and fresh install modes.
+resolve_path() {
+  _p="$1"
+  case "$_p" in
+    /*) _abs="$_p" ;;
+    *) _abs="$(pwd -P)/$_p" ;;
+  esac
+  _tail=""
+  _anc="$_abs"
+  while [ ! -d "$_anc" ]; do
+    _base="$(basename "$_anc")"
+    _parent="$(dirname "$_anc")"
+    if [ "$_parent" = "$_anc" ]; then
+      break
+    fi
+    if [ -n "$_tail" ]; then
+      _tail="$_base/$_tail"
+    else
+      _tail="$_base"
+    fi
+    _anc="$_parent"
+  done
+  _real="$(cd "$_anc" 2>/dev/null && pwd -P || echo "$_anc")"
+  if [ -n "$_tail" ]; then
+    _out="$_real"
+    case "$-" in *f*) _noglob=1 ;; *) _noglob=0 ;; esac
+    set -f
+    _old_ifs="$IFS"
+    IFS="/"
+    for _seg in $_tail; do
+      case "$_seg" in
+        ""|".") ;;
+        "..")
+          if [ "$_out" != "/" ]; then
+            _out="$(dirname "$_out")"
+          fi
+          ;;
+        *)
+          if [ "$_out" = "/" ]; then
+            _out="/$_seg"
+          else
+            _out="$_out/$_seg"
+          fi
+          ;;
+      esac
+    done
+    IFS="$_old_ifs"
+    [ "$_noglob" -eq 0 ] && set +f
+    echo "$_out"
+  else
+    echo "$_real"
+  fi
+}
+# Mode-aware root for a managed relative path (preserves legacy opencode destinations).
+root_of() {
+  p="$1"
+  if [ "$GLOBAL_MODE" -eq 1 ]; then
+    case "$p" in
+      .opencode/*) echo "$ROOT_DIR/$p" ;;
+      *) echo "$HOME/$p" ;;
+    esac
+  else
+    echo "$ROOT_DIR/$p"
+  fi
+}
+check_no_symlink() {
+  base="$1"
+  rel="$2"
+  cur="$base"
+  case "$-" in *f*) _noglob=1 ;; *) _noglob=0 ;; esac
+  set -f
+  old_ifs="$IFS"
+  IFS="/"
+  for seg in $rel; do
+    [ -n "$seg" ] || continue
+    cur="$cur/$seg"
+    if [ -L "$cur" ]; then
+      IFS="$old_ifs"
+      [ "$_noglob" -eq 0 ] && set +f
+      echo "FAIL: refusing symlink destination: $cur (remove or replace symlink manually)" >&2
+      exit 1
+    fi
+  done
+  IFS="$old_ifs"
+  [ "$_noglob" -eq 0 ] && set +f
+}
 if [ "$CHECK_UPGRADE" -eq 1 ] || [ "$UPGRADE" -eq 1 ]; then
   command -v python3 >/dev/null 2>&1 || { echo "FAIL: python3 required for --check-upgrade/--upgrade" >&2; exit 1; }
   if [ "$GLOBAL_MODE" -eq 1 ]; then
     UPG_ROOT="$HOME/.config/opencode"
   else
-    UPG_ROOT="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
+    UPG_ROOT="$(resolve_path "$TARGET")"
   fi
+  check_no_symlink "$UPG_ROOT" ".sdlc-install.json"
   STAMP_FILE="$UPG_ROOT/.sdlc-install.json"
   if [ ! -f "$STAMP_FILE" ]; then
     echo "FAIL: $STAMP_FILE not found (run a normal install first)" >&2
@@ -151,8 +238,8 @@ if proc.returncode != 0:
 PY
   UPG_MODE="check"
   [ "$UPGRADE" -eq 1 ] && UPG_MODE="apply"
-  python3 - "$UPG_ROOT" "$STAGE_DIR" "$STAMP_FILE" "$UPG_MODE" "$JSON_OUT" "$FAIL_ON_CONFLICT" <<'PY'
-import hashlib, json, shutil, sys, datetime
+  python3 - "$UPG_ROOT" "$STAGE_DIR" "$STAMP_FILE" "$UPG_MODE" "$JSON_OUT" "$FAIL_ON_CONFLICT" "$GLOBAL_MODE" "$HOME" <<'PY'
+import hashlib, json, os, shutil, stat, sys, datetime
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
@@ -161,6 +248,31 @@ stamp_path = Path(sys.argv[3]).resolve()
 apply_mode = sys.argv[4] == "apply"
 json_out = sys.argv[5] == "1"
 fail_on_conflict = sys.argv[6] == "1"
+global_mode = sys.argv[7] == "1"
+home = Path(sys.argv[8]).resolve()
+
+EXTRA_PREFIXES = ("vendor/", "scripts/", "docs/", "templates/", ".opencode/")
+
+def base_for(rel):
+    if global_mode and rel != "AGENTS.md" and not rel.startswith(EXTRA_PREFIXES):
+        return home
+    return root
+
+def assert_no_symlink_rel(base, rel):
+    cur = base
+    for seg in Path(rel).parts:
+        cur = cur / seg
+        if cur.is_symlink():
+            raise RuntimeError(f"refusing symlink destination: {cur}")
+
+def safe_write_bytes(base, rel, data, mode=0o644):
+    assert_no_symlink_rel(base, rel)
+    path = base / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(str(path), flags, mode)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
 
 old_stamp = json.loads(stamp_path.read_text(encoding="utf-8"))
 new_stamp = json.loads((stage / ".sdlc-install.json").read_text(encoding="utf-8"))
@@ -184,8 +296,8 @@ next_hashes = {}
 
 for rel in all_keys:
     old_h = old_hashes.get(rel)
-    disk_p = root / rel
-    disk_h = sha256_file(disk_p) if disk_p.is_file() else None
+    disk_p = base_for(rel) / rel
+    disk_h = sha256_file(disk_p) if (disk_p.is_file() and not disk_p.is_symlink()) else None
     stg_p = staged_files.get(rel)
     stg_h = sha256_file(stg_p) if stg_p is not None else None
 
@@ -230,44 +342,55 @@ if not json_out:
 pack_new_files = []
 backup_dir = None
 if apply_mode:
-    if updates:
-        ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-        backup_dir = root / f".sdlc-install-backup-{ts}"
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        for rel in updates:
-            bdest = backup_dir / rel
-            bdest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(root / rel, bdest)
-        if not json_out:
-            print(f"BACKUP: {backup_dir}")
+    try:
+        # Pre-flight symlink checks before any backup or write.
+        assert_no_symlink_rel(root, ".sdlc-install.json")
+        for rel in updates + new_files:
+            assert_no_symlink_rel(base_for(rel), rel)
+        for _, rel in conflicts:
+            assert_no_symlink_rel(base_for(rel), f"{rel}.pack-new")
 
-    for rel in updates + new_files:
-        dest = root / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(staged_files[rel], dest)
+        if updates:
+            ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+            backup_rel = f".sdlc-install-backup-{ts}"
+            assert_no_symlink_rel(root, backup_rel)
+            backup_dir = root / backup_rel
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            for rel in updates:
+                src_p = base_for(rel) / rel
+                b_rel = f"{backup_rel}/{rel}"
+                safe_write_bytes(root, b_rel, src_p.read_bytes(), stat.S_IMODE(src_p.stat().st_mode))
+            if not json_out:
+                print(f"BACKUP: {backup_dir}")
 
-    for kind, rel in conflicts:
-        pnew_rel = f"{rel}.pack-new"
-        pnew = root / pnew_rel
-        pnew.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(staged_files[rel], pnew)
-        pack_new_files.append(pnew_rel)
-        if not json_out:
-            print(f"  WROTE_PACK_NEW      {pnew_rel}")
+        for rel in updates + new_files:
+            src_p = staged_files[rel]
+            safe_write_bytes(base_for(rel), rel, src_p.read_bytes(), stat.S_IMODE(src_p.stat().st_mode))
 
-    updated_stamp = {
-        "schema_version": 1,
-        "pack_sha": new_stamp.get("pack_sha", "unknown"),
-        "installed_at": new_stamp.get("installed_at"),
-        "harness": new_stamp.get("harness"),
-        "profiles": new_stamp.get("profiles", []),
-        "skill_tier": new_stamp.get("skill_tier"),
-        "include_scripts": new_stamp.get("include_scripts", False),
-        "include_checklists": new_stamp.get("include_checklists", False),
-        "include_vendor": new_stamp.get("include_vendor", False),
-        "managed_hashes": dict(sorted(next_hashes.items())),
-    }
-    stamp_path.write_text(json.dumps(updated_stamp, indent=2) + "\n", encoding="utf-8")
+        for kind, rel in conflicts:
+            pnew_rel = f"{rel}.pack-new"
+            src_p = staged_files[rel]
+            safe_write_bytes(base_for(rel), pnew_rel, src_p.read_bytes(), stat.S_IMODE(src_p.stat().st_mode))
+            pack_new_files.append(pnew_rel)
+            if not json_out:
+                print(f"  WROTE_PACK_NEW      {pnew_rel}")
+
+        updated_stamp = {
+            "schema_version": 1,
+            "pack_sha": new_stamp.get("pack_sha", "unknown"),
+            "installed_at": new_stamp.get("installed_at"),
+            "harness": new_stamp.get("harness"),
+            "profiles": new_stamp.get("profiles", []),
+            "skill_tier": new_stamp.get("skill_tier"),
+            "include_scripts": new_stamp.get("include_scripts", False),
+            "include_checklists": new_stamp.get("include_checklists", False),
+            "include_vendor": new_stamp.get("include_vendor", False),
+            "managed_hashes": dict(sorted(next_hashes.items())),
+        }
+        safe_write_bytes(root, ".sdlc-install.json", (json.dumps(updated_stamp, indent=2) + "\n").encode("utf-8"), 0o644)
+    except (RuntimeError, OSError) as exc:
+        sys.stderr.write(f"FAIL: {exc}\n")
+        sys.exit(1)
 
 if json_out:
     status = "conflicts" if conflicts else ("updates_available" if (not apply_mode and (updates or new_files)) else "ok")
@@ -316,7 +439,7 @@ fi
 if [ "$GLOBAL_MODE" -eq 1 ]; then
   ROOT_DIR="$HOME/.config/opencode"
 else
-  ROOT_DIR="$(cd "$TARGET" 2>/dev/null && pwd -P || echo "$TARGET")"
+  ROOT_DIR="$(resolve_path "$TARGET")"
 fi
 SRC_REAL="$(cd "$SRC" && pwd -P)"
 if [ "$GLOBAL_MODE" -eq 0 ]; then
@@ -342,18 +465,6 @@ if [ "$NO_SKILLS" -eq 0 ] && [ "$GLOBAL_MODE" -eq 0 ]; then
     echo "WARN: existing skills-lock.json detected in $ROOT_DIR; consider --no-skills to avoid double-loading" >&2
   fi
 fi
-# Mode-aware root for a managed relative path (preserves legacy opencode destinations).
-root_of() {
-  p="$1"
-  if [ "$GLOBAL_MODE" -eq 1 ]; then
-    case "$p" in
-      .opencode/*) echo "$ROOT_DIR/$p" ;;
-      *) echo "$HOME/$p" ;;
-    esac
-  else
-    echo "$ROOT_DIR/$p"
-  fi
-}
 # Managed relative paths per harness (skills gated by --no-skills).
 managed_for() {
   case "$1" in
@@ -365,7 +476,7 @@ managed_for() {
       echo ".codex"
       if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
     antigravity)
-      echo ".agents/workflows"
+      echo ".agents/workflows"; echo ".agents/rules"
       if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
     cursor)
       echo ".cursor"
@@ -434,23 +545,6 @@ backup_label() {
     *) echo "$1" | tr './' '--' | sed 's/^-//' ;;
   esac
 }
-check_no_symlink() {
-  base="$1"
-  rel="$2"
-  cur="$base"
-  old_ifs="$IFS"
-  IFS="/"
-  for seg in $rel; do
-    [ -n "$seg" ] || continue
-    cur="$cur/$seg"
-    if [ -L "$cur" ]; then
-      IFS="$old_ifs"
-      echo "FAIL: refusing symlink destination: $cur (remove or replace symlink manually)" >&2
-      exit 1
-    fi
-  done
-  IFS="$old_ifs"
-}
 EXTRA_PATHS=""
 if [ "$NO_AGENTS_MD" -eq 0 ]; then EXTRA_PATHS="$EXTRA_PATHS AGENTS.md"; fi
 if [ "$INCLUDE_VENDOR" -eq 1 ]; then
@@ -482,6 +576,7 @@ done
 for p in $EXTRA_PATHS; do
   check_no_symlink "$ROOT_DIR" "$p"
 done
+check_no_symlink "$ROOT_DIR" ".sdlc-install.json"
 if [ "$FORCE" -eq 0 ]; then
   for p in $MANAGED; do
     if [ -e "$(root_of "$p")" ]; then
@@ -497,9 +592,19 @@ if [ "$FORCE" -eq 0 ]; then
   done
 else
   TS="$(date +%Y%m%d-%H%M%S)"
-  BACKUP="$ROOT_DIR/.sdlc-install-backup-$TS"
+  BACKUP_REL=".sdlc-install-backup-$TS"
+  check_no_symlink "$ROOT_DIR" "$BACKUP_REL"
+  BACKUP="$ROOT_DIR/$BACKUP_REL"
   mkdir -p "$BACKUP"
   for p in $MANAGED; do
+    if [ "$GLOBAL_MODE" -eq 1 ]; then
+      case "$p" in
+        .opencode/*) check_no_symlink "$ROOT_DIR" "$p" ;;
+        *) check_no_symlink "$HOME" "$p" ;;
+      esac
+    else
+      check_no_symlink "$ROOT_DIR" "$p"
+    fi
     d="$(root_of "$p")"
     if [ -e "$d" ]; then
       cp -R "$d" "$BACKUP/$(backup_label "$p")"
@@ -507,6 +612,7 @@ else
     fi
   done
   for p in $EXTRA_PATHS; do
+    check_no_symlink "$ROOT_DIR" "$p"
     d="$ROOT_DIR/$p"
     if [ -e "$d" ]; then
       mkdir -p "$BACKUP/$(dirname "$p")"
@@ -602,8 +708,8 @@ if [ -n "$PROFILE_ARGS" ]; then
 fi
 if command -v python3 >/dev/null 2>&1; then
   PACK_SHA="$(git -C "$SRC" rev-parse HEAD 2>/dev/null || echo unknown)"
-  python3 - "$ROOT_DIR" "$PACK_SHA" "$HARNESS" "$SKILL_TIER" "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR" "$NO_AGENTS_MD" "$MANAGED" "$PROFILE_DISPLAY" <<'PY'
-import datetime, hashlib, json, sys
+  python3 - "$ROOT_DIR" "$PACK_SHA" "$HARNESS" "$SKILL_TIER" "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR" "$NO_AGENTS_MD" "$MANAGED" "$PROFILE_DISPLAY" "$GLOBAL_MODE" "$HOME" <<'PY'
+import datetime, hashlib, json, os, sys
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
@@ -614,21 +720,41 @@ inc_vendor = sys.argv[7] == "1"
 no_agents_md = sys.argv[8] == "1"
 managed = sys.argv[9].split()
 profiles = [p for p in sys.argv[10].split(",") if p]
+global_mode = sys.argv[11] == "1"
+home = Path(sys.argv[12]).resolve()
 
-paths = list(managed)
+def base_for(rel, is_extra=False):
+    if global_mode and not is_extra and not rel.startswith(".opencode/"):
+        return home
+    return root
+
+def safe_write_stamp(base, rel, data):
+    cur = base
+    for seg in Path(rel).parts:
+        cur = cur / seg
+        if cur.is_symlink():
+            raise RuntimeError(f"refusing symlink destination: {cur}")
+    path = base / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(str(path), flags, 0o644)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+
+paths = [(m, False) for m in managed]
 if not no_agents_md:
-    paths.append("AGENTS.md")
+    paths.append(("AGENTS.md", True))
 if inc_vendor:
-    paths.append("vendor")
+    paths.append(("vendor", True))
 else:
-    paths.append("vendor/agents/egm")
+    paths.append(("vendor/agents/egm", True))
 if inc_scripts:
-    paths.extend(f"scripts/{f}" for f in (
+    paths.extend((f"scripts/{f}", True) for f in (
         "check_protected_diff.py", "sanitize_untrusted.py",
         "check_verify_drift.py", "check_careful.py", "prove_run.py",
     ))
 if inc_checklists:
-    paths.extend((
+    paths.extend((f, True) for f in (
         "docs/checklists/security-gate.md", "docs/checklists/ui-review.md",
         "docs/checklists/review-lean.md", "docs/checklists/digital-twin.md",
         "templates/SPEC-DELTA.md", "templates/SUBAGENT_BRIEF.md",
@@ -636,13 +762,14 @@ if inc_checklists:
     ))
 
 managed_hashes = {}
-for rel in paths:
-    p = root / rel
-    if not p.exists():
+for rel, is_extra in paths:
+    base = base_for(rel, is_extra)
+    p = base / rel
+    if not p.exists() or p.is_symlink():
         continue
-    files = sorted(f for f in p.rglob("*") if f.is_file()) if p.is_dir() else [p]
+    files = sorted(f for f in p.rglob("*") if f.is_file() and not f.is_symlink()) if p.is_dir() else [p]
     for f in files:
-        key = f.relative_to(root).as_posix()
+        key = f.relative_to(base).as_posix()
         if key not in managed_hashes:
             managed_hashes[key] = hashlib.sha256(f.read_bytes()).hexdigest()
 
@@ -658,7 +785,11 @@ stamp = {
     "include_vendor": inc_vendor,
     "managed_hashes": dict(sorted(managed_hashes.items())),
 }
-(root / ".sdlc-install.json").write_text(json.dumps(stamp, indent=2) + "\n", encoding="utf-8")
+try:
+    safe_write_stamp(root, ".sdlc-install.json", (json.dumps(stamp, indent=2) + "\n").encode("utf-8"))
+except (RuntimeError, OSError) as exc:
+    sys.stderr.write(f"FAIL: {exc}\n")
+    sys.exit(1)
 PY
 else
   echo "WARN: python3 not found; skipping .sdlc-install.json stamp" >&2
