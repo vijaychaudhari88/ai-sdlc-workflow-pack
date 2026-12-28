@@ -17,6 +17,10 @@ PROFILE_ARGS=""
 PROFILE_NAMES=""
 CHECK_UPGRADE=0
 UPGRADE=0
+DETECT=0
+JSON_OUT=0
+FAIL_ON_CONFLICT=0
+PRESET=""
 HARNESS_SET=0
 SKILL_TIER_SET=0
 PROFILE_SET=0
@@ -40,6 +44,10 @@ while [ $# -gt 0 ]; do
     --force) FORCE=1; shift ;;
     --check-upgrade) CHECK_UPGRADE=1; shift ;;
     --upgrade) UPGRADE=1; shift ;;
+    --detect) DETECT=1; shift ;;
+    --json) JSON_OUT=1; shift ;;
+    --fail-on-conflict) FAIL_ON_CONFLICT=1; shift ;;
+    --preset) PRESET="${2:?missing preset}"; shift 2 ;;
     --no-skills) NO_SKILLS=1; NO_SKILLS_SET=1; shift ;;
     --include-vendor) INCLUDE_VENDOR=1; INCLUDE_VENDOR_SET=1; shift ;;
     --include-scripts) INCLUDE_SCRIPTS=1; INCLUDE_SCRIPTS_SET=1; shift ;;
@@ -47,11 +55,33 @@ while [ $# -gt 0 ]; do
     --no-agents-md) NO_AGENTS_MD=1; NO_AGENTS_MD_SET=1; shift ;;
     -h|--help)
       sed -n '2p' "$0"
-      printf '%s\n' "Options: --target DIR --harness NAME|all --skill-tier core|standard|full --profile NAME --global --dry-run --force --check-upgrade --upgrade --no-skills --no-agents-md --include-vendor --include-scripts --include-checklists"
+      printf '%s\n' "Options: --target DIR --harness NAME|all --skill-tier core|standard|full --preset recommended --profile NAME --global --detect --json --dry-run --force --check-upgrade --upgrade --fail-on-conflict --no-skills --no-agents-md --include-vendor --include-scripts --include-checklists"
       exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
+if [ -n "$PRESET" ]; then
+  case "$PRESET" in
+    recommended)
+      [ "$SKILL_TIER_SET" -eq 0 ] && SKILL_TIER="standard"
+      [ "$INCLUDE_SCRIPTS_SET" -eq 0 ] && INCLUDE_SCRIPTS=1
+      [ "$INCLUDE_CHECKLISTS_SET" -eq 0 ] && INCLUDE_CHECKLISTS=1
+      ;;
+    *) echo "Unknown preset: $PRESET (choose recommended)" >&2; exit 2 ;;
+  esac
+fi
+if [ "$DETECT" -eq 1 ]; then
+  command -v python3 >/dev/null 2>&1 || { echo "FAIL: python3 required for --detect" >&2; exit 1; }
+  if [ "$JSON_OUT" -eq 1 ]; then
+    exec python3 "$SRC/scripts/detect_target.py" --target "$TARGET" --json
+  else
+    exec python3 "$SRC/scripts/detect_target.py" --target "$TARGET"
+  fi
+fi
+if [ "$GLOBAL_MODE" -eq 1 ] && [ "$PROFILE_SET" -eq 1 ]; then
+  echo "FAIL: --global cannot be combined with --profile (profiles belong per project, not in \$HOME/.config/opencode)" >&2
+  exit 2
+fi
 if [ "$CHECK_UPGRADE" -eq 1 ] && [ "$UPGRADE" -eq 1 ]; then
   echo "FAIL: --check-upgrade and --upgrade are mutually exclusive" >&2
   exit 2
@@ -121,7 +151,7 @@ if proc.returncode != 0:
 PY
   UPG_MODE="check"
   [ "$UPGRADE" -eq 1 ] && UPG_MODE="apply"
-  python3 - "$UPG_ROOT" "$STAGE_DIR" "$STAMP_FILE" "$UPG_MODE" <<'PY'
+  python3 - "$UPG_ROOT" "$STAGE_DIR" "$STAMP_FILE" "$UPG_MODE" "$JSON_OUT" "$FAIL_ON_CONFLICT" <<'PY'
 import hashlib, json, shutil, sys, datetime
 from pathlib import Path
 
@@ -129,6 +159,8 @@ root = Path(sys.argv[1]).resolve()
 stage = Path(sys.argv[2]).resolve()
 stamp_path = Path(sys.argv[3]).resolve()
 apply_mode = sys.argv[4] == "apply"
+json_out = sys.argv[5] == "1"
+fail_on_conflict = sys.argv[6] == "1"
 
 old_stamp = json.loads(stamp_path.read_text(encoding="utf-8"))
 new_stamp = json.loads((stage / ".sdlc-install.json").read_text(encoding="utf-8"))
@@ -179,61 +211,83 @@ for rel in all_keys:
         conflicts.append(("LOCAL_MODIFICATION", rel))
         next_hashes[rel] = old_h
 
-print(
-    f"UPGRADE_PLAN: updates={len(updates)} new={len(new_files)} "
-    f"conflicts={len(conflicts)} stale={len(stale)} unchanged={len(unchanged)}"
-)
-for rel in updates:
-    print(f"  SAFE_UPDATE         {rel}")
-for rel in new_files:
-    print(f"  NEW_FILE            {rel}")
-for kind, rel in conflicts:
-    print(f"  {kind:19s} {rel}")
-if stale:
-    print("STALE_MANAGED_FILES:")
-    for rel in stale:
-        print(f"  {rel}")
-
-if not apply_mode:
-    sys.exit(0)
-
-backup_dir = None
-if updates:
-    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    backup_dir = root / f".sdlc-install-backup-{ts}"
-    backup_dir.mkdir(parents=True, exist_ok=True)
+if not json_out:
+    print(
+        f"UPGRADE_PLAN: updates={len(updates)} new={len(new_files)} "
+        f"conflicts={len(conflicts)} stale={len(stale)} unchanged={len(unchanged)}"
+    )
     for rel in updates:
-        bdest = backup_dir / rel
-        bdest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(root / rel, bdest)
-    print(f"BACKUP: {backup_dir}")
+        print(f"  SAFE_UPDATE         {rel}")
+    for rel in new_files:
+        print(f"  NEW_FILE            {rel}")
+    for kind, rel in conflicts:
+        print(f"  {kind:19s} {rel}")
+    if stale:
+        print("STALE_MANAGED_FILES:")
+        for rel in stale:
+            print(f"  {rel}")
 
-for rel in updates + new_files:
-    dest = root / rel
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(staged_files[rel], dest)
+pack_new_files = []
+backup_dir = None
+if apply_mode:
+    if updates:
+        ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup_dir = root / f".sdlc-install-backup-{ts}"
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        for rel in updates:
+            bdest = backup_dir / rel
+            bdest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(root / rel, bdest)
+        if not json_out:
+            print(f"BACKUP: {backup_dir}")
 
-for kind, rel in conflicts:
-    pnew = root / f"{rel}.pack-new"
-    pnew.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(staged_files[rel], pnew)
-    print(f"  WROTE_PACK_NEW      {rel}.pack-new")
+    for rel in updates + new_files:
+        dest = root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(staged_files[rel], dest)
 
-updated_stamp = {
-    "schema_version": 1,
-    "pack_sha": new_stamp.get("pack_sha", "unknown"),
-    "installed_at": new_stamp.get("installed_at"),
-    "harness": new_stamp.get("harness"),
-    "profiles": new_stamp.get("profiles", []),
-    "skill_tier": new_stamp.get("skill_tier"),
-    "include_scripts": new_stamp.get("include_scripts", False),
-    "include_checklists": new_stamp.get("include_checklists", False),
-    "include_vendor": new_stamp.get("include_vendor", False),
-    "managed_hashes": dict(sorted(next_hashes.items())),
-}
-stamp_path.write_text(json.dumps(updated_stamp, indent=2) + "\n", encoding="utf-8")
+    for kind, rel in conflicts:
+        pnew_rel = f"{rel}.pack-new"
+        pnew = root / pnew_rel
+        pnew.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(staged_files[rel], pnew)
+        pack_new_files.append(pnew_rel)
+        if not json_out:
+            print(f"  WROTE_PACK_NEW      {pnew_rel}")
+
+    updated_stamp = {
+        "schema_version": 1,
+        "pack_sha": new_stamp.get("pack_sha", "unknown"),
+        "installed_at": new_stamp.get("installed_at"),
+        "harness": new_stamp.get("harness"),
+        "profiles": new_stamp.get("profiles", []),
+        "skill_tier": new_stamp.get("skill_tier"),
+        "include_scripts": new_stamp.get("include_scripts", False),
+        "include_checklists": new_stamp.get("include_checklists", False),
+        "include_vendor": new_stamp.get("include_vendor", False),
+        "managed_hashes": dict(sorted(next_hashes.items())),
+    }
+    stamp_path.write_text(json.dumps(updated_stamp, indent=2) + "\n", encoding="utf-8")
+
+if json_out:
+    status = "conflicts" if conflicts else ("updates_available" if (not apply_mode and (updates or new_files)) else "ok")
+    print(json.dumps({
+        "mode": "apply" if apply_mode else "check",
+        "status": status,
+        "target": str(root),
+        "updates": updates,
+        "new_files": new_files,
+        "conflicts": [{"kind": k, "path": r} for k, r in conflicts],
+        "stale_files": stale,
+        "pack_new_files": pack_new_files,
+        "unchanged_count": len(unchanged),
+        "backup_dir": str(backup_dir) if backup_dir else None,
+    }, indent=2))
+
+if fail_on_conflict and conflicts:
+    sys.exit(3)
 PY
-  exit 0
+  exit $?
 fi
 case "$HARNESS" in
   all) HARNESSES="opencode claude codex antigravity cursor copilot gemini windsurf" ;;
@@ -262,7 +316,31 @@ fi
 if [ "$GLOBAL_MODE" -eq 1 ]; then
   ROOT_DIR="$HOME/.config/opencode"
 else
-  ROOT_DIR="$(cd "$TARGET" 2>/dev/null && pwd || echo "$TARGET")"
+  ROOT_DIR="$(cd "$TARGET" 2>/dev/null && pwd -P || echo "$TARGET")"
+fi
+SRC_REAL="$(cd "$SRC" && pwd -P)"
+if [ "$GLOBAL_MODE" -eq 0 ]; then
+  case "$ROOT_DIR/" in
+    "$SRC_REAL/"*)
+      echo "FAIL: refusing to install into the pack repository itself ($ROOT_DIR is inside $SRC_REAL). Pass --target /path/to/your-repo" >&2
+      exit 2 ;;
+  esac
+fi
+if [ "$GLOBAL_MODE" -eq 0 ]; then
+  case " $HARNESSES " in *" copilot "*)
+    GIT_TOP="$(git -C "$ROOT_DIR" rev-parse --show-toplevel 2>/dev/null || true)"
+    if [ -n "$GIT_TOP" ]; then
+      GIT_TOP_REAL="$(cd "$GIT_TOP" 2>/dev/null && pwd -P || echo "$GIT_TOP")"
+      if [ "$GIT_TOP_REAL" != "$ROOT_DIR" ]; then
+        echo "WARN: copilot reads .github/ from git root ($GIT_TOP_REAL), not nested target ($ROOT_DIR)" >&2
+      fi
+    fi ;;
+  esac
+fi
+if [ "$NO_SKILLS" -eq 0 ] && [ "$GLOBAL_MODE" -eq 0 ]; then
+  if [ -e "$ROOT_DIR/skills-lock.json" ]; then
+    echo "WARN: existing skills-lock.json detected in $ROOT_DIR; consider --no-skills to avoid double-loading" >&2
+  fi
 fi
 # Mode-aware root for a managed relative path (preserves legacy opencode destinations).
 root_of() {
@@ -356,10 +434,64 @@ backup_label() {
     *) echo "$1" | tr './' '--' | sed 's/^-//' ;;
   esac
 }
+check_no_symlink() {
+  base="$1"
+  rel="$2"
+  cur="$base"
+  old_ifs="$IFS"
+  IFS="/"
+  for seg in $rel; do
+    [ -n "$seg" ] || continue
+    cur="$cur/$seg"
+    if [ -L "$cur" ]; then
+      IFS="$old_ifs"
+      echo "FAIL: refusing symlink destination: $cur (remove or replace symlink manually)" >&2
+      exit 1
+    fi
+  done
+  IFS="$old_ifs"
+}
+EXTRA_PATHS=""
+if [ "$NO_AGENTS_MD" -eq 0 ]; then EXTRA_PATHS="$EXTRA_PATHS AGENTS.md"; fi
+if [ "$INCLUDE_VENDOR" -eq 1 ]; then
+  EXTRA_PATHS="$EXTRA_PATHS vendor"
+else
+  for f in codebase_details.md comprehension.md design_critic.md inventive_catalyst.md synthesizer.md zoom_out.md; do
+    EXTRA_PATHS="$EXTRA_PATHS vendor/agents/egm/$f"
+  done
+fi
+if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then
+  for f in check_protected_diff.py sanitize_untrusted.py check_verify_drift.py check_careful.py prove_run.py; do
+    EXTRA_PATHS="$EXTRA_PATHS scripts/$f"
+  done
+fi
+if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
+  EXTRA_PATHS="$EXTRA_PATHS docs/checklists/security-gate.md docs/checklists/ui-review.md docs/checklists/review-lean.md docs/checklists/digital-twin.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md templates/TICKET.md templates/MERGE_EVIDENCE.md"
+fi
+# Symlink escape guard runs unconditionally (even under --force).
+for p in $MANAGED; do
+  if [ "$GLOBAL_MODE" -eq 1 ]; then
+    case "$p" in
+      .opencode/*) check_no_symlink "$ROOT_DIR" "$p" ;;
+      *) check_no_symlink "$HOME" "$p" ;;
+    esac
+  else
+    check_no_symlink "$ROOT_DIR" "$p"
+  fi
+done
+for p in $EXTRA_PATHS; do
+  check_no_symlink "$ROOT_DIR" "$p"
+done
 if [ "$FORCE" -eq 0 ]; then
   for p in $MANAGED; do
     if [ -e "$(root_of "$p")" ]; then
       echo "FAIL: $(root_of "$p") already exists (use --force to back up and replace)" >&2
+      exit 1
+    fi
+  done
+  for p in $EXTRA_PATHS; do
+    if [ -e "$ROOT_DIR/$p" ]; then
+      echo "FAIL: $ROOT_DIR/$p already exists (use --force to back up and replace)" >&2
       exit 1
     fi
   done
@@ -371,6 +503,14 @@ else
     d="$(root_of "$p")"
     if [ -e "$d" ]; then
       cp -R "$d" "$BACKUP/$(backup_label "$p")"
+      rm -rf "$d"
+    fi
+  done
+  for p in $EXTRA_PATHS; do
+    d="$ROOT_DIR/$p"
+    if [ -e "$d" ]; then
+      mkdir -p "$BACKUP/$(dirname "$p")"
+      cp -R "$d" "$BACKUP/$p"
       rm -rf "$d"
     fi
   done

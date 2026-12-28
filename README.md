@@ -1,5 +1,7 @@
 # ai-sdlc-workflow-pack
 
+> **Installing via an AI agent?** Follow [AGENT_INSTALL.md](AGENT_INSTALL.md) (`--detect --json` → `--dry-run` → `--preset recommended`).
+
 OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6.7. It vendors original upstream skills, `principle-*` skills, standalone principles, slash commands, personas, playbooks, and checklists **byte-for-byte** (tracked in `VENDOR_MANIFEST.json`), then layers a single-owner, human-gated SDLC process on top:
 
 - **17 OpenCode V2 agents** (11 `sdlc-*` phase owners + 6 read-only `egm-*` Goldfish reviewers, max 2 parallel per wave) with deny-first `permissions` arrays
