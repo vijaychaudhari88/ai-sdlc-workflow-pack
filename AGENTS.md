@@ -103,6 +103,7 @@ Every `sdlc-*` agent uses `mode: all` and a deny-first V2 `permissions` array: `
 - [Upstream slash commands](.opencode/commands/addyosmani/) — 10 verbatim originals (`/addyosmani/a11y` … `/addyosmani/webperf`); reference-only where `agent-skills:*` dependencies are not vendored.
 - [Vendored provenance](VENDOR_MANIFEST.json) — source repos, 40-char commit SHAs, destinations, SHA-256 digests.
 - [Distilled provenance](DISTILL_MANIFEST.json) — record `source_sha`, `source_paths`, `what_taken`, `why_taken`, and `what_skipped` for every new distillation (leave `VENDOR_MANIFEST.json` untouched).
+- Before auditing or distilling any upstream repo, read and follow [docs/DISTILLATION_GUIDE.md](docs/DISTILLATION_GUIDE.md) (Phase A read-only audit → approval → Phase B concept-rewrite + `DISTILL_MANIFEST.json`).
 
 ## Stop, Escalate, and Definition of Done
 
