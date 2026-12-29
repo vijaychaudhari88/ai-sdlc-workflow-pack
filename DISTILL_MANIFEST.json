@@ -112,7 +112,7 @@
         "docs/checklists/ui-review.md"
       ],
       "max_lines": {
-        "docs/checklists/ui-review.md": 45
+        "docs/checklists/ui-review.md": 50
       },
       "what_taken": [
         "9-pass UI anti-slop redline rubric",
@@ -249,7 +249,7 @@
         "docs/checklists/ui-review.md"
       ],
       "max_lines": {
-        "docs/checklists/ui-review.md": 45
+        "docs/checklists/ui-review.md": 50
       },
       "what_taken": [
         "Unbriefed AI-visual-tell and template-chrome detection rules",
@@ -281,7 +281,7 @@
         "docs/checklists/ui-review.md"
       ],
       "max_lines": {
-        "docs/checklists/ui-review.md": 45
+        "docs/checklists/ui-review.md": 50
       },
       "what_taken": [
         "Form/input ergonomics (paste/password managers, enabled submit, input preservation, delayed/clearing validation, forgiving normalization, dirty warning, focusable error summary)",
@@ -418,6 +418,43 @@
       ],
       "update_policy": "human-triage",
       "last_reviewed": "2026-12-27"
+    },
+    {
+      "id": "leonxlnx-taste-skill-heuristics",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/Leonxlnx/taste-skill",
+      "source_sha": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
+      "source_paths": [
+        "skills/taste-skill/references/copy-tells.md",
+        "skills/taste-skill/references/writing.md",
+        "skills/taste-skill/references/cards.md",
+        "skills/taste-skill/references/interactions.md",
+        "skills/taste-skill/references/motion.md",
+        "skills/taste-skill/references/perf.md"
+      ],
+      "target_files": [
+        "docs/checklists/ui-review.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-review.md": 50
+      },
+      "what_taken": [
+        "Second-gen copy tells (withheld facts, unsourced proof strips, virtue filler, unbriefed cliché brands/cast, contrast-frame substitutes, negation runs, two-fragment headings, stale copyright years, repeated hero CTA verb)",
+        "Action and data copy honesty (item-named retry buttons, no assumed success on unknown outcome, labeled scripted demos, count-vs-rate divergence and single rounding)",
+        "Box-nesting and toy-control caps (max 2 nesting levels, no standalone count sliders, in-frame pause and off-screen pause for loops >5s)",
+        "Media and GPU perf caps (<=4 live WebGL contexts, <=2.2x image sizing, no below-the-fold CSS background photos, transform/opacity-only motion with <=1 screen pin, drop unmounted modules)"
+      ],
+      "why_taken": "Closes copy-honesty, box-nesting/toy-control, and WebGL/media gaps lazily on UI diffs without adding startup tokens.",
+      "what_skipped": [
+        "SKILL.md Claude Stop hook (gate.mjs)",
+        "103.61 MiB bundled assets/fonts/library/tools",
+        "Node 22+/headless Chromium scripts & copy-lint runner (Termux-hostile)",
+        "15 subskills & craft-checklist.json (illustration-only)",
+        "install.sh & plugin manifests",
+        "34 remaining greenfield landing-page references"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-29"
     }
   ]
 }
