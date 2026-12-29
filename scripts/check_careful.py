@@ -449,7 +449,9 @@ def _decision_exit(findings, strict=False):
 
 
 def _self_test():
+    import subprocess
     import tempfile
+    from pathlib import Path
     cases = [
         # Original baseline cases (BLOCK vs non-BLOCK preserved)
         ("git status", None),
@@ -520,7 +522,24 @@ def _self_test():
             failed.append("custom pattern suppressed built-in BLOCK")
     finally:
         os.unlink(pf)
-    total = len(cases) + 2
+    # Verify PreToolUse JSON hook mode emits pure valid JSON on stdout for ASK and BLOCK.
+    for hook_cmd, exp_rc, exp_dec in (
+        ("git reset --hard HEAD~1", 3, "ask"),
+        ("rm -rf /", 2, "deny"),
+    ):
+        hp = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve())],
+            input=json.dumps({"hook_event_name": "PreToolUse", "tool_input": {"command": hook_cmd}}),
+            capture_output=True, text=True, check=False,
+        )
+        try:
+            hdata = json.loads(hp.stdout)
+            dec = hdata["hookSpecificOutput"]["permissionDecision"]
+            if hp.returncode != exp_rc or dec != exp_dec:
+                failed.append(f"hook {hook_cmd!r}: rc={hp.returncode}/{exp_rc} dec={dec}/{exp_dec}")
+        except Exception as exc:
+            failed.append(f"hook {hook_cmd!r}: invalid stdout JSON ({exc}): {hp.stdout!r}")
+    total = len(cases) + 4
     for f in failed:
         print(f"FAIL: {f}", file=sys.stderr)
     print(f"CHECK_CAREFUL_SELFTEST: passed={total - len(failed)}/{total} failed={len(failed)}")
@@ -544,9 +563,10 @@ def main(argv):
     else:
         cmd, is_hook = _extract_stdin(sys.stdin.read())
     findings = check_command_tiered(cmd, patterns=_load_patterns(args.patterns_file))
-    for tier, rule_id, reason in findings:
-        prefix = "BLOCKED" if tier == "BLOCK" else "TIER=ASK"
-        print(f"{prefix} [{rule_id}]: {reason}", file=sys.stderr)
+    if not is_hook:
+        for tier, rule_id, reason in findings:
+            prefix = "BLOCKED" if tier == "BLOCK" else "TIER=ASK"
+            print(f"{prefix} [{rule_id}]: {reason}", file=sys.stderr)
     if is_hook and findings:
         is_block = any(t == "BLOCK" for t, _, _ in findings) or args.strict
         payload = {

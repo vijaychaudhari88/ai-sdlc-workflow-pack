@@ -21,6 +21,7 @@ RULES_DIR = ROOT / ".agents" / "rules"
 # Line-leading "! ..." is the shell-block form; prose mentions of `!` are not blocks.
 BANG_BLOCK = re.compile(r"(?m)^\s*!\s*\S")
 CLI_HARNESSES = ("opencode", "claude", "codex", "antigravity", "cursor", "copilot", "gemini", "windsurf")
+AGENTS_SKILLS_HARNESSES = ("universal", "dsh", "antigravity", "codex", "cursor", "copilot", "gemini", "windsurf")
 HARNESSES = ("universal", "dsh") + CLI_HARNESSES
 
 
@@ -399,6 +400,7 @@ def main():
           f"skills={'on' if args.include_skills else 'off'} tier={args.skill_tier} "
           f"selected_skills={len(skill_ids) if skill_ids is not None else skill_count()} dry_run={args.dry_run}")
     has_cli = any(h in CLI_HARNESSES for h in selected)
+    has_agents_skills = any(h in AGENTS_SKILLS_HARNESSES for h in selected)
     total_files = 0
     outs = []
     shared_seen = set() if args.flat else None  # dedupe identical shared paths (AGENTS.md, skills, rules)
@@ -409,11 +411,11 @@ def main():
         counts = GENERATORS[h](out, args.include_skills, args.cursor_skills, args.claude_md)
         if "skills" in counts:
             counts["skills"] = len(skill_ids) if skill_ids is not None else skill_count()
-        # CLI harnesses keep sdlc-auto-route in .opencode/skills; pure universal/dsh place it
-        # inside .agents/skills so there is zero .opencode/ clutter.
+        # CLI harnesses keep sdlc-auto-route in .opencode/skills; any .agents/skills/-based harness
+        # (including mixed opencode + antigravity/dsh) also gets .agents/skills/sdlc-auto-route.
         if has_cli:
             out.copy(ROOT / ".opencode/skills", ".opencode/skills")
-        elif args.include_skills:
+        if args.include_skills and has_agents_skills:
             out.copy(ROOT / ".opencode/skills/sdlc-auto-route", ".agents/skills/sdlc-auto-route")
         total_files += out.files
         detail = " ".join(f"{k}={v}" for k, v in counts.items() if k != "files" and v)

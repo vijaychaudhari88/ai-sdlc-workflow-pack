@@ -16,7 +16,13 @@ from pathlib import Path
 
 REDACT_RES = [
     (re.compile(r"\bBearer\s+[A-Za-z0-9._~+/=-]+", re.I), "Bearer [REDACTED]"),
-    (re.compile(r"(?i)\b([A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PASSWD)[A-Z0-9_]*)(\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s,;]+)"), r"\1\2[REDACTED]"),
+    (
+        re.compile(
+            r"(?i)\b([A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PASSWD)[A-Z0-9_]*)(\s*[:=]\s*)"
+            r"(?:(\"[^\"]*\")|('[^']*')|([^\s,;\"')\]}]+))"
+        ),
+        lambda m: f"{m.group(1)}{m.group(2)}" + ('"[REDACTED]"' if m.group(3) else ("'[REDACTED]'" if m.group(4) else "[REDACTED]")),
+    ),
     (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16})\b"), "[REDACTED]"),
 ]
 

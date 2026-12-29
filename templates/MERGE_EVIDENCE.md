@@ -45,6 +45,11 @@
 - **Auto-retry rounds used:** `<0-2>` / 2
 - **Step/turn/budget cap reached?** `<no / yes — escalated to human>`
 - **Unchecked areas / residual risk:**
+- **Canonical `no_claim` drift classes** (verbatim from `docs/checklists/digital-twin.md` §3; mark each applicable class explicitly):
+  1. Unannounced upstream schema or error-code changes.
+  2. Undocumented provider prose conventions parsed by clients.
+  3. Edge transport mechanics (real TLS, HTTP/2 resets, proxy timeouts, CDN chunking).
+  4. Live provider/account policies (3DS/fraud scoring, hosted OAuth UI, quotas, retry timing).
 
 ## Test-Diff Evidence
 

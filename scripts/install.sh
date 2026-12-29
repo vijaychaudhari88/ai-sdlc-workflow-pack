@@ -35,6 +35,7 @@ INCLUDE_SCRIPTS_SET=0
 INCLUDE_CHECKLISTS_SET=0
 INCLUDE_VENDOR_SET=0
 INCLUDE_HOOKS_SET=0
+INCLUDE_CONTROL_PLANES_SET=0
 NO_AGENTS_MD_SET=0
 NO_SKILLS_SET=0
 CLAUDE_MD_SET=0
@@ -81,6 +82,8 @@ while [ $# -gt 0 ]; do
     --no-checklists) INCLUDE_CHECKLISTS=0; INCLUDE_CHECKLISTS_SET=1; shift ;;
     --include-hooks) INCLUDE_HOOKS=1; INCLUDE_HOOKS_SET=1; shift ;;
     --no-hooks) INCLUDE_HOOKS=0; INCLUDE_HOOKS_SET=1; shift ;;
+    --include-control-planes) INCLUDE_CONTROL_PLANES=1; INCLUDE_CONTROL_PLANES_SET=1; shift ;;
+    --no-control-planes) INCLUDE_CONTROL_PLANES=0; INCLUDE_CONTROL_PLANES_SET=1; shift ;;
     --no-agents-md) NO_AGENTS_MD=1; NO_AGENTS_MD_SET=1; shift ;;
     --claude-md) CLAUDE_MD="${2:?missing claude-md mode}"; CLAUDE_MD_SET=1; shift 2 ;;
     --link-skills) LINK_SKILLS=1; LINK_SKILLS_SET=1; shift ;;
@@ -96,8 +99,9 @@ while [ $# -gt 0 ]; do
       printf '%s\n' "  --profile NAME[,NAME]           Project-type overlay (repeatable or comma-separated)"
       printf '%s\n' "  --include-scripts|--no-scripts  Toggle 6 runtime helper scripts (incl. handoff.py)"
       printf '%s\n' "  --include-checklists|--no-checklists  Toggle distilled checklists & templates (10 files)"
-      printf '%s\n' "  --include-vendor|--no-vendor    Toggle full vendor/ archive (pstack automation stays dormant)"
+      printf '%s\n' "  --include-vendor|--no-vendor    Toggle full vendor/ archive (pstack stays dormant; --no-vendor keeps 6 EGM personas required by egm-* subagents)"
       printf '%s\n' "  --include-hooks|--no-hooks      Toggle .githooks/ templates (does NOT mutate git config)"
+      printf '%s\n' "  --include-control-planes|--no-control-planes  Toggle docs/CONTROL_PLANES.md (default: tracks --include-hooks)"
       printf '%s\n' "  --claude-md auto|on|off         Emit CLAUDE.md when claude selected (default: auto)"
       printf '%s\n' "  --link-skills                   POSIX opt-in: symlink .claude/skills -> ../.agents/skills"
       printf '%s\n' "  --local-exclude                 Append installed dot-dirs, .sdlc-install.json, .sdlc-state/ to .git/info/exclude"
@@ -141,7 +145,7 @@ if [ "$CHECK_UPGRADE" -eq 0 ] && [ "$UPGRADE" -eq 0 ]; then
       [ "$INCLUDE_CHECKLISTS_SET" -eq 0 ] && INCLUDE_CHECKLISTS=1
       [ "$INCLUDE_VENDOR_SET" -eq 0 ] && INCLUDE_VENDOR=1
       [ "$INCLUDE_HOOKS_SET" -eq 0 ] && INCLUDE_HOOKS=1
-      INCLUDE_CONTROL_PLANES=1
+      [ "$INCLUDE_CONTROL_PLANES_SET" -eq 0 ] && { [ "$INCLUDE_HOOKS" -eq 1 ] && INCLUDE_CONTROL_PLANES=1 || INCLUDE_CONTROL_PLANES=0; }
       ;;
     recommended)
       [ "$SKILL_TIER_SET" -eq 0 ] && SKILL_TIER="standard"
@@ -149,7 +153,7 @@ if [ "$CHECK_UPGRADE" -eq 0 ] && [ "$UPGRADE" -eq 0 ]; then
       [ "$INCLUDE_CHECKLISTS_SET" -eq 0 ] && INCLUDE_CHECKLISTS=1
       [ "$INCLUDE_HOOKS_SET" -eq 0 ] && INCLUDE_HOOKS=1
       [ "$INCLUDE_VENDOR_SET" -eq 0 ] && INCLUDE_VENDOR=0
-      INCLUDE_CONTROL_PLANES=1
+      [ "$INCLUDE_CONTROL_PLANES_SET" -eq 0 ] && { [ "$INCLUDE_HOOKS" -eq 1 ] && INCLUDE_CONTROL_PLANES=1 || INCLUDE_CONTROL_PLANES=0; }
       ;;
     minimal)
       [ "$SKILL_TIER_SET" -eq 0 ] && SKILL_TIER="core"
@@ -157,9 +161,24 @@ if [ "$CHECK_UPGRADE" -eq 0 ] && [ "$UPGRADE" -eq 0 ]; then
       [ "$INCLUDE_CHECKLISTS_SET" -eq 0 ] && INCLUDE_CHECKLISTS=0
       [ "$INCLUDE_VENDOR_SET" -eq 0 ] && INCLUDE_VENDOR=0
       [ "$INCLUDE_HOOKS_SET" -eq 0 ] && INCLUDE_HOOKS=0
-      [ "$INCLUDE_HOOKS" -eq 1 ] && INCLUDE_CONTROL_PLANES=1 || INCLUDE_CONTROL_PLANES=0
+      [ "$INCLUDE_CONTROL_PLANES_SET" -eq 0 ] && { [ "$INCLUDE_HOOKS" -eq 1 ] && INCLUDE_CONTROL_PLANES=1 || INCLUDE_CONTROL_PLANES=0; }
       ;;
     *) echo "Unknown preset: $PRESET (choose full|recommended|minimal)" >&2; exit 2 ;;
+  esac
+  PRESET_DISPLAY="$PRESET"
+  case "$PRESET" in
+    full)
+      if [ "$SKILL_TIER" != "full" ] || [ "$INCLUDE_SCRIPTS" -ne 1 ] || [ "$INCLUDE_CHECKLISTS" -ne 1 ] || [ "$INCLUDE_VENDOR" -ne 1 ] || [ "$INCLUDE_HOOKS" -ne 1 ]; then
+        PRESET_DISPLAY="full (custom)"
+      fi ;;
+    recommended)
+      if [ "$SKILL_TIER" != "standard" ] || [ "$INCLUDE_SCRIPTS" -ne 1 ] || [ "$INCLUDE_CHECKLISTS" -ne 1 ] || [ "$INCLUDE_VENDOR" -ne 0 ] || [ "$INCLUDE_HOOKS" -ne 1 ]; then
+        PRESET_DISPLAY="recommended (custom)"
+      fi ;;
+    minimal)
+      if [ "$SKILL_TIER" != "core" ] || [ "$INCLUDE_SCRIPTS" -ne 0 ] || [ "$INCLUDE_CHECKLISTS" -ne 0 ] || [ "$INCLUDE_VENDOR" -ne 0 ] || [ "$INCLUDE_HOOKS" -ne 0 ]; then
+        PRESET_DISPLAY="minimal (custom)"
+      fi ;;
   esac
 elif [ "$PRESET_SET" -eq 1 ]; then
   case "$PRESET" in
@@ -333,6 +352,7 @@ if [ "$CHECK_UPGRADE" -eq 1 ] || [ "$UPGRADE" -eq 1 ]; then
     "$INCLUDE_CHECKLISTS_SET" "$INCLUDE_CHECKLISTS" \
     "$INCLUDE_VENDOR_SET" "$INCLUDE_VENDOR" \
     "$INCLUDE_HOOKS_SET" "$INCLUDE_HOOKS" \
+    "$INCLUDE_CONTROL_PLANES_SET" "$INCLUDE_CONTROL_PLANES" \
     "$NO_AGENTS_MD_SET" "$NO_AGENTS_MD" \
     "$NO_SKILLS_SET" "$NO_SKILLS" \
     "$CLAUDE_MD_SET" "$CLAUDE_MD" \
@@ -353,11 +373,12 @@ is_set, is_cli = arg_pair(10)
 ic_set, ic_cli = arg_pair(12)
 iv_set, iv_cli = arg_pair(14)
 ih_set, ih_cli = arg_pair(16)
-na_set, na_cli = arg_pair(18)
-ns_set, ns_cli = arg_pair(20)
-cm_set, cm_cli = arg_pair(22)
-ls_set, ls_cli = arg_pair(24)
-pr_set, pr_cli = arg_pair(26)
+icp_set, icp_cli = arg_pair(18)
+na_set, na_cli = arg_pair(20)
+ns_set, ns_cli = arg_pair(22)
+cm_set, cm_cli = arg_pair(24)
+ls_set, ls_cli = arg_pair(26)
+pr_set, pr_cli = arg_pair(28)
 
 old_hashes = stamp.get("managed_hashes") or {}
 v = int(stamp.get("schema_version") or 1)
@@ -377,6 +398,12 @@ inc_scripts = (is_cli == "1") if is_set else bool(stamp.get("include_scripts", F
 inc_checklists = (ic_cli == "1") if ic_set else bool(stamp.get("include_checklists", False))
 inc_vendor = (iv_cli == "1") if iv_set else bool(stamp.get("include_vendor", False))
 inc_hooks = (ih_cli == "1") if ih_set else bool(stamp.get("include_hooks", False))
+if icp_set:
+    inc_cp = (icp_cli == "1")
+elif "include_control_planes" in stamp:
+    inc_cp = bool(stamp["include_control_planes"])
+else:
+    inc_cp = ("docs/CONTROL_PLANES.md" in old_hashes)
 
 if na_set:
     no_agents_md = (na_cli == "1")
@@ -417,6 +444,7 @@ cmd.append("--include-scripts" if inc_scripts else "--no-scripts")
 cmd.append("--include-checklists" if inc_checklists else "--no-checklists")
 cmd.append("--include-vendor" if inc_vendor else "--no-vendor")
 cmd.append("--include-hooks" if inc_hooks else "--no-hooks")
+cmd.append("--include-control-planes" if inc_cp else "--no-control-planes")
 cmd.extend(["--claude-md", claude_md])
 if no_agents_md:
     cmd.append("--no-agents-md")
@@ -608,7 +636,7 @@ if apply_mode:
             "schema_version": 2,
             "pack_sha": new_stamp.get("pack_sha", "unknown"),
             "installed_at": new_stamp.get("installed_at"),
-            "preset": new_stamp.get("preset", "") if preset_set else str(old_stamp.get("preset") or ""),
+            "preset": new_stamp.get("preset", "") if preset_set else (str(old_stamp.get("preset") or "") or "legacy-v1"),
             "harness": new_stamp.get("harness"),
             "harnesses": new_stamp.get("harnesses", []),
             "profiles": new_stamp.get("profiles", []),
@@ -791,13 +819,17 @@ SRC_CUSTOM_CMDS_COUNT="$(find "$SRC/.opencode/commands" -maxdepth 1 -name 'sdlc*
 SRC_UPSTREAM_CMDS_COUNT="$(find "$SRC/.opencode/commands/addyosmani" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')"
 SRC_AGENTS_COUNT="$(find "$SRC/.opencode/agents" -maxdepth 1 \( -name 'sdlc-*.md' -o -name 'egm-*.md' \) | wc -l | tr -d ' ')"
 PROFILE_DISPLAY="$(echo "$PROFILE_NAMES" | tr -s ' ' | sed 's/^ *//; s/ *$//; s/ /,/g')"
-echo "INSTALL_PLAN: preset=${PRESET:-custom} harness=$HARNESS_CSV skills=$([ "$NO_SKILLS" -eq 1 ] && echo off || echo on) skill_tier=$SKILL_TIER claude_md=$CLAUDE_MD link_skills=$([ "$LINK_SKILLS" -eq 1 ] && echo on || echo off) rules=$SRC_RULES_COUNT commands=$((SRC_CUSTOM_CMDS_COUNT + SRC_UPSTREAM_CMDS_COUNT)) agents=$SRC_AGENTS_COUNT profiles=${PROFILE_DISPLAY:-none}"
+echo "INSTALL_PLAN: preset=${PRESET_DISPLAY:-custom} harness=$HARNESS_CSV skills=$([ "$NO_SKILLS" -eq 1 ] && echo off || echo on) skill_tier=$SKILL_TIER claude_md=$CLAUDE_MD link_skills=$([ "$LINK_SKILLS" -eq 1 ] && echo on || echo off) rules=$SRC_RULES_COUNT commands=$((SRC_CUSTOM_CMDS_COUNT + SRC_UPSTREAM_CMDS_COUNT)) agents=$SRC_AGENTS_COUNT profiles=${PROFILE_DISPLAY:-none}"
 echo "  managed paths: $MANAGED"
 if [ "$NEED_PY" -eq 1 ]; then
   echo "  adapters -> generated by scripts/export_harnesses.py (flat into target)"
 fi
 if [ "$NO_AGENTS_MD" -eq 0 ]; then echo "  AGENTS.md     -> $AGENTS_MD_DST"; fi
-if [ "$INCLUDE_VENDOR" -eq 1 ]; then echo "  vendor/       -> $VENDOR_DST (full archive; vendor/automations/pstack/ stays dormant)"; fi
+if [ "$INCLUDE_VENDOR" -eq 1 ]; then
+  echo "  vendor/       -> $VENDOR_DST (full archive; vendor/automations/pstack/ stays dormant)"
+elif [ "$HAS_CLI" -eq 1 ]; then
+  echo "  vendor/       -> $VENDOR_DST/agents/egm (6 EGM personas only; full vendor/ omitted via --no-vendor)"
+fi
 if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then echo "  scripts/      -> $ROOT_DIR/scripts (6 runtime helpers incl. handoff.py)"; fi
 if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
   CHECKLIST_CSV="$(echo "$CHECKLIST_FILES" | tr ' ' ',' | sed 's/,/, /g')"
@@ -1047,7 +1079,6 @@ if [ "$LOCAL_EXCLUDE" -eq 1 ] && [ "$GLOBAL_MODE" -eq 0 ]; then
       done
     done
     [ "$HAS_CLI" -eq 1 ] && case " $EXCL_ENTRIES " in *" .opencode/ "*) ;; *) EXCL_ENTRIES="$EXCL_ENTRIES .opencode/" ;; esac
-    [ "$INCLUDE_HOOKS" -eq 1 ] && EXCL_ENTRIES="$EXCL_ENTRIES .githooks/"
     for entry in $EXCL_ENTRIES; do
       if ! grep -Fxq "$entry" "$EXCL_PATH" 2>/dev/null; then
         printf '%s\n' "$entry" >> "$EXCL_PATH"
@@ -1234,7 +1265,24 @@ else
   echo "WARN: python3 not found; skipping .sdlc-install.json stamp" >&2
 fi
 
-echo "HARNESS SUMMARY (target: $ROOT_DIR; preset=${PRESET:-custom}; counts are files)"
+# Restore non-colliding foreign skills after writing stamp so they stay unmanaged (0 upgrade drift).
+if [ "$FORCE" -eq 1 ] && [ "$NO_SKILLS" -eq 0 ] && [ -d "$BACKUP/agents-skills" ] && [ -d "$SKILLS_DST" ]; then
+  RESTORED_FOREIGN=""
+  for fd in "$BACKUP/agents-skills"/*; do
+    [ -d "$fd" ] || continue
+    [ -L "$fd" ] && continue
+    fname="$(basename "$fd")"
+    if [ ! -e "$SKILLS_DST/$fname" ] && [ ! -L "$SKILLS_DST/$fname" ]; then
+      cp -R "$fd" "$SKILLS_DST/$fname"
+      RESTORED_FOREIGN="$RESTORED_FOREIGN $fname"
+    fi
+  done
+  if [ -n "$RESTORED_FOREIGN" ]; then
+    echo "WARN: preserved foreign skill(s) in .agents/skills/ (backup kept):$RESTORED_FOREIGN" >&2
+  fi
+fi
+
+echo "HARNESS SUMMARY (target: $ROOT_DIR; preset=${PRESET_DISPLAY:-custom}; counts are files)"
 for h in $HARNESSES; do
   total=0
   layers=""

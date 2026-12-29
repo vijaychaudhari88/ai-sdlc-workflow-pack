@@ -13,7 +13,7 @@
 ### `agentskills.io` Baseline Contract
 
 - `name`: 1–64 chars, lowercase `[a-z0-9-]`, no leading/trailing hyphens or `--`, must match parent directory name.
-- `description`: 1–1,024 chars (under 500 recommended for startup token budgets).
+- `description`: 1–1,024 chars (under 500 recommended for startup token budgets). Advisory: 2 vendored skills (`constraint-driven-development` 880 chars, `security-and-hardening` 600 chars) exceed 500 chars on registries that truncate past 500 (kept verbatim for Track A integrity).
 - `SKILL.md`: under 500 lines recommended; 1-level `<name>/SKILL.md` nesting only (no nested `**/SKILL.md`).
 - Strict YAML booleans on `disable-model-invocation` and `user-invocable` (strings drop skills in strict loaders).
 
@@ -44,7 +44,7 @@ Claude Code `2.1.277+` (`2.1.281+` on Bedrock / telemetry off) reads root `AGENT
    python3 scripts/handoff.py release --agent t3:codex --phase 6 --retry-round 1 --fresh-review --next "/sdlc-review"
    python3 scripts/handoff.py status --json
    ```
-   Switching harnesses never resets `retry_round` (bounded 1–2 round cap).
+   Switching harnesses never resets `retry_round` (bounded 1–2 round cap). Intentional asymmetry: `claim` refuses dirty trees (exit `3`, override with `--force`), whereas `release` allows mid-WIP handoffs (exit `0` with a `WARN:` on stderr).
 3. **Cross-harness adversarial review pattern:** Build in one harness/model (e.g., `t3:codex` or `local:opencode`), release the baton with `--fresh-review`, then run `/sdlc-review` or `/sdlc-design-review` in a **different** fresh harness/model (e.g., `orca:claude` or `antigem:dsh`). Pass only the approved spec, diff, tests, and evidence — never the author's rationale.
 
 ## 5-Question Portability Checklist (Future 2027+ Control Planes)

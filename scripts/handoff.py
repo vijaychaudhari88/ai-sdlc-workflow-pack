@@ -214,7 +214,7 @@ def cmd_claim(args, cwd):
 
 
 def cmd_release(args, cwd):
-    branch_key, _, raw_branch = detect_git_state(cwd, args.state_dir)
+    branch_key, dirty, raw_branch = detect_git_state(cwd, args.state_dir)
     sdir, bpath = state_path_for(cwd, args.state_dir, branch_key)
     now = now_utc()
     try:
@@ -256,8 +256,10 @@ def cmd_release(args, cwd):
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
 
+    if dirty:
+        print(f"WARN: working tree is dirty on {branch_key} (mid-WIP handoff allowed; incoming claim refuses dirty trees unless --force)", file=sys.stderr)
     emit(
-        {"ok": True, "action": "release", "state_file": str(bpath), "baton": updated},
+        {"ok": True, "action": "release", "dirty": dirty, "state_file": str(bpath), "baton": updated},
         args.json,
         [
             f"HANDOFF_RELEASE: branch={branch_key} by={args.agent} "
@@ -470,7 +472,7 @@ def build_parser():
     ap.add_argument("--self-test", action="store_true", help="run stdlib self-tests inside $TMPDIR")
     sub = ap.add_subparsers(dest="command")
 
-    p_claim = sub.add_parser("claim", parents=[common], help="claim the current branch baton")
+    p_claim = sub.add_parser("claim", parents=[common], help="claim the current branch baton (refuses dirty tree; exit 3 unless --force)")
     p_claim.add_argument("--agent", required=True, help="freeform agent label (e.g., t3:codex)")
     p_claim.add_argument("--phase", type=int, choices=range(10), help="active SDLC phase (0-9)")
     p_claim.add_argument("--track", choices=("fast", "full"), help="workflow track")
@@ -478,7 +480,7 @@ def build_parser():
     p_claim.add_argument("--ttl-minutes", type=int, default=120, help="claim TTL in minutes (default: 120)")
     p_claim.add_argument("--force", action="store_true", help="override dirty tree or foreign active claim")
 
-    p_rel = sub.add_parser("release", parents=[common], help="release the current branch baton")
+    p_rel = sub.add_parser("release", parents=[common], help="release the current branch baton (warns on dirty tree; exit 0)")
     p_rel.add_argument("--agent", required=True, help="agent label releasing the baton")
     p_rel.add_argument("--phase", type=int, choices=range(10), help="handoff SDLC phase (0-9)")
     p_rel.add_argument("--retry-round", type=int, choices=(0, 1, 2), help="bounded auto-retry round (0-2)")

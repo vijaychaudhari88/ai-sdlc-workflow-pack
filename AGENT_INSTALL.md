@@ -42,7 +42,7 @@ Show the detected values and clearly mark **`full` + `universal`** as the defaul
   sh "<pack>/scripts/install.sh" --target "<target>" --preset full --harness universal [--profile "<detected>"]
   ```
   Do **not** pass `--force`, `--local-exclude`, or `--link-skills`, and do **not** run `git config core.hooksPath .githooks` unless explicitly confirmed.
-- If collisions or `self_target=true` exist, stop and confirm before overwriting (`--force` creates `.sdlc-install-backup-<timestamp>/`).
+- If collisions or `self_target=true` exist, stop and confirm before overwriting (`--force` creates `.sdlc-install-backup-<timestamp>/`, replaces pack-managed dirs, and restores non-colliding foreign `.agents/skills/*` subdirectories with a `WARN:`).
 - For custom selections, preview with `--dry-run` first when combining multiple harnesses or `--profile` overlays.
 
 ## Step 4 — Verify & Hand Off
