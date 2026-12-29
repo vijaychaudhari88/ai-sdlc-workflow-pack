@@ -278,16 +278,18 @@
         "src/ui-ux-pro-max/data/charts.csv"
       ],
       "target_files": [
-        "docs/checklists/ui-review.md"
+        "docs/checklists/ui-review.md",
+        "docs/checklists/ui-native.md"
       ],
       "max_lines": {
-        "docs/checklists/ui-review.md": 50
+        "docs/checklists/ui-review.md": 50,
+        "docs/checklists/ui-native.md": 50
       },
       "what_taken": [
         "Form/input ergonomics (paste/password managers, enabled submit, input preservation, delayed/clearing validation, forgiving normalization, dirty warning, focusable error summary)",
         "IME-safe Enter shortcut rule (preventDefault before isComposing/keyCode 229; no compositionend submit)",
         "Focus, overflow, and transition resilience (scroll-padding for sticky chrome, drag/swipe alternatives, long-token wrap and chip reflow, Undo toast, cancellable transitions)",
-        "Mobile/Android checks (safe-area insets, >=48dp/>=44pt targets, Dynamic Type/fontScale, preserved screen state, no gesture-only actions or structural emoji icons, measured scrim opacity)",
+        "Mobile/Android checks (safe-area insets, >=48dp/>=44pt targets, Dynamic Type/fontScale, preserved screen state, no gesture-only actions or structural emoji icons, measured scrim opacity — relocated to docs/checklists/ui-native.md; web SC 2.5.8 24×24 CSS px kept in ui-review.md)",
         "Chart/map checks (visible data-table/text fallback, color-independent symbology, normalized choropleths, XSS-safe map popups, keyboard zoom/pan)"
       ],
       "why_taken": "Closes concrete form, IME, overflow, mobile-touch-target, and chart/map resilience gaps missing from frontend-ui-engineering, accessibility-engineering, and ui-review.md without pulling in heavy CSV/font dumps or competing routers.",
@@ -452,6 +454,49 @@
         "15 subskills & craft-checklist.json (illustration-only)",
         "install.sh & plugin manifests",
         "34 remaining greenfield landing-page references"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-29"
+    },
+    {
+      "id": "pbakaus-impeccable-ui-checklists",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/pbakaus/impeccable",
+      "source_sha": "627cccb231eb9d83bd38ef8bcdbbae0fca7d3048",
+      "source_paths": [
+        ".agents/skills/impeccable/reference/audit.md",
+        ".agents/skills/impeccable/reference/audit.native.md",
+        ".agents/skills/impeccable/reference/android.md",
+        ".agents/skills/impeccable/reference/ios.md",
+        ".agents/skills/impeccable/reference/adapt.native.md",
+        ".agents/skills/impeccable/reference/harden.md",
+        ".agents/skills/impeccable/reference/typeset.md",
+        ".agents/skills/impeccable/reference/animate.md",
+        ".agents/skills/impeccable/reference/critique-rubric.md",
+        ".agents/skills/impeccable/reference/onboard.md"
+      ],
+      "target_files": [
+        "docs/checklists/ui-review.md",
+        "docs/checklists/ui-native.md",
+        "docs/checklists/ui-craft.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-review.md": 50,
+        "docs/checklists/ui-native.md": 50,
+        "docs/checklists/ui-craft.md": 50
+      },
+      "what_taken": [
+        "audit.md precision exceptions: warn against blanket 0.01ms prefers-reduced-motion kills and preserve left:50%; transform:translateX(-50%) centering in RTL reviews",
+        "Android Material 3, Apple HIG, shared native hygiene (migrated from ui-review.md:42), cross-platform adaptivity/idiom table, and read-only Phase 7 dark/font-scale evidence check",
+        "UI-facing i18n (30-40% text expansion, 16px iOS Safari input floor, lang=tr/az and locale formatting), dark-mode typography adjustments, text-wrap/text-box inner-span rule, motion timing bands and hover hit-box stability, <=4 working-memory items, and 5 empty-state types"
+      ],
+      "why_taken": "Separates native mobile review (android/ios) from web CSS/RTL review, eliminates two false-positive/a11y blind spots in ui-review.md, and adds concise non-overlapping UI polish checks lazily in Phase 7 without pulling in heavy upstream runtimes.",
+      "what_skipped": [
+        "craft-floor.md:13 (contradicts ui-review.md:49 animate only transform/opacity) and craft-floor.md:27 (contradicts ui-review.md:27 brief-wins precedence)",
+        "mode-*.md stylistic prose (overlaps ui-review.md and frontend-ui-engineering)",
+        "Backend/search Unicode normalization (ZWNJ U+200C preservation, Yeh/Kaf search equivalence — wrong layer for a UI checklist)",
+        "scripts/check_ui_patterns.py deterministic regex linter (deferred; revisit if >=3 UI PRs miss syntactic defects)",
+        "Rust engine (crates/), CLI, browser/VS Code extensions, account/cloud/telemetry stack, live image-gen pipeline, init/shape/PRODUCT.md/DESIGN.md router, and degraded/*.md"
       ],
       "update_policy": "human-triage",
       "last_reviewed": "2026-12-29"

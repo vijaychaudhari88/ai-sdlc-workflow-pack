@@ -526,8 +526,10 @@ fi
 if [ "$NO_AGENTS_MD" -eq 0 ]; then echo "  AGENTS.md     -> $AGENTS_MD_DST"; fi
 if [ "$INCLUDE_VENDOR" -eq 1 ]; then echo "  vendor/       -> $VENDOR_DST (optional)"; fi
 if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then echo "  scripts/      -> $ROOT_DIR/scripts (5 guardrail helpers)"; fi
+CHECKLIST_FILES="docs/checklists/security-gate.md docs/checklists/ui-review.md docs/checklists/ui-native.md docs/checklists/ui-craft.md docs/checklists/review-lean.md docs/checklists/digital-twin.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md templates/TICKET.md templates/MERGE_EVIDENCE.md"
 if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
-  echo "  checklists/   -> $ROOT_DIR (docs/checklists/security-gate.md, docs/checklists/ui-review.md, docs/checklists/review-lean.md, docs/checklists/digital-twin.md, templates/SPEC-DELTA.md, templates/SUBAGENT_BRIEF.md, templates/TICKET.md, templates/MERGE_EVIDENCE.md)"
+  CHECKLIST_CSV="$(echo "$CHECKLIST_FILES" | tr ' ' ',' | sed 's/,/, /g')"
+  echo "  checklists/   -> $ROOT_DIR ($CHECKLIST_CSV)"
 fi
 if [ "$DRY_RUN" -eq 1 ]; then
   if [ -n "$PROFILE_ARGS" ]; then
@@ -560,7 +562,7 @@ if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then
   done
 fi
 if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
-  EXTRA_PATHS="$EXTRA_PATHS docs/checklists/security-gate.md docs/checklists/ui-review.md docs/checklists/review-lean.md docs/checklists/digital-twin.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md templates/TICKET.md templates/MERGE_EVIDENCE.md"
+  EXTRA_PATHS="$EXTRA_PATHS $CHECKLIST_FILES"
 fi
 # Symlink escape guard runs unconditionally (even under --force).
 for p in $MANAGED; do
@@ -692,7 +694,7 @@ if [ "$INCLUDE_SCRIPTS" -eq 1 ]; then
   done
 fi
 if [ "$INCLUDE_CHECKLISTS" -eq 1 ]; then
-  for f in docs/checklists/security-gate.md docs/checklists/ui-review.md docs/checklists/review-lean.md docs/checklists/digital-twin.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md templates/TICKET.md templates/MERGE_EVIDENCE.md; do
+  for f in $CHECKLIST_FILES; do
     mkdir -p "$ROOT_DIR/$(dirname "$f")"
     cp -R "$SRC/$f" "$ROOT_DIR/$f"
   done
@@ -708,7 +710,7 @@ if [ -n "$PROFILE_ARGS" ]; then
 fi
 if command -v python3 >/dev/null 2>&1; then
   PACK_SHA="$(git -C "$SRC" rev-parse HEAD 2>/dev/null || echo unknown)"
-  python3 - "$ROOT_DIR" "$PACK_SHA" "$HARNESS" "$SKILL_TIER" "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR" "$NO_AGENTS_MD" "$MANAGED" "$PROFILE_DISPLAY" "$GLOBAL_MODE" "$HOME" <<'PY'
+  python3 - "$ROOT_DIR" "$PACK_SHA" "$HARNESS" "$SKILL_TIER" "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR" "$NO_AGENTS_MD" "$MANAGED" "$PROFILE_DISPLAY" "$GLOBAL_MODE" "$HOME" "$CHECKLIST_FILES" <<'PY'
 import datetime, hashlib, json, os, sys
 from pathlib import Path
 
@@ -754,12 +756,7 @@ if inc_scripts:
         "check_verify_drift.py", "check_careful.py", "prove_run.py",
     ))
 if inc_checklists:
-    paths.extend((f, True) for f in (
-        "docs/checklists/security-gate.md", "docs/checklists/ui-review.md",
-        "docs/checklists/review-lean.md", "docs/checklists/digital-twin.md",
-        "templates/SPEC-DELTA.md", "templates/SUBAGENT_BRIEF.md",
-        "templates/TICKET.md", "templates/MERGE_EVIDENCE.md",
-    ))
+    paths.extend((f, True) for f in sys.argv[13].split())
 
 managed_hashes = {}
 for rel, is_extra in paths:

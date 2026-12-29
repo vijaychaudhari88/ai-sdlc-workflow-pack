@@ -1,6 +1,6 @@
 # UI & RTL Review Micro-Checklist (Lazy-Loaded)
 
-Load during **Phase 7 (`sdlc-review`)** only when the `web` or `android` profile is active **and** UI files changed in the diff.
+Load during **Phase 7 (`sdlc-review`)** only when the `web` profile (or hybrid/webview UI) is active **and** UI files changed in the diff.
 
 ## 9-Pass UI Anti-Slop Redline Rubric
 
@@ -11,12 +11,12 @@ Load during **Phase 7 (`sdlc-review`)** only when the `web` or `android` profile
 5. **Responsive layout:** Clean flow from narrow mobile to desktop with zero horizontal overflow or clipping.
 6. **Interaction states:** Explicit loading, empty, error, disabled, and success states (no silent failures).
 7. **Accessibility & keyboard:** Semantic landmarks/labels, visible focus indicators, logical tab order, Escape closes modals/menus.
-8. **Motion & stability:** Subtle, purposeful transitions honoring `prefers-reduced-motion`; zero layout shift on load.
+8. **Motion & stability:** Subtle, purposeful transitions honoring `prefers-reduced-motion` (avoid blanket `0.01ms` kills that drop state feedback); zero layout shift.
 9. **Content & XSS hygiene:** Concise real copy (no placeholder slop) and strict escaping of untrusted user text.
 
 ## RTL Mirroring Checklist
 
-- **Logical CSS properties:** Prefer `margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, and `text-align: start/end` over physical `left`/`right`.
+- **Logical CSS properties:** Prefer `margin-inline-*`, `padding-inline-*`, `inset-inline-*`, `border-inline-*`, and `text-align: start/end` over physical `left`/`right`. Exception: keep `left: 50%; transform: translateX(-50%)` (physical `translateX` breaks with `inset-inline-start`).
 - **Directional icons:** Mirror arrows, chevrons, back/forward, and progress indicators; keep symmetric, media-playback, and brand icons unmirrored.
 - **Bidi isolation:** Wrap embedded LTR tokens (URLs, IDs, code, emails, numbers with units) in `<bdi>` or `dir="auto"`.
 - **Controls & navigation:** Verify horizontal scroll, swipe gestures, and keyboard arrow keys behave naturally under `dir="rtl"`.
@@ -38,8 +38,7 @@ Load during **Phase 7 (`sdlc-review`)** only when the `web` or `android` profile
   - Avoid premature validation, clear field errors once corrected, normalize forgiving inputs (whitespace/hyphens), and focus a top error summary when multiple errors occur.
 - **IME-safe Enter:** On custom Enter-to-send/search handlers, call `e.preventDefault()` *before* guarding `e.isComposing || e.keyCode === 229` (read `nativeEvent` in React); never submit from `compositionend`.
 - **Focus & overflow:** Offset sticky chrome with `scroll-padding`/insets so focus stays unobscured; wrap long tokens (`overflow-wrap: anywhere` + `min-width: 0`) and reflow chip rows.
-- **Controls & transitions:** Offer button/keyboard alternatives for drag or swipe actions, prefer an Undo toast over confirm dialogs for routine reversible actions, and cancel/replace in-flight transitions.
-- **Mobile / Android** *(when `android`/mobile UI changed)*: Honor safe-area insets; keep touch targets >=48dp Android / >=44pt iOS (vs. web SC 2.5.8 `24×24 CSS px`); support Dynamic Type/`fontScale`; preserve screen state on back/tab switches; avoid gesture-only actions and structural emoji icons; use measured scrim opacity.
+- **Controls & transitions:** Keep web pointer targets `>=24×24 CSS px` (WCAG SC 2.5.8); offer button/keyboard alternatives for drag or swipe actions, prefer an Undo toast over confirm dialogs for routine reversible actions, and cancel/replace in-flight transitions.
 - **Charts & maps** *(when data-viz/map UI changed)*: Pair every visual with a visible data-table/text fallback, use color-independent symbology, normalize choropleths (never raw counts by area), escape map popup content (XSS), and support keyboard zoom/pan.
 
 ## Copy Honesty, Nesting & Media Caps

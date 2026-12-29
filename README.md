@@ -22,7 +22,7 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Deterministic scripts (14 Python + 3 shell) | **17** | `scripts/` |
 | SHA-pinned workflows | **6** | `.github/workflows/` |
 | Templates | **11** | `templates/` |
-| Lazy-loaded checklists | **4** | `docs/checklists/` |
+| Lazy-loaded checklists | **6** | `docs/checklists/` |
 | Project-type profiles | **9** | `profiles/` *(stackable)* |
 
 ## Prerequisites
@@ -76,7 +76,7 @@ Details: [docs/installation.md](docs/installation.md).
 | `--profile <type[,type...]>` | none | Repeatable or comma-separated project-type overlay (writes `.sdlc-profile.json` and `docs/profile.md`). |
 | `--skill-tier <core\|standard\|full>` | `full` | Prunes installed `.agents/skills/` (or `.claude/skills/`) to lower startup token cost. |
 | `--include-scripts` | off | Copies the **5** runtime guardrail helpers into `<target>/scripts/`. |
-| `--include-checklists` | off | Copies the **8** distilled checklists/templates (`security-gate.md`, `ui-review.md`, `review-lean.md`, `digital-twin.md`, `SPEC-DELTA.md`, `SUBAGENT_BRIEF.md`, `TICKET.md`, `MERGE_EVIDENCE.md`) into `<target>/`. |
+| `--include-checklists` | off | Copies the **10** distilled checklists/templates (`security-gate.md`, `ui-review.md`, `ui-native.md`, `ui-craft.md`, `review-lean.md`, `digital-twin.md`, `SPEC-DELTA.md`, `SUBAGENT_BRIEF.md`, `TICKET.md`, `MERGE_EVIDENCE.md`) into `<target>/`. |
 | `--include-vendor` | off | Copies the full `vendor/` archive. *(Not normally needed: the 6 `vendor/agents/egm/` personas ship automatically with `egm-*` subagents.)* |
 | `--no-skills` | off | Skips copying skills (use if you already manage skills with another installer like `npx skills add`). |
 | `--no-agents-md` | off | Skips copying root `AGENTS.md`. *(Warning: pointer files like `CLAUDE.md` and `GEMINI.md` reference `@AGENTS.md`.)* |
@@ -308,7 +308,9 @@ Only `sdlc-architect`, `sdlc-coding`, `sdlc-qa`, and `sdlc-review` can spawn sub
 
 These stay out of default installs and are read only when relevant:
 - `docs/checklists/security-gate.md` — 7-question false-positive gate, 3-verdict contract, post-DNS SSRF, GitHub Actions script-injection check.
-- `docs/checklists/ui-review.md` — 9-pass anti-slop redline, RTL mirroring, unbriefed AI-visual tells, UX microcopy, form/IME-safe Enter, mobile touch targets, and chart/map resilience.
+- `docs/checklists/ui-review.md` — 9-pass anti-slop redline, RTL mirroring (with `translateX(-50%)` centering exception), unbriefed AI-visual tells, UX microcopy, form/IME-safe Enter, copy honesty, nesting/media caps, and chart/map resilience *(web/hybrid UI diffs)*.
+- `docs/checklists/ui-native.md` — Android Material 3, Apple HIG, shared native hygiene, cross-platform adaptivity/idiom table, and read-only Phase 7 dark/font-scale evidence check *(`android`/`ios` native UI diffs)*.
+- `docs/checklists/ui-craft.md` — Phase 7 delta supplement: UI i18n/16px input floor/`lang="tr"`, dark-mode typography and `text-wrap`/`text-box` rules, motion timing/hover hit-box safety, `≤4` working-memory items, and 5 empty-state types *(new/redesigned UI, typography, motion, i18n, or empty states)*.
 - `docs/checklists/review-lean.md` — one-line irreversible-harm escalation gate, boundary ±1, expected-load scale, Lean cut tags, `Never cut` rules, `shortcut:`/`DEFERRED:` `no-trigger` grep, `RH-12`/`RH-15`/`PL-2`.
 - `docs/checklists/digital-twin.md` — 4-tier external API/webhook test router, fail-closed loopback `BASE_URL`, RFC 9457 `422`/`501`, `E2E_TWIN_UNUSED`, 4-class `no_claim`.
 - `templates/SPEC-DELTA.md` — brownfield `ADDED`/`MODIFIED`/`REMOVED` delta spec template.
