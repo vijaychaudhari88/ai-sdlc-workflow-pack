@@ -500,6 +500,60 @@
       ],
       "update_policy": "human-triage",
       "last_reviewed": "2026-12-29"
+    },
+    {
+      "id": "mattpocock-code-review-two-axis",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/mattpocock/skills",
+      "source_sha": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "source_paths": [
+        "skills/engineering/code-review/SKILL.md"
+      ],
+      "target_files": [
+        "docs/checklists/review-lean.md"
+      ],
+      "max_lines": {
+        "docs/checklists/review-lean.md": 35
+      },
+      "what_taken": [
+        "Two-axis non-merged review separation (Standards vs Spec reported in separate sections, never reranked across axes)",
+        "Documented repo rules override baseline smell judgement calls"
+      ],
+      "why_taken": "Prevents style/standards compliance from masking spec failures (and vice versa) during Phase 7 review without adding startup tokens.",
+      "what_skipped": [
+        "Full Fowler smell catalog (overlaps review-lean.md and requesting-code-review)",
+        "skills/misc/git-guardrails-claude-code (bash/jq hook; scripts/check_careful.py already covers core git dangers; 3 optional ASK patterns deferred)",
+        "skills/in-progress/loop-me, skills/engineering/implement, skills/engineering/to-spec (overlap grilling, sdlc-coding, templates/SPEC.md)",
+        "resolving-merge-conflicts (absent at audited HEAD)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-29"
+    },
+    {
+      "id": "addyosmani-doc-drift-shallow",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/addyosmani/agent-skills",
+      "source_sha": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "source_paths": [
+        "skills/documentation-and-adrs/SKILL.md"
+      ],
+      "target_files": [
+        "docs/checklists/review-lean.md"
+      ],
+      "max_lines": {
+        "docs/checklists/review-lean.md": 35
+      },
+      "what_taken": [
+        "Shallow-clone-safe git doc-drift check using --git-path shallow and merge-base --is-ancestor (report can't tell, never falsely current)",
+        "Append-only dated changelog rule (never rewrite or collapse earlier entries)"
+      ],
+      "why_taken": "Stops false 'doc is current' claims in shallow CI clones and preserves historical reasoning in changelogs without adding a new skill.",
+      "what_skipped": [
+        "code-review-and-quality, spec-driven-development, planning-and-task-breakdown, context-engineering, git-workflow-and-versioning (90-95% overlap existing pack layers and collide with single-owner routing)",
+        "ADR/README/inline-comment sections of documentation-and-adrs (overlap templates/ADR.md, domain-modeling, no-comments)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-29"
     }
   ]
 }
