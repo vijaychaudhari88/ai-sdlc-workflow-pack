@@ -40,3 +40,11 @@ Load during **Phase 7 (`sdlc-review`)** only when the `android` or `ios` profile
 
 - **Required captures:** Confirm Phase 6 PR evidence includes dark-mode and large font-scale captures for changed screens.
 - **Honest status labeling:** If the host lacks an emulator/simulator runtime, confirm the PR records `skipped: host unavailable` separately from `passed`.
+
+## 6. Android Runtime, A11y & Privacy Checks
+
+- **Gesture zones & feedback:** Keep interactive controls clear of `WindowInsets.systemGestures`; make swipe-to-dismiss undoable; place snackbars above the nav bar and below the FAB.
+- **TalkBack & focus parity:** Add `customActions` for swipe/long-press, `ExploreByTouchHelper` for custom Canvas views, and restore logical focus after navigation or dialog dismissal.
+- **Contextual permissions:** Request permissions in context with rationale and graceful denial; prefer Photo Picker over `READ_MEDIA_IMAGES` and `ACCESS_COARSE_LOCATION` unless precise location is required.
+- **Compose effects & lifecycle:** Flag `LaunchedEffect`/`DisposableEffect` impression tracking inside lazy items (pre-composition causes false impressions; use visibility + dwell threshold), non-suspending `LaunchedEffect`, or empty `DisposableEffect`; collect active Android Flows with `collectAsStateWithLifecycle()` and wrap changing callbacks in long-running `LaunchedEffect`s with `rememberUpdatedState`.
+- **Compose focus safety:** Flag body-level `requestFocus()` (move to `LaunchedEffect(key)` or event handler); inside `AnimatedContent`, key identity, tags, and requesters to the lambda target rather than outer state.

@@ -554,6 +554,87 @@
       ],
       "update_policy": "human-triage",
       "last_reviewed": "2026-12-29"
+    },
+    {
+      "id": "ehmo-android-a11y-privacy",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/ehmo/platform-design-skills",
+      "source_sha": "571fd52e2d9705253a73b8f919a424ff95ad5bbe",
+      "source_paths": [
+        "skills/android/rules/_sections.md"
+      ],
+      "target_files": [
+        "docs/checklists/ui-native.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-native.md": 50
+      },
+      "what_taken": [
+        "WindowInsets.systemGestures conflict check for edge interactive controls",
+        "Undoable swipe-to-dismiss and snackbar placement above nav bar / below FAB",
+        "TalkBack customActions for swipe/long-press, ExploreByTouchHelper for custom Canvas, and focus restoration after nav/dialog dismissal",
+        "Contextual permission requests with Photo Picker over READ_MEDIA_IMAGES and ACCESS_COARSE_LOCATION default"
+      ],
+      "why_taken": "Adds concrete Android gesture, TalkBack, Canvas a11y, and privacy-preserving permission checks missing from ui-native.md without exceeding its 50-line cap.",
+      "what_skipped": [
+        "Material 3 theming, dynamic color, type scale, and base navigation rules (already covered in ui-native.md)",
+        "Notifications, widgets, shortcuts, and deep-link checklists (outside Phase 7 UI diff scope)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-29"
+    },
+    {
+      "id": "android-compose-effects-hygiene",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/android/skills",
+      "source_sha": "c3391a1fd07434c7d4e4b34838cbca26e5f569d0",
+      "source_paths": [
+        "jetpack-compose/jetpack-compose-performance/SKILL.md"
+      ],
+      "target_files": [
+        "docs/checklists/ui-native.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-native.md": 50
+      },
+      "what_taken": [
+        "Flag LaunchedEffect/DisposableEffect impression tracking inside lazy items (pre-composition causes false impressions; use visibility + dwell threshold)",
+        "Flag non-suspending LaunchedEffect or empty DisposableEffect",
+        "Require collectAsStateWithLifecycle() for active Android Flows and rememberUpdatedState in long-running LaunchedEffects"
+      ],
+      "why_taken": "Catches silent Compose correctness bugs (false lazy-item impressions, lifecycle leaks, stale effect callbacks) during Phase 7 native UI review.",
+      "what_skipped": [
+        "jetpack-compose/adaptive/SKILL.md (overlaps ui-native.md; experimental FlexBox/Grid/MediaQuery and Navigation 3 APIs too version-specific)",
+        "compose-m2-to-m3-migration and verbose reference docs (too bulky; standalone jetpack-compose-m3 absent at audited HEAD)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-29"
+    },
+    {
+      "id": "chrisbanes-compose-focus-safety",
+      "mode": "concept-rewrite",
+      "source_repo": "https://github.com/chrisbanes/skills",
+      "source_sha": "9f8742eece5a69ce3e8739594b121bf27ee90d66",
+      "source_paths": [
+        "skills/compose-focus-navigation/SKILL.md"
+      ],
+      "target_files": [
+        "docs/checklists/ui-native.md"
+      ],
+      "max_lines": {
+        "docs/checklists/ui-native.md": 50
+      },
+      "what_taken": [
+        "Flag body-level requestFocus() calls (move to LaunchedEffect(key) or event handler)",
+        "Inside AnimatedContent, key identity, tags, and requesters to the lambda target rather than captured outer state"
+      ],
+      "why_taken": "Prevents flaky Compose focus races and stale AnimatedContent target identities during keyboard, D-pad, and accessibility review.",
+      "what_skipped": [
+        "skills/compose-component-design/SKILL.md (standard modifier/slot conventions; broad refactor risk)",
+        "skills/compose-ui-testing-patterns/SKILL.md and eval scaffolding (overlaps test-driven-development and create-verification-skill)"
+      ],
+      "update_policy": "human-triage",
+      "last_reviewed": "2026-12-29"
     }
   ]
 }
