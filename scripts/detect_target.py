@@ -2,6 +2,7 @@
 """Read-only target repo inspector for agent-first ai-sdlc-workflow-pack installs."""
 import argparse
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 HARNESS_MARKERS = {
+    "dsh": (".dsh",),
     "opencode": (".opencode", "opencode.json", "opencode.jsonc"),
     "claude": (".claude", "CLAUDE.md"),
     "codex": (".codex",),
@@ -19,6 +21,11 @@ HARNESS_MARKERS = {
     "copilot": (".github/prompts", ".github/copilot-instructions.md"),
     "gemini": (".gemini", "GEMINI.md"),
     "windsurf": (".windsurf",),
+}
+
+CONTROL_PLANE_MARKERS = {
+    "t3": (".t3",),
+    "orca": (".orca",),
 }
 
 SKIP_DIRS = frozenset({
@@ -101,6 +108,34 @@ def detect_harnesses(target):
         if any((target / m).exists() or (target / m).is_symlink() for m in markers):
             found.append(name)
     return found
+
+
+def detect_control_planes(target):
+    found = []
+    for name, markers in CONTROL_PLANE_MARKERS.items():
+        if any((target / m).exists() or (target / m).is_symlink() for m in markers):
+            found.append(name)
+    if any(k.startswith("ORCA_") for k in os.environ) and "orca" not in found:
+        found.append("orca")
+    return found
+
+
+def detect_foreign_skills(target):
+    skills_dir = target / ".agents" / "skills"
+    if not skills_dir.is_dir() or skills_dir.is_symlink():
+        return []
+    pack_skills = {
+        d.name for d in (ROOT / ".agents" / "skills").iterdir() if d.is_dir()
+    } | {"sdlc-auto-route"}
+    foreign = []
+    try:
+        for child in sorted(skills_dir.iterdir()):
+            if child.is_dir() and child.name not in pack_skills:
+                if (child / "SKILL.md").is_file() or (child / "SKILL.md").is_symlink():
+                    foreign.append(child.name)
+    except OSError:
+        pass
+    return foreign
 
 
 def classify_xcodeproj(xp_dir):
@@ -290,6 +325,8 @@ def main():
     self_target = target == ROOT or ROOT in target.parents
     git_state, git_root = git_info(target)
     harnesses = detect_harnesses(target)
+    control_planes = detect_control_planes(target)
+    foreign_skills = [] if self_target else detect_foreign_skills(target)
     profiles, manifests, profile_candidates, symlink_manifests = detect_profiles(target)
     collisions, symlinks = detect_collisions(target)
     for sm in symlink_manifests:
@@ -306,8 +343,12 @@ def main():
         warnings.append(f"git_state={git_state}: create baseline commit after install before Phase 7 diff checks.")
     if "copilot" in harnesses and git_root and Path(git_root) != target:
         warnings.append(f"copilot reads .github/ from git root ({git_root}), not {target}.")
-    if "skills-lock.json" in collisions or ".agents/skills" in collisions:
-        warnings.append("Existing skills detected; consider --no-skills to avoid double-loading or collisions.")
+    if "skills-lock.json" in collisions or ".agents/skills" in collisions or foreign_skills:
+        warnings.append("Existing or foreign skills detected; consider --no-skills to avoid double-loading or collisions.")
+    if foreign_skills:
+        warnings.append(f"Foreign skill(s) in .agents/skills/: {', '.join(foreign_skills[:10])}")
+    if (target / ".t3" / "setup-running").exists():
+        warnings.append(".t3/setup-running marker detected; wait for T3 Code setup before concurrent package installs.")
     if symlinks:
         warnings.append(f"Symlink hazard(s) detected: {', '.join(symlinks)} (install.sh will refuse).")
     if has_profile:
@@ -316,7 +357,7 @@ def main():
         for m, cands in sorted(profile_candidates.items()):
             warnings.append(f"Ambiguous manifest {m}: choose from {', '.join(cands)}.")
 
-    rec_harness = harnesses[0] if harnesses else "opencode"
+    rec_harness = harnesses[0] if harnesses else "universal"
     if self_target or (not profiles and profile_candidates):
         cmd_parts = []
     elif has_install_stamp and profiles:
@@ -334,10 +375,8 @@ def main():
             "sh",
             shlex.quote(str(ROOT / "scripts/install.sh")),
             "--target", shlex.quote(str(target)),
+            "--preset", "full",
             "--harness", rec_harness,
-            "--skill-tier", "standard",
-            "--include-scripts",
-            "--include-checklists",
         ]
         if profiles:
             cmd_parts.extend(["--profile", ",".join(profiles)])
@@ -351,6 +390,8 @@ def main():
         "has_profile": has_profile,
         "has_install_stamp": has_install_stamp,
         "detected_harnesses": harnesses,
+        "detected_control_planes": control_planes,
+        "foreign_skills": foreign_skills,
         "detected_manifests": manifests,
         "detected_profiles": profiles,
         "profile_candidates": profile_candidates,
@@ -367,6 +408,10 @@ def main():
         print(f"  git_state={git_state}" + (f" git_root={git_root}" if git_root else ""))
         print(f"  has_profile={has_profile} has_install_stamp={has_install_stamp}")
         print(f"  harnesses={','.join(harnesses) or 'none'}")
+        if control_planes:
+            print(f"  control_planes={','.join(control_planes)}")
+        if foreign_skills:
+            print(f"  foreign_skills={','.join(foreign_skills)}")
         print(f"  manifests={','.join(manifests) or 'none'}")
         print(f"  profiles={','.join(profiles) or 'none (stack-agnostic)'}")
         print(f"  collisions={','.join(collisions) or 'none'}")

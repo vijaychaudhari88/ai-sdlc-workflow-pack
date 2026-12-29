@@ -328,7 +328,60 @@ def main(argv=None):
                     continue
                 if not resolved.exists():
                     errors.append(f"{p.relative_to(ROOT)}:{lineno}: broken relative link: {tgt}")
-    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} egm_subagents={len(egm_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} errors={len(errors)} warnings={len(warnings)}")
+    # Portability checks: 1-level nesting, agentskills.io name/desc limits, strict YAML booleans.
+    skill_name_re = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$")
+    desc_gt_500 = 0
+    for base in (SKILLS, OWN_SKILLS):
+        if not base.is_dir():
+            continue
+        for sm in sorted(base.rglob("SKILL.md")):
+            rel_parts = sm.relative_to(base).parts
+            if len(rel_parts) != 2:
+                errors.append(f"nested SKILL.md violates 1-level layout: {sm.relative_to(ROOT)}")
+        for d in sorted(p for p in base.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()):
+            try:
+                fm, _ = frontmatter(d / "SKILL.md")
+            except Exception:
+                continue
+            if not isinstance(fm, dict):
+                continue
+            sname = fm.get("name")
+            if not isinstance(sname, str) or not (1 <= len(sname) <= 64) or "--" in sname or not skill_name_re.match(sname) or sname != d.name:
+                errors.append(f"agentskills.io invalid name in {d.relative_to(ROOT)}: {sname!r}")
+            sdesc = fm.get("description")
+            if not isinstance(sdesc, str) or not (1 <= len(sdesc) <= 1024):
+                errors.append(f"agentskills.io invalid description length in {d.relative_to(ROOT)}")
+            elif len(sdesc) > 500:
+                desc_gt_500 += 1
+            for bk in ("disable-model-invocation", "user-invocable"):
+                if bk in fm and not isinstance(fm[bk], bool):
+                    errors.append(f"non-boolean {bk} in {d.relative_to(ROOT)}: {fm[bk]!r} (dsh drops skill)")
+    # Portability scan: flag accidental hardcoded scratch or device-specific paths in pack-owned files.
+    portability_errors = 0
+    hardcoded_tmp_re = re.compile(r"(?<![A-Za-z0-9_$-])/" + "tmp/")
+    hardcoded_dev_re = re.compile(r"/data/user/0/" + r"ai\.antigem")
+    # Allowlist pattern-definition and Android clean-profile fallback lines only.
+    tmp_allow = {"scripts/check_careful.py"}
+    dev_allow = {"scripts/check_clean_profile.sh"}
+    scan_targets = [ROOT / "scripts", ROOT / "templates", ROOT / "profiles", ROOT / ".githooks", ROOT / "docs/CONTROL_PLANES.md"]
+    for tgt in scan_targets:
+        paths = [tgt] if tgt.is_file() else (sorted(tgt.rglob("*")) if tgt.is_dir() else [])
+        for p in paths:
+            if not p.is_file() or p.suffix == ".pyc" or "__pycache__" in p.parts:
+                continue
+            rel = p.relative_to(ROOT).as_posix()
+            try:
+                text = p.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            for lineno, line in enumerate(text.splitlines(), 1):
+                if rel not in tmp_allow and hardcoded_tmp_re.search(line):
+                    errors.append(f"hardcoded scratch path in {rel}:{lineno}")
+                    portability_errors += 1
+                if rel not in dev_allow and hardcoded_dev_re.search(line):
+                    errors.append(f"hardcoded device path in {rel}:{lineno}")
+                    portability_errors += 1
+    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} egm_subagents={len(egm_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} desc_gt_500={desc_gt_500} portability_errors={portability_errors} errors={len(errors)} warnings={len(warnings)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:

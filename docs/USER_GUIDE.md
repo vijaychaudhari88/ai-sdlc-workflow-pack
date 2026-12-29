@@ -5,11 +5,15 @@ Human-facing playbook: install in 5 minutes, understand the mental model, pick a
 ## 1. Quick Start (5 Minutes)
 
 ```sh
-# From inside the pack repo — preview, touches nothing
+# From inside the pack repo — preview, touches nothing (default: --preset full --harness universal)
 ./scripts/install.sh --target /path/to/your/project --dry-run
 
-# Install all 4 layers (skills, rules, commands, agents) + AGENTS.md
+# Install the portable full pack (113 skills + sdlc-auto-route, 6 scripts incl. handoff.py,
+# 10 checklists/templates, vendor/, .githooks/ templates, docs/CONTROL_PLANES.md)
 ./scripts/install.sh --target /path/to/your/project
+
+# Or use a lighter preset / specific CLI harness list
+./scripts/install.sh --preset recommended --harness opencode,claude,dsh --claude-md off --target /path/to/your/project
 
 # Or install globally (~/.agents + ~/.config/opencode)
 ./scripts/install.sh --global
@@ -145,4 +149,4 @@ Install with `--profile` when you want project-specific `verify_stack`, protecte
 
 - [COMMAND_REFERENCE.md](COMMAND_REFERENCE.md) — every command, when to use/skip, cheat sheet
 - [AGENT_GUIDE.md](AGENT_GUIDE.md) — what the agents themselves are told
-- [architecture.md](architecture.md) · [security-and-permissions.md](security-and-permissions.md) · [adoption-stacks.md](adoption-stacks.md)
+- [architecture.md](architecture.md) · [security-and-permissions.md](security-and-permissions.md) · [adoption-stacks.md](adoption-stacks.md) · [CONTROL_PLANES.md](CONTROL_PLANES.md)

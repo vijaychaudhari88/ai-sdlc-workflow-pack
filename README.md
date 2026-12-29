@@ -1,6 +1,6 @@
 # ai-sdlc-workflow-pack
 
-> **Installing via an AI agent?** Follow [AGENT_INSTALL.md](AGENT_INSTALL.md) (`--detect --json` → `--dry-run` → `--preset recommended`).
+> **Installing via an AI agent?** Follow [AGENT_INSTALL.md](AGENT_INSTALL.md) (`--detect --json` → 6-question prompt → `--preset full --harness universal` default).
 
 OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6.7. It vendors original upstream skills, `principle-*` skills, standalone principles, slash commands, personas, playbooks, and checklists **byte-for-byte** (tracked in `VENDOR_MANIFEST.json`), then layers a single-owner, human-gated SDLC process on top:
 
@@ -19,7 +19,8 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Original upstream commands | **10** | `.opencode/commands/addyosmani/` |
 | Custom SDLC commands | **25** | `.opencode/commands/sdlc*.md` |
 | OpenCode V2 agents | **17** | `.opencode/agents/` (`11 sdlc-*` + `6 egm-*`) |
-| Deterministic scripts (14 Python + 3 shell) | **17** | `scripts/` |
+| Deterministic scripts (15 Python + 3 shell) | **18** | `scripts/` *(6 runtime helpers incl. `handoff.py`)* |
+| Opt-in Git hooks | **2** | `.githooks/` (`pre-commit`, `pre-push`) |
 | SHA-pinned workflows | **6** | `.github/workflows/` |
 | Templates | **11** | `templates/` |
 | Lazy-loaded checklists | **6** | `docs/checklists/` |
@@ -39,29 +40,22 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 git clone https://github.com/vijaychaudhari88/ai-sdlc-workflow-pack.git
 cd ai-sdlc-workflow-pack
 
-# 2. Preview what will be installed (writes nothing)
-./scripts/install.sh \
-  --harness opencode \
-  --profile web \
-  --skill-tier standard \
-  --include-scripts \
-  --include-checklists \
-  --dry-run \
-  --target "/path/to/your/project"
+# 2. Preview what will be installed (default: --preset full --harness universal)
+./scripts/install.sh --dry-run --target "/path/to/your/project"
 
-# 3. Run the real install
-./scripts/install.sh \
-  --harness opencode \
-  --profile web \
-  --skill-tier standard \
-  --include-scripts \
-  --include-checklists \
-  --target "/path/to/your/project"
+# 3. Run the default portable full-pack install (add --profile <type> if applicable)
+./scripts/install.sh --target "/path/to/your/project"
+
+#    Or pick a specific preset/harness list:
+./scripts/install.sh --preset recommended --harness opencode,claude,dsh --claude-md off --profile web --target "/path/to/your/project"
 
 # 4. Commit the pack install as its own baseline commit inside your project
 #    (recommended so Phase 7 check_protected_diff.py doesn't flag newly installed pack files)
 cd "/path/to/your/project"
 git add -A && git commit -m "chore: install ai-sdlc-workflow-pack baseline"
+
+# 5. (Optional) Activate harness-blind Git hooks (not mutated by install.sh)
+git config core.hooksPath .githooks
 ```
 
 Details: [docs/installation.md](docs/installation.md).
@@ -72,29 +66,33 @@ Details: [docs/installation.md](docs/installation.md).
 | --- | --- | --- |
 | `--target <dir>` | `.` | Target project repository root. |
 | `--global` | off | Install into global home paths (mainly for OpenCode under `$HOME`). |
-| `--harness <name\|all>` | `opencode` | Target tool: `opencode`, `claude`, `codex`, `antigravity`, `cursor`, `copilot`, `gemini`, `windsurf`, or `all`. |
+| `--preset <full\|recommended\|minimal>` | `full` | `full`: 113 skills + 6 scripts + 10 checklists/templates + full `vendor/` + `.githooks/` + `docs/CONTROL_PLANES.md`. `recommended`: `standard` tier + scripts + checklists + hooks + `CONTROL_PLANES.md` (no full `vendor/`). `minimal`: `core` tier. |
+| `--harness <list\|all>` | `universal` | `universal` (clean Tier 0 core), `dsh`, any of the 8 CLIs (`opencode`, `claude`, `codex`, `antigravity`, `cursor`, `copilot`, `gemini`, `windsurf`), comma/repeated lists, or `all` (8 CLI adapters; mirrors `.claude/skills/` unless `--link-skills`). |
 | `--profile <type[,type...]>` | none | Repeatable or comma-separated project-type overlay (writes `.sdlc-profile.json` and `docs/profile.md`). |
-| `--skill-tier <core\|standard\|full>` | `full` | Prunes installed `.agents/skills/` (or `.claude/skills/`) to lower startup token cost. |
-| `--include-scripts` | off | Copies the **5** runtime guardrail helpers into `<target>/scripts/`. |
-| `--include-checklists` | off | Copies the **10** distilled checklists/templates (`security-gate.md`, `ui-review.md`, `ui-native.md`, `ui-craft.md`, `review-lean.md`, `digital-twin.md`, `SPEC-DELTA.md`, `SUBAGENT_BRIEF.md`, `TICKET.md`, `MERGE_EVIDENCE.md`) into `<target>/`. |
-| `--include-vendor` | off | Copies the full `vendor/` archive. *(Not normally needed: the 6 `vendor/agents/egm/` personas ship automatically with `egm-*` subagents.)* |
+| `--skill-tier <core\|standard\|full>` | `full` *(via preset)* | Prunes installed `.agents/skills/` (or `.claude/skills/`) to lower startup token cost. |
+| `--include-scripts` / `--no-scripts` | on *(full/rec)* | Toggles the **6** runtime guardrail helpers (incl. `handoff.py`) in `<target>/scripts/`. |
+| `--include-checklists` / `--no-checklists` | on *(full/rec)* | Toggles the **10** distilled checklists/templates (`security-gate.md`, `ui-review.md`, `ui-native.md`, `ui-craft.md`, `review-lean.md`, `digital-twin.md`, `SPEC-DELTA.md`, `SUBAGENT_BRIEF.md`, `TICKET.md`, `MERGE_EVIDENCE.md`). |
+| `--include-vendor` / `--no-vendor` | on *(full)* | Toggles the full `vendor/` archive (`vendor/automations/pstack/` stays dormant and never auto-wired). |
+| `--include-hooks` / `--no-hooks` | on *(full/rec)* | Copies `.githooks/pre-commit` and `.githooks/pre-push` templates (does **not** mutate `git config core.hooksPath`). |
+| `--claude-md <auto\|on\|off>` | `auto` | Emits `CLAUDE.md` when `claude` is selected (`off` skips it on Claude Code `2.1.277+`, which reads `AGENTS.md` directly). |
+| `--link-skills` | off | POSIX opt-in: symlinks `.claude/skills -> ../.agents/skills` to avoid duplicating skill folders. |
+| `--local-exclude` | off | Opt-in: appends installed harness dot-dirs, `.sdlc-install.json`, and `.sdlc-state/` to `.git/info/exclude` without editing `.gitignore`. |
 | `--no-skills` | off | Skips copying skills (use if you already manage skills with another installer like `npx skills add`). |
 | `--no-agents-md` | off | Skips copying root `AGENTS.md`. *(Warning: pointer files like `CLAUDE.md` and `GEMINI.md` reference `@AGENTS.md`.)* |
-| `--preset <recommended>` | none | Shorthand for `--skill-tier standard --include-scripts --include-checklists` (explicit CLI flags override it). |
-| `--detect` | off | Read-only target scan: git state, harnesses, manifests/profiles, collisions, and symlink hazards (writes nothing). |
+| `--detect` | off | Read-only target scan: git state, harnesses, control planes (`.t3/`, `.dsh/`, `ORCA_*`), foreign `.agents/skills/`, manifests/profiles, collisions, and symlink hazards. |
 | `--json` | off | Emit machine-readable JSON for `--detect`, `--check-upgrade`, and `--upgrade`. |
 | `--dry-run` | off | Prints the install/profile/checklist plan without modifying `<target>`. |
 | `--force` | off | Backs up existing managed directories/files to a timestamped backup folder before overwriting. |
-| `--check-upgrade` | off | Read-only 3-way hash check against `<target>/.sdlc-install.json` (writes nothing). |
-| `--upgrade` | off | Upgrades unmodified managed files (with backup), writes `.pack-new` on local edits, and keeps stale managed files untouched. Exits `0` with `"status": "conflicts"` unless `--fail-on-conflict` is set. |
+| `--check-upgrade` | off | Read-only 3-way hash check against `<target>/.sdlc-install.json` (v1 & v2 stamps; writes nothing). |
+| `--upgrade` | off | Upgrades unmodified managed files (with backup), migrates v1 stamps to v2, preserves foreign `.agents/skills/` dirs, writes `.pack-new` on local edits, and keeps stale managed files untouched. |
 | `--fail-on-conflict` | off | Exit `3` when `--check-upgrade` or `--upgrade` reports conflicts (recommended for CI and automated agents). |
 | `-h`, `--help` | — | Prints full usage summary. |
 
-> **Maintainer-only files stay out of target repos:** `VENDOR_MANIFEST.json`, `DISTILL_MANIFEST.json`, `scripts/sync_vendor.py`, and `scripts/check_upstream_updates.py` are not copied into target projects.
+> **Maintainer-only files stay out of target repos:** `VENDOR_MANIFEST.json`, `DISTILL_MANIFEST.json`, `scripts/sync_vendor.py`, `scripts/check_upstream_updates.py`, and `docs/DISTILLATION_GUIDE.md` are not copied into target projects.
 
-## Multi-Harness Support (8 AI Agentic Harnesses)
+## Multi-Harness & Control-Plane Support (`universal`, `dsh`, + 8 CLI Harnesses)
 
-All 8 harnesses are generated from the same canonical OpenCode source (`scripts/export_harnesses.py`) — never forked. Full matrix, permission-parity caveats, and zero-context isolation rules: [docs/HARNESS_COMPATIBILITY.md](docs/HARNESS_COMPATIBILITY.md).
+All targets are generated from the same canonical source (`scripts/export_harnesses.py`) — never forked. Tier 1 CLI matrix & isolation rules: [docs/HARNESS_COMPATIBILITY.md](docs/HARNESS_COMPATIBILITY.md). Tier 2 control planes (T3 Code, Orca, Pi / Pi Roam, `dsh`, AntiGem): [docs/CONTROL_PLANES.md](docs/CONTROL_PLANES.md).
 
 ### Platform Support & Installed Paths Matrix
 
@@ -321,6 +319,12 @@ These stay out of default installs and are read only when relevant:
 ## Using the Optional Runtime Guardrails (`--include-scripts`)
 
 ```bash
+# Branch-scoped handoff baton for multi-harness / worktree relays (preserves retry_round)
+python3 scripts/handoff.py claim --agent t3:codex --phase 5 --track full
+python3 scripts/handoff.py release --agent t3:codex --phase 6 --retry-round 1 --fresh-review --next "/sdlc-review"
+python3 scripts/handoff.py status --json
+python3 scripts/handoff.py --self-test
+
 # Destructive-command check (exit 0=clean, 3=ASK, 2=BLOCK or ASK with --strict)
 python3 scripts/check_careful.py "kubectl delete pod api"
 python3 scripts/check_careful.py --strict "git reset --hard HEAD~1"
@@ -366,7 +370,7 @@ find "/path/to/your/project" -name '*.pack-new'
 ## Maintainer Workflow (Inside This Pack Repo)
 
 ```bash
-# Verify pack integrity, schemas, offline manifests, self-tests, and action pins (9 checks)
+# Verify pack integrity, schemas, offline manifests, self-tests, and action pins (10 checks)
 ./scripts/local-ci.sh
 ./scripts/check_clean_profile.sh --check
 python3 scripts/verify_vendor_integrity.py
