@@ -241,7 +241,7 @@ def cmd_release(args, cwd):
         "expires_at": None,
         "ttl_minutes": None,
         "active_phase": args.phase if args.phase is not None else baton.get("active_phase"),
-        "track": baton.get("track"),
+        "track": args.track if args.track is not None else baton.get("track"),
         "task": baton.get("task"),
         "retry_round": retry_round,
         "last_receipt": args.receipt if args.receipt is not None else baton.get("last_receipt"),
@@ -822,6 +822,21 @@ def run_self_test():
         assert d["retry_round"] == 1 and d["fresh_session"] is True
         assert d["receipt_status"] == "external_unchecked" and d["resume_prompt"] == "resume test"
 
+        # Single-shot release --track override (without prior claim --track)
+        rel_fast = root / "rel-fast"
+        rel_fast.mkdir()
+        git_ok(rel_fast, ["init", "-b", "main"])
+        git_ok(rel_fast, ["config", "user.email", "test@example.local"])
+        git_ok(rel_fast, ["config", "user.name", "Test"])
+        r = invoke(
+            rel_fast,
+            ["release", "--agent", "dsh", "--track", "fast", "--phase", "6",
+             "--retry-round", "1", "--next", "/sdlc-test"],
+        )
+        assert r.returncode == 0, f"{r.stdout} {r.stderr}"
+        d = next_json(rel_fast)
+        assert d["track"] == "fast" and d["max_retry"] == 1 and d["retry_round"] == 1
+
     print("HANDOFF_SELF_TEST: PASS")
     return 0
 
@@ -846,6 +861,7 @@ def build_parser():
     p_rel = sub.add_parser("release", parents=[common], help="release the current branch baton (warns on dirty tree; exit 0)")
     p_rel.add_argument("--agent", required=True, help="agent label releasing the baton")
     p_rel.add_argument("--phase", type=int, choices=range(10), help="handoff SDLC phase (0-9)")
+    p_rel.add_argument("--track", choices=("fast", "full"), help="workflow track (preserves existing baton track if omitted)")
     p_rel.add_argument("--retry-round", type=int, choices=(0, 1, 2), help="bounded auto-retry round (0-2)")
     p_rel.add_argument("--receipt", help="last verification receipt path")
     p_rel.add_argument("--next", help="next command for incoming agent")

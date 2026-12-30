@@ -366,7 +366,8 @@ if [ "$CHECK_UPGRADE" -eq 1 ] || [ "$UPGRADE" -eq 1 ]; then
     "$CLAUDE_MD_SET" "$CLAUDE_MD" \
     "$LINK_SKILLS_SET" "$LINK_SKILLS" \
     "$PRESET_SET" "$PRESET" \
-    "$COMMAND_VIEW_SET" "$COMMAND_VIEW" <<'PY'
+    "$COMMAND_VIEW_SET" "$COMMAND_VIEW" \
+    "$SCRIPT_FILES" "$CHECKLIST_FILES" <<'PY'
 import json, subprocess, sys
 
 installer, stage_dir, stamp_file = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -389,6 +390,8 @@ cm_set, cm_cli = arg_pair(24)
 ls_set, ls_cli = arg_pair(26)
 pr_set, pr_cli = arg_pair(28)
 cv_set, cv_cli = arg_pair(30)
+script_files = set(sys.argv[32].split())
+checklist_files = set(sys.argv[33].split())
 
 old_hashes = stamp.get("managed_hashes") or {}
 v = int(stamp.get("schema_version") or 1)
@@ -404,9 +407,37 @@ preset = pr_cli if pr_set else str(stamp.get("preset") or "")
 tier = t_cli if t_set else str(stamp.get("skill_tier") or "full")
 profiles = [x for x in p_cli.split() if x] if p_set else list(stamp.get("profiles") or [])
 
-inc_scripts = (is_cli == "1") if is_set else bool(stamp.get("include_scripts", False))
-inc_checklists = (ic_cli == "1") if ic_set else bool(stamp.get("include_checklists", False))
-inc_vendor = (iv_cli == "1") if iv_set else bool(stamp.get("include_vendor", False))
+if is_set:
+    inc_scripts = (is_cli == "1")
+elif "include_scripts" in stamp:
+    inc_scripts = bool(stamp["include_scripts"])
+else:
+    inc_scripts = any(f"scripts/{fn}" in old_hashes for fn in script_files)
+
+if ic_set:
+    inc_checklists = (ic_cli == "1")
+elif "include_checklists" in stamp:
+    inc_checklists = bool(stamp["include_checklists"])
+else:
+    inc_checklists = any(
+        p.startswith("docs/checklists/") or p in checklist_files for p in old_hashes
+    )
+
+NON_EGM_VENDOR_PREFIXES = (
+    "vendor/automations/",
+    "vendor/playbooks/",
+    "vendor/skills-skipped/",
+    "vendor/commands/",
+    "vendor/principles/",
+    "vendor/checklists/",
+)
+if iv_set:
+    inc_vendor = (iv_cli == "1")
+elif "include_vendor" in stamp:
+    inc_vendor = bool(stamp["include_vendor"])
+else:
+    inc_vendor = any(p.startswith(NON_EGM_VENDOR_PREFIXES) for p in old_hashes)
+
 inc_hooks = (ih_cli == "1") if ih_set else bool(stamp.get("include_hooks", False))
 if icp_set:
     inc_cp = (icp_cli == "1")
@@ -602,6 +633,15 @@ if not json_out:
         print("STALE_MANAGED_FILES:")
         for rel in stale:
             print(f"  {rel}")
+
+old_cv = str(old_stamp.get("command_view") or "full")
+new_cv = str(new_stamp.get("command_view") or "full")
+if old_cv == "full" and new_cv == "slim" and any("/commands/" in rel for rel in stale):
+    note = (
+        "NOTE: stale command files remain on disk because command_view switched "
+        "from full to slim (non-destructive); remove them manually if desired."
+    )
+    print(note, file=(sys.stderr if json_out else sys.stdout))
 
 pack_new_files = []
 backup_dir = None
