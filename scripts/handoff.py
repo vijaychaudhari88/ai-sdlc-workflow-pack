@@ -311,6 +311,251 @@ def cmd_status(args, cwd):
     return 0
 
 
+def _safe_read_text(path):
+    try:
+        if path.is_symlink() or not path.is_file():
+            return ""
+        return path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return ""
+
+
+def _md_files(directory):
+    if not directory.is_dir() or directory.is_symlink():
+        return []
+    try:
+        return sorted(p for p in directory.iterdir() if p.is_file() and p.suffix == ".md" and not p.is_symlink())
+    except OSError:
+        return []
+
+
+def _receipt_status(cwd, last_receipt):
+    if not last_receipt:
+        return "missing"
+    try:
+        rp = Path(str(last_receipt))
+        cwd_res = Path(cwd).resolve()
+        if rp.is_absolute():
+            rp_res = rp.resolve()
+            try:
+                rp_res.relative_to(cwd_res)
+            except ValueError:
+                return "external_unchecked"
+            return "present" if rp_res.exists() else "missing"
+        joined = (cwd_res / rp).resolve()
+        try:
+            joined.relative_to(cwd_res)
+        except ValueError:
+            return "external_unchecked"
+        return "present" if joined.exists() else "missing"
+    except (OSError, ValueError):
+        return "external_unchecked"
+
+
+PHASE_SLOTS = ("0", "1", "2", "3", "3b", "4", "5", "6", "7", "8", "9")
+FAST_SKIP_SLOTS = frozenset({"0", "2", "3", "3b", "4", "9"})
+
+PHASE_META = {
+    "0": ("/sdlc-foundation", "/sdlc-tutor", "Maintainer / Tech lead", False,
+          "Bootstrap AGENTS.md, CONSTRAINTS.md, and GLOSSARY.md for this repo."),
+    "1": ("/sdlc-plan", "/sdlc-spike", "Product owner", False,
+          "Triage and approve a scoped ticket under triage/*.md."),
+    "2": ("/sdlc-spike", "/sdlc-design", "Dev / Tech lead", False,
+          "Run a timeboxed disposable spike under spikes/ for risky unknowns."),
+    "3": ("/sdlc-design", "/sdlc-statechart", "Tech lead", False,
+          "Draft the design doc under docs/designs/*.md."),
+    "3b": ("/sdlc-design-review", "/sdlc-statechart", "Tech lead", True,
+           "Run zero-context design review (fresh session) on docs/designs/*.md."),
+    "4": ("/sdlc-decompose", "/sdlc-design", "Dev / Tech lead", False,
+          "Break the approved design into a task plan under plans/*.md."),
+    "5": ("/sdlc-build", "/sdlc-test", "Auto retry", False,
+          "Implement remaining tasks and clean up uncommitted changes."),
+    "6": ("/sdlc-test", "/sdlc-verify-create", "Auto retry", False,
+          "Run verification tests and record proof receipt under qa/*.json."),
+    "7": ("/sdlc-review", "/sdlc-blast-radius", "Engineer (author != approver)", True,
+          "Run fresh-session review and produce MERGE_EVIDENCE.md with verdict."),
+    "8": ("/sdlc-deploy", "/sdlc-blast-radius", "Release manager", False,
+          "Draft release plan under releases/*.md with rollout and rollback steps."),
+    "9": ("/sdlc-operate", "/sdlc-feedback", "On-call / PO", False,
+          "Monitor live operation, SLOs, and drift; route findings to /sdlc-feedback."),
+}
+
+COMMAND_TO_PHASE = {
+    "/sdlc-foundation": "0",
+    "/sdlc-plan": "1",
+    "/sdlc-spike": "2",
+    "/sdlc-design": "3",
+    "/sdlc-design-review": "3b",
+    "/sdlc-statechart": "3",
+    "/sdlc-decompose": "4",
+    "/sdlc-build": "5",
+    "/sdlc-test": "6",
+    "/sdlc-verify-create": "6",
+    "/sdlc-verify-maintain": "6",
+    "/sdlc-formal-create": "6",
+    "/sdlc-formal-maintain": "6",
+    "/sdlc-review": "7",
+    "/sdlc-blast-radius": "7",
+    "/sdlc-deploy": "8",
+    "/sdlc-operate": "9",
+    "/sdlc-feedback": "9",
+}
+
+DESIGN_REVIEW_RE = re.compile(
+    r"(?im)(^#{1,6}\s+.*\b(review|egm|goldfish|critique|approved|review revisions)\b|\bstatus:\s*approved\b)"
+)
+TICKET_APPROVED_RE = re.compile(r"(?im)(\bstatus:\s*approved\b|\bapproved\b)")
+MERGE_APPROVED_RE = re.compile(r"(?im)\bapprove[d]?\b")
+UNCHECKED_TASK_RE = re.compile(r"(?m)^\s*-\s*\[\s\]\s+")
+
+
+def _build_progress_strip(phase_key, track):
+    active = str(phase_key) if phase_key is not None else "1"
+    active_idx = PHASE_SLOTS.index(active) if active in PHASE_SLOTS else 0
+    skip = FAST_SKIP_SLOTS if track == "fast" else frozenset()
+    tokens = []
+    for idx, slot in enumerate(PHASE_SLOTS):
+        if slot in skip and slot != active:
+            mark = "–"
+        elif slot == active:
+            mark = "▶"
+        elif idx < active_idx and slot != "2":
+            mark = "✓"
+        else:
+            mark = "·"
+        tokens.append(f"{slot}{mark}")
+    return "[" + " ".join(tokens) + "]"
+
+
+def _detect_phase_heuristic(cwd, track, dirty, last_receipt, receipt_status):
+    root = Path(cwd)
+    # Phase 0 (full only)
+    if track != "fast":
+        missing_foundation = [f for f in ("AGENTS.md", "CONSTRAINTS.md", "GLOSSARY.md") if not (root / f).is_file()]
+        if missing_foundation:
+            return "0"
+    # Phase 1
+    triage_files = _md_files(root / "triage")
+    has_approved_ticket = any(TICKET_APPROVED_RE.search(_safe_read_text(p)) for p in triage_files)
+    if not has_approved_ticket:
+        return "1"
+    # Phases 3, 3b, 4 (full only)
+    plan_files = _md_files(root / "plans")
+    if track != "fast":
+        design_files = _md_files(root / "docs" / "designs")
+        if not design_files:
+            return "3"
+        has_design_review = any(DESIGN_REVIEW_RE.search(_safe_read_text(p)) for p in design_files)
+        if not has_design_review:
+            return "3b"
+        non_delta_plans = [p for p in plan_files if not p.name.upper().startswith("SPEC-DELTA")]
+        if not non_delta_plans:
+            return "4"
+    # Phase 5: dirty tree or unchecked tasks in plans/*.md
+    has_unchecked = any(UNCHECKED_TASK_RE.search(_safe_read_text(p)) for p in plan_files)
+    if dirty or has_unchecked:
+        return "5"
+    # Phase 6: missing receipt/proof
+    qa_dir = root / "qa"
+    has_qa_json = False
+    if qa_dir.is_dir() and not qa_dir.is_symlink():
+        try:
+            has_qa_json = any(p.is_file() and p.suffix == ".json" and not p.is_symlink() for p in qa_dir.iterdir())
+        except OSError:
+            has_qa_json = False
+    has_receipt = bool(last_receipt and receipt_status in ("present", "external_unchecked"))
+    if not has_receipt and not has_qa_json:
+        return "6"
+    # Phase 7: proof exists, no MERGE_EVIDENCE.md with APPROVE marker
+    merge_ev = root / "MERGE_EVIDENCE.md"
+    has_merge_approve = merge_ev.is_file() and bool(MERGE_APPROVED_RE.search(_safe_read_text(merge_ev)))
+    if not has_merge_approve:
+        return "7"
+    # Phase 8: no release plan under releases/*.md
+    if not _md_files(root / "releases"):
+        return "8"
+    # Phase 9 (full only; fast ends at 8)
+    return "8" if track == "fast" else "9"
+
+
+def cmd_next(args, cwd):
+    branch_key, dirty, _ = detect_git_state(cwd, args.state_dir)
+    sdir, bpath = state_path_for(cwd, args.state_dir, branch_key)
+    now = now_utc()
+    try:
+        baton = read_baton(sdir, bpath)
+    except (RuntimeError, OSError, json.JSONDecodeError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+
+    active_claim, _, _ = claim_status(baton, now)
+    holder = baton.get("holder") if (baton and active_claim) else None
+    warnings = []
+    if holder:
+        warnings.append(f"held by {holder}")
+
+    track = (baton.get("track") if baton else None) or "full"
+    if track not in ("fast", "full"):
+        track = "full"
+    max_retry = 1 if track == "fast" else 2
+    retry_round = int((baton or {}).get("retry_round") or 0)
+    last_receipt = (baton or {}).get("last_receipt")
+    receipt_status = _receipt_status(cwd, last_receipt)
+
+    baton_next = ((baton or {}).get("next_command") or "").strip()
+    if baton and baton_next:
+        source = "baton"
+        next_command = baton_next
+        raw_phase = baton.get("active_phase")
+        phase_key = str(raw_phase) if raw_phase is not None else COMMAND_TO_PHASE.get(next_command.split()[0], "1")
+        if phase_key not in PHASE_META:
+            phase_key = COMMAND_TO_PHASE.get(next_command.split()[0], "1")
+        _, opt_cmd, gate, meta_fresh, meta_prompt = PHASE_META[phase_key]
+        fresh_session = bool(baton.get("fresh_review_required", False) or meta_fresh)
+        resume_prompt = str(baton.get("note") or meta_prompt)
+    else:
+        source = "heuristic"
+        phase_key = _detect_phase_heuristic(cwd, track, dirty, last_receipt, receipt_status)
+        next_command, opt_cmd, gate, fresh_session, resume_prompt = PHASE_META[phase_key]
+        if baton and baton.get("fresh_review_required"):
+            fresh_session = True
+
+    progress_strip = _build_progress_strip(phase_key, track)
+    data = {
+        "schema_version": 1,
+        "source": source,
+        "branch": branch_key,
+        "track": track,
+        "phase": phase_key,
+        "next_command": next_command,
+        "optional_command": opt_cmd,
+        "gate": gate,
+        "fresh_session": fresh_session,
+        "retry_round": retry_round,
+        "max_retry": max_retry,
+        "progress_strip": progress_strip,
+        "holder": holder,
+        "receipt_status": receipt_status,
+        "dirty": dirty,
+        "resume_prompt": resume_prompt,
+        "warnings": warnings,
+    }
+    lines = [
+        f"Progress: {progress_strip} | Track: {track} | Retry: {retry_round}/{max_retry}",
+        f"Source: {source} | Gate: {gate} | Fresh session: {'yes' if fresh_session else 'no'}",
+        f"Reply:  1 = Continue → {next_command} (recommended)",
+        f"        2 = Optional → {opt_cmd}",
+        f"        3 = Explain  → /sdlc-tutor",
+        f"Resume prompt: \"{resume_prompt}\"",
+    ]
+    if fresh_session:
+        lines.append("Open a fresh chat/thread (ideally another harness/model) and paste: /sdlc continue")
+    for w in warnings:
+        lines.append(f"WARN: {w}")
+    emit(data, args.json, lines)
+    return 0
+
+
 def cmd_clear(args, cwd):
     branch_key, _, _ = detect_git_state(cwd, args.state_dir)
     sdir, bpath = state_path_for(cwd, args.state_dir, branch_key)
@@ -453,11 +698,129 @@ def run_self_test():
                 ["release", "--agent", "evil", "--force"],
                 ["clear", "--force"],
                 ["status", "--json"],
+                ["next", "--json"],
             ):
                 r = invoke(repo, argv)
                 assert r.returncode != 0, f"symlink not refused for {argv}"
             assert outside.read_text(encoding="utf-8") == "KEEP"
             sym.unlink()
+
+        # 5. next subcommand: read-only, progressive heuristic, fast track, explicit baton override
+        req_keys = {
+            "schema_version", "source", "branch", "track", "phase", "next_command",
+            "optional_command", "gate", "fresh_session", "retry_round", "max_retry",
+            "progress_strip", "holder", "receipt_status", "dirty", "resume_prompt", "warnings",
+        }
+        prog = root / "prog"
+        prog.mkdir()
+        git_ok(prog, ["init", "-b", "main"])
+        git_ok(prog, ["config", "user.email", "test@example.local"])
+        git_ok(prog, ["config", "user.name", "Test"])
+
+        def next_json(cwd_p):
+            res = invoke(cwd_p, ["next", "--json"])
+            assert res.returncode == 0, f"next --json failed: {res.stdout} {res.stderr}"
+            d = json.loads(res.stdout)
+            missing = req_keys - set(d.keys())
+            assert not missing, f"missing keys in next --json: {missing}"
+            return d
+
+        def commit_all(cwd_p, msg):
+            git_ok(cwd_p, ["add", "."])
+            git_ok(cwd_p, ["commit", "-m", msg])
+
+        # Empty repo -> Phase 0 and .sdlc-state/ NOT created
+        d = next_json(prog)
+        assert d["phase"] == "0" and d["next_command"] == "/sdlc-foundation" and d["source"] == "heuristic"
+        assert not (prog / DEFAULT_STATE_DIR).exists(), "next must be read-only and never create .sdlc-state/"
+        assert invoke(prog, ["next"]).returncode == 0
+
+        # Add foundation files -> Phase 1
+        for fn in ("AGENTS.md", "CONSTRAINTS.md", "GLOSSARY.md"):
+            (prog / fn).write_text(f"# {fn}\n", encoding="utf-8")
+        commit_all(prog, "foundation")
+        assert next_json(prog)["phase"] == "1"
+
+        # Approved ticket -> Phase 3
+        (prog / "triage").mkdir()
+        (prog / "triage" / "T-1.md").write_text("status: approved\n", encoding="utf-8")
+        commit_all(prog, "ticket")
+        assert next_json(prog)["phase"] == "3"
+
+        # Design doc without review -> Phase 3b (fresh_session=True)
+        (prog / "docs" / "designs").mkdir(parents=True)
+        (prog / "docs" / "designs" / "d1.md").write_text("# Design\nDraft.\n", encoding="utf-8")
+        commit_all(prog, "design")
+        d = next_json(prog)
+        assert d["phase"] == "3b" and d["fresh_session"] is True and d["next_command"] == "/sdlc-design-review"
+
+        # Add review marker -> Phase 4
+        (prog / "docs" / "designs" / "d1.md").write_text("# Design\n\n## Review Revisions\nDone.\n", encoding="utf-8")
+        commit_all(prog, "design reviewed")
+        assert next_json(prog)["phase"] == "4"
+
+        # Plan with unchecked task -> Phase 5
+        (prog / "plans").mkdir()
+        (prog / "plans" / "p1.md").write_text("- [ ] task 1\n", encoding="utf-8")
+        commit_all(prog, "plan unchecked")
+        assert next_json(prog)["phase"] == "5"
+
+        # Check off task, dirty file -> Phase 5
+        (prog / "plans" / "p1.md").write_text("- [x] task 1\n", encoding="utf-8")
+        commit_all(prog, "plan done")
+        (prog / "wip.txt").write_text("wip\n", encoding="utf-8")
+        assert next_json(prog)["phase"] == "5"
+        (prog / "wip.txt").unlink()
+
+        # Clean tree, no proof -> Phase 6
+        assert next_json(prog)["phase"] == "6"
+
+        # Proof present -> Phase 7 (fresh_session=True)
+        (prog / "qa").mkdir()
+        (prog / "qa" / "proof.json").write_text("{\"ok\": true}\n", encoding="utf-8")
+        commit_all(prog, "qa proof")
+        d = next_json(prog)
+        assert d["phase"] == "7" and d["fresh_session"] is True and d["next_command"] == "/sdlc-review"
+
+        # MERGE_EVIDENCE.md with APPROVE -> Phase 8
+        (prog / "MERGE_EVIDENCE.md").write_text("Verdict: APPROVE\n", encoding="utf-8")
+        commit_all(prog, "merge approve")
+        assert next_json(prog)["phase"] == "8"
+
+        # Release plan -> Phase 9
+        (prog / "releases").mkdir()
+        (prog / "releases" / "v1.md").write_text("# Release v1\n", encoding="utf-8")
+        commit_all(prog, "release")
+        assert next_json(prog)["phase"] == "9"
+
+        # Fast track skips 0,2,3,3b,4,9 and caps retry at 1
+        fast = root / "fast"
+        fast.mkdir()
+        git_ok(fast, ["init", "-b", "main"])
+        git_ok(fast, ["config", "user.email", "test@example.local"])
+        git_ok(fast, ["config", "user.name", "Test"])
+        assert invoke(fast, ["claim", "--agent", "local:opencode", "--track", "fast"]).returncode == 0
+        assert invoke(fast, ["release", "--agent", "local:opencode", "--retry-round", "1"]).returncode == 0
+        d = next_json(fast)
+        assert d["track"] == "fast" and d["max_retry"] == 1 and d["retry_round"] == 1
+        assert d["phase"] == "1" and "0–" in d["progress_strip"] and "9–" in d["progress_strip"]
+
+        # Explicit baton override + external receipt in $TMPDIR
+        ext_receipt = root / "external-receipt.json"
+        ext_receipt.write_text("{}\n", encoding="utf-8")
+        assert invoke(
+            prog,
+            ["claim", "--agent", "t3:codex", "--track", "full", "--phase", "6"],
+        ).returncode == 0
+        assert invoke(
+            prog,
+            ["release", "--agent", "t3:codex", "--phase", "6", "--retry-round", "1",
+             "--receipt", str(ext_receipt), "--next", "/sdlc-test", "--fresh-review", "--note", "resume test"],
+        ).returncode == 0
+        d = next_json(prog)
+        assert d["source"] == "baton" and d["next_command"] == "/sdlc-test"
+        assert d["retry_round"] == 1 and d["fresh_session"] is True
+        assert d["receipt_status"] == "external_unchecked" and d["resume_prompt"] == "resume test"
 
     print("HANDOFF_SELF_TEST: PASS")
     return 0
@@ -491,6 +854,7 @@ def build_parser():
     p_rel.add_argument("--force", action="store_true", help="release even if held by another agent")
 
     sub.add_parser("status", parents=[common], help="read-only baton status for current branch")
+    sub.add_parser("next", parents=[common], help="read-only state detector: suggest next phase/command and 1/2/3 choices")
 
     p_clear = sub.add_parser("clear", parents=[common], help="remove current branch baton file")
     p_clear.add_argument("--force", action="store_true", help="remove even if an active claim exists")
@@ -509,6 +873,8 @@ def main(argv=None):
         return cmd_release(args, cwd)
     if args.command == "status":
         return cmd_status(args, cwd)
+    if args.command == "next":
+        return cmd_next(args, cwd)
     if args.command == "clear":
         return cmd_clear(args, cwd)
     ap.print_help()

@@ -240,10 +240,12 @@ When multiple profiles are stacked, `.sdlc-profile.json` and `docs/profile.md` m
 
 ## How to Use the Workflow
 
-### 1. Auto-Router vs. Explicit Commands (Non-Interference Rule)
+### 1. Daily Flow: Just Remember `/sdlc` (or `continue`)
 
-- **Let the router choose:** Run `/sdlc <describe your task>`. The `sdlc-auto-route` skill classifies your work as **`fast`** (small, low-risk) or **`full`** (multi-file or high-risk), prints the numbered phase checklist, names `.sdlc-profile.json` if present, suggests a model tier, and hands off to **one** owner agent. Ambiguous prompts default safely to **`full`**.
-- **Override the router anytime:** If you invoke `/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`, or any explicit phase command (like `/sdlc-design` or `/sdlc-review`), `sdlc-auto-route` **immediately yields** and will not downgrade, upgrade, or re-classify your run.
+- **Start a task:** Run `/sdlc <describe your task>`. `sdlc-auto-route` classifies it as **`fast`** or **`full`**, prints the checklist, and hands off to **one** owner agent. Ambiguous prompts default safely to **`full`**.
+- **Resume anytime:** Run `/sdlc` (no args), `/sdlc next`, or type `continue` (CLI/non-slash harnesses: `python3 scripts/handoff.py next`). It reads `.sdlc-state/<branch>.json` first, then falls back to repo artifacts — zero memory guesswork across sessions or tools.
+- **Reply `1` / `2` / `3`:** Every turn ends with a `[0✓..9·]` progress strip (`1` = Continue, `2` = Optional, `3` = Explain via `/sdlc-tutor`). At fresh-session gates (`3b`, `7`), open a new chat and paste `/sdlc continue`.
+- **Override the router anytime:** Explicit commands (`/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`, or any phase command) make `sdlc-auto-route` **immediately yield**.
 
 Workflow-length profiles: `profiles/workflows/fast.json`, `profiles/workflows/full.json`.
 

@@ -40,11 +40,12 @@ Claude Code `2.1.277+` (`2.1.281+` on Bedrock / telemetry off) reads root `AGENT
    `pre-commit` runs `scripts/check_protected_diff.py` across every tool (critical where control planes lack native shell sandboxing). `pre-push` runs `scripts/check_verify_drift.py` when a `verify-*/SKILL.md` skill exists.
 2. **Branch-scoped handoff baton (`scripts/handoff.py`):** Stores one atomic JSON file per branch under `.sdlc-state/<sanitized-branch>.json` (`detached-<sha>` or `no-git` fallback) so parallel worktrees rarely conflict on shared state.
    ```sh
+   python3 scripts/handoff.py next [--json]   # read-only: prints [0✓..9·] strip, 1/2/3 menu, and resume prompt
    python3 scripts/handoff.py claim --agent t3:codex --phase 5 --track full
    python3 scripts/handoff.py release --agent t3:codex --phase 6 --retry-round 1 --fresh-review --next "/sdlc-review"
    python3 scripts/handoff.py status --json
    ```
-   Switching harnesses never resets `retry_round` (bounded 1–2 round cap). Intentional asymmetry: `claim` refuses dirty trees (exit `3`, override with `--force`), whereas `release` allows mid-WIP handoffs (exit `0` with a `WARN:` on stderr).
+   On harnesses with or without slash commands (`universal`, `dsh`, Pi Roam, T3 Code, Orca), run `python3 scripts/handoff.py next` to see the exact next step from disk, then reply `1` / `2` / `3` or `continue`. Switching harnesses never resets `retry_round` (bounded 1–2 round cap). Intentional asymmetry: `claim` refuses dirty trees (exit `3`, override with `--force`), whereas `release` allows mid-WIP handoffs (exit `0` with a `WARN:` on stderr).
 3. **Cross-harness adversarial review pattern:** Build in one harness/model (e.g., `t3:codex` or `local:opencode`), release the baton with `--fresh-review`, then run `/sdlc-review` or `/sdlc-design-review` in a **different** fresh harness/model (e.g., `orca:claude` or `antigem:dsh`). Pass only the approved spec, diff, tests, and evidence — never the author's rationale.
 
 ## 5-Question Portability Checklist (Future 2027+ Control Planes)

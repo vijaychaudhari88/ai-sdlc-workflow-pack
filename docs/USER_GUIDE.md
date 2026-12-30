@@ -26,7 +26,13 @@ Verify isolation and integrity:
 ./scripts/local-ci.sh                      # expect: ALL CHECKS PASS
 ```
 
-Open your project in OpenCode v2.6.7 and type `/sdlc` — the router classifies your request and hands it to exactly one owner agent.
+Open your project in OpenCode v2.6.7 (or any Tier 0/1 harness) and type `/sdlc`.
+
+### Daily Flow: Just Remember `/sdlc` (or `continue`)
+
+- **Start:** `/sdlc <task>` classifies `fast` vs `full`, prints the checklist, and hands off to Phase 1.
+- **Resume:** `/sdlc` (empty args), `/sdlc next`, or `continue` reads `.sdlc-state/<branch>.json` and repo artifacts (CLI: `python3 scripts/handoff.py next`) so you never have to remember which phase you left off on.
+- **Reply:** Answer `1` (Continue), `2` (Optional deeper check), or `3` (Explain via `/sdlc-tutor`). When Phase `3b` or `7` asks for a fresh session, open a new chat and paste `/sdlc continue`.
 
 ### What `/sdlc-foundation` Creates
 

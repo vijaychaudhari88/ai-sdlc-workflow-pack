@@ -67,7 +67,7 @@ All 25 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, 
 
 ### Self-Teaching Handoff
 
-Every `sdlc-*` turn ends with the 4-line **Next Step** footer defined in [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md): Stage & Gate / Why (vendored principle) / Next command (fresh session?) / Optional deeper check. `/sdlc-tutor` (→ `sdlc-router`) explains any stage, error, or goal on demand without editing files.
+Every `sdlc-*` turn ends with the `[0✓..9·]` progress strip + `1 / 2 / 3` reply footer defined in [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) (`1` Continue, `2` Optional, `3` Explain). Running `/sdlc` (empty args, `next`, or `continue`) resumes via `python3 scripts/handoff.py next` (baton `.sdlc-state/<branch>.json` → repo artifacts); write-capable agents update the baton via `handoff.py release --next ...`, read-only agents print it inline. `/sdlc-tutor` (→ `sdlc-router`) explains any stage without editing files.
 
 ### Permission Boundary Summary
 

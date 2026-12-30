@@ -61,19 +61,21 @@ Missing artifact at handoff → stop and `question` the previous owner; never fa
 - **Protected paths** (`.github/`, `.opencode/`, `.agents/`, `vendor/`, `scripts/`, `evals/`, `AGENTS.md`, `VENDOR_MANIFEST.json`, lockfiles) and manifests: edit only with explicit human approval — CI warns/blocks otherwise.
 - Exhausted budgets (steps/turns/time/tokens): stop, record evidence, escalate. Never loop indefinitely.
 
-## 6. Self-Teaching Output Format (Built-In Tutor Block)
+## 6. Self-Teaching Output Format (Progress Strip + `1 / 2 / 3` Replies)
 
-End **every** `sdlc-*` turn with this compact 4-line footer so the workflow teaches the user while it runs:
+End **every** `sdlc-*` turn with this compact progress strip and reply menu so users usually just type `1`, `2`, or `3` (or `continue`):
 
 ```text
-Next Step
-- Stage & Gate: Phase <N> complete → next gate: <owner: Product owner|Tech lead|Engineer|Release manager|On-call>
-- Why: <1 line tying the step to a vendored principle/skill, e.g. "principle-prove-it-works: evidence before claims">
-- Next command: /sdlc-<phase>[ — open a FRESH session] 
-- Optional: /sdlc-<deeper-check>   (e.g. /sdlc-statechart, /sdlc-blast-radius, /sdlc-verify-create)
+Progress: [0✓ 1✓ 2· 3✓ 3b✓ 4✓ 5✓ 6▶ 7· 8· 9·] | Track: full | Retry: 0/2
+Gate: <owner: Product owner|Tech lead|Engineer (author != approver)|Release manager|On-call | Auto retry>
+Reply:  1 = Continue → /sdlc-<phase> (recommended)
+        2 = Optional → /sdlc-<deeper-check>
+        3 = Explain  → /sdlc-tutor
 ```
 
-Rules: exactly 4 bullets, one line each, always an exact command, mark fresh-session requirements explicitly, no file edits from the footer itself. For any user question about *stage, why, or next command*, use `/sdlc-tutor` (agent `sdlc-router`) instead of improvising.
+When a fresh session is required (Phase `3b` or Phase `7`), also print: `Open a fresh chat/thread (ideally another harness/model) and paste: /sdlc continue`.
+
+**Baton persistence:** Write-capable phase agents update `.sdlc-state/<sanitized-branch>.json` via `python3 scripts/handoff.py release --agent <label> --phase <N> --next "/sdlc-<next>"` (preserving `retry_round`) before replying. Strictly read-only agents (`sdlc-router`, `sdlc-review`, `egm-*`) do **not** write files; they print the suggested `handoff.py release` line inline. For any question about *stage, why, or next command*, use `/sdlc-tutor` (`sdlc-router`).
 
 ## Subagents & Wave Batching (Max 2 Parallel)
 
