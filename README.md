@@ -75,6 +75,7 @@ Details: [docs/installation.md](docs/installation.md).
 | `--include-vendor` / `--no-vendor` | on *(full)* | Toggles the full `vendor/` archive (`vendor/automations/pstack/` stays dormant and never auto-wired). |
 | `--include-hooks` / `--no-hooks` | on *(full/rec)* | Copies `.githooks/pre-commit` and `.githooks/pre-push` templates (does **not** mutate `git config core.hooksPath`). |
 | `--claude-md <auto\|on\|off>` | `auto` | Emits `CLAUDE.md` when `claude` is selected (`off` skips it on Claude Code `2.1.277+`, which reads `AGENTS.md` directly). |
+| `--command-view <full\|slim>` | `full` | `full` installs all 25 `/sdlc*` + 10 `/addyosmani/*` commands; `slim` emits only the 4 everyday entry commands (`/sdlc`, `/sdlc-fast`, `/sdlc-full`, `/sdlc-tutor`) while keeping all agents and skills. |
 | `--link-skills` | off | POSIX opt-in: symlinks `.claude/skills -> ../.agents/skills` to avoid duplicating skill folders. |
 | `--local-exclude` | off | Opt-in: appends installed harness dot-dirs, `.sdlc-install.json`, and `.sdlc-state/` to `.git/info/exclude` without editing `.gitignore`. |
 | `--no-skills` | off | Skips copying skills (use if you already manage skills with another installer like `npx skills add`). |

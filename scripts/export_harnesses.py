@@ -33,11 +33,19 @@ def frontmatter(path):
     return (yaml.safe_load(fm_text) or {}), body.lstrip("\n")
 
 
-def sdlc_commands():
-    return sorted(CMD_DIR.glob("sdlc*.md"))
+SLIM_COMMAND_STEMS = frozenset({"sdlc", "sdlc-fast", "sdlc-full", "sdlc-tutor"})
 
 
-def upstream_commands():
+def sdlc_commands(command_view="full"):
+    cmds = sorted(CMD_DIR.glob("sdlc*.md"))
+    if command_view == "slim":
+        return [p for p in cmds if p.stem in SLIM_COMMAND_STEMS]
+    return cmds
+
+
+def upstream_commands(command_view="full"):
+    if command_view == "slim":
+        return []
     return sorted((CMD_DIR / "addyosmani").glob("*.md"))
 
 
@@ -60,12 +68,13 @@ def skill_count():
 
 
 class Out:
-    def __init__(self, base, dry, skip_agents_md=False, seen=None, skill_ids=None):
+    def __init__(self, base, dry, skip_agents_md=False, seen=None, skill_ids=None, command_view="full"):
         self.base = Path(base)
         self.dry = dry
         self.skip_agents_md = skip_agents_md
         self.seen = seen if seen is not None else set()  # shared across harnesses in --flat mode
         self.skill_ids = skill_ids  # None = all vendored skills; set = pruned tier
+        self.command_view = command_view
         self.generated = []  # (rel, text) authored content, validated
         self.files = 0       # total files written (generated + mirrored)
 
@@ -169,19 +178,21 @@ def gen_dsh(out, skills):
 def gen_opencode(out, skills):
     for p in sdlc_agents() + egm_agents():
         out.write(Path(".opencode/agents") / p.name, p.read_text(encoding="utf-8"))
-    for p in sdlc_commands() + upstream_commands():
+    cmds = sdlc_commands(out.command_view) + upstream_commands(out.command_view)
+    for p in cmds:
         out.write(Path(".opencode/commands") / p.relative_to(CMD_DIR), p.read_text(encoding="utf-8"))
     out.copy(RULES_DIR, ".agents/rules")
     out.copy_agents()
     out.copy(ROOT / "opencode.jsonc", "opencode.jsonc")
     if skills:
         out.copy_skills(".agents/skills")
-    return {"commands": 35, "agents": 17, "rules": 8, "instructions": 1,
+    return {"commands": len(cmds), "agents": 17, "rules": 8, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_claude(out, skills, claude_md="auto"):
-    for p in sdlc_commands() + upstream_commands():
+    cmds = sdlc_commands(out.command_view) + upstream_commands(out.command_view)
+    for p in cmds:
         desc, agent, body = cmd_parts(p)
         out.write(Path(".claude/commands") / p.relative_to(CMD_DIR),
                   f"---\ndescription: {json.dumps(desc)}\nargument-hint: \"<task>\"\n---\n\n"
@@ -212,30 +223,32 @@ def gen_claude(out, skills, claude_md="auto"):
     out.copy_agents()
     if skills:
         out.copy_skills(".claude/skills")
-    return {"commands": 35, "agents": 17, "instructions": 1 if emit_claude_md else 0,
+    return {"commands": len(cmds), "agents": 17, "instructions": 1 if emit_claude_md else 0,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_codex(out, skills):
-    for p in sdlc_commands():
+    cmds = sdlc_commands(out.command_view)
+    for p in cmds:
         desc, _, body = cmd_parts(p)
         out.write(Path(".codex/prompts") / p.name,
                   f"---\ndescription: {json.dumps(desc)}\n---\n\n{body}\n")
     out.copy_agents()
     if skills:
         out.copy_skills(".agents/skills")
-    return {"prompts": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
+    return {"prompts": len(cmds), "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_antigravity(out, skills):
-    for p in sdlc_commands():
+    cmds = sdlc_commands(out.command_view)
+    for p in cmds:
         desc, _, body = cmd_parts(p)
         out.write(Path(".agents/workflows") / p.name, f"---\ndescription: {json.dumps(desc)}\n---\n\n{body}\n")
     out.copy(RULES_DIR, ".agents/rules")
     out.copy_agents()
     if skills:
         out.copy_skills(".agents/skills")
-    return {"workflows": 25, "rules": 8, "instructions": 1,
+    return {"workflows": len(cmds), "rules": 8, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -247,18 +260,20 @@ def gen_cursor(out, skills, cursor_skills):
               "Never co-trigger `using-superpowers`, `brainstorming`, `poteto-mode`, `using-agent-skills`.\n\n" + MAX2_RULE)
     for p in sorted(RULES_DIR.glob("*.mdc")):
         out.copy(p, Path(".cursor/rules") / p.name)
-    for p in sdlc_commands():
+    cmds = sdlc_commands(out.command_view)
+    for p in cmds:
         desc, _, body = cmd_parts(p)
         out.write(Path(".cursor/commands") / p.name, f"# {p.stem} — {desc}\n\n{body}\n")
     out.copy_agents()
     if skills:
         out.copy_skills(".cursor/skills" if cursor_skills else ".agents/skills")
-    return {"commands": 25, "rules": 2, "instructions": 1,
+    return {"commands": len(cmds), "rules": 2, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_copilot(out, skills):
-    for p in sdlc_commands():
+    cmds = sdlc_commands(out.command_view)
+    for p in cmds:
         desc, _, body = cmd_parts(p)
         out.write(Path(".github/prompts") / (p.stem + ".prompt.md"),
                   f"---\nmode: agent\ndescription: {json.dumps(desc)}\n---\n\n"
@@ -275,11 +290,12 @@ def gen_copilot(out, skills):
     out.copy_agents()
     if skills:
         out.copy_skills(".agents/skills")
-    return {"prompts": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
+    return {"prompts": len(cmds), "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_gemini(out, skills):
-    for p in sdlc_commands():
+    cmds = sdlc_commands(out.command_view)
+    for p in cmds:
         desc, _, body = cmd_parts(p)
         out.write(Path(".gemini/commands") / (p.stem + ".toml"),
                   f"description = {json.dumps(desc)}\nprompt = {toml_prompt(body)}\n")
@@ -296,7 +312,7 @@ def gen_gemini(out, skills):
     out.copy_agents()
     if skills:
         out.copy_skills(".agents/skills")
-    return {"commands": 25, "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
+    return {"commands": len(cmds), "instructions": 1, "skills": skill_count() if skills else 0, "files": out.files}
 
 
 def gen_windsurf(out, skills):
@@ -306,13 +322,14 @@ def gen_windsurf(out, skills):
               "`/sdlc-high-assurance`. Never co-trigger `using-superpowers`, `brainstorming`, "
               "`poteto-mode`, `using-agent-skills`.\n\n" + MAX2_RULE)
     out.copy(RULES_DIR / "egm.md", ".windsurf/rules/egm.md")
-    for p in sdlc_commands():
+    cmds = sdlc_commands(out.command_view)
+    for p in cmds:
         desc, _, body = cmd_parts(p)
         out.write(Path(".windsurf/workflows") / p.name, f"---\ndescription: {json.dumps(desc)}\n---\n\n{body}\n")
     out.copy_agents()
     if skills:
         out.copy_skills(".agents/skills")
-    return {"workflows": 25, "rules": 1, "instructions": 1,
+    return {"workflows": len(cmds), "rules": 1, "instructions": 1,
             "skills": skill_count() if skills else 0, "files": out.files}
 
 
@@ -355,6 +372,8 @@ def main():
     ap.add_argument("--skip-agents-md", action="store_true", help="do not write AGENTS.md (installer manages it)")
     ap.add_argument("--claude-md", choices=("auto", "on", "off"), default="auto",
                     help="emit CLAUDE.md for claude target: auto/on (default) or off for Claude Code 2.1.277+")
+    ap.add_argument("--command-view", choices=("full", "slim"), default="full",
+                    help="command surface: full (all 25+10 commands, default) or slim (4 entry commands: sdlc, sdlc-fast, sdlc-full, sdlc-tutor)")
     ap.add_argument("--skill-tier", choices=("core", "standard", "full"), default="full",
                     help="prune vendored skills by tier (default: full)")
     ap.add_argument("--profile", action="append", default=[],
@@ -398,6 +417,7 @@ def main():
         skill_ids = sorted(skill_ids & available)
     print(f"EXPORT_PLAN: harnesses={','.join(selected)} out={out_base} "
           f"skills={'on' if args.include_skills else 'off'} tier={args.skill_tier} "
+          f"command_view={args.command_view} "
           f"selected_skills={len(skill_ids) if skill_ids is not None else skill_count()} dry_run={args.dry_run}")
     has_cli = any(h in CLI_HARNESSES for h in selected)
     has_agents_skills = any(h in AGENTS_SKILLS_HARNESSES for h in selected)
@@ -406,17 +426,20 @@ def main():
     shared_seen = set() if args.flat else None  # dedupe identical shared paths (AGENTS.md, skills, rules)
     for h in selected:
         base = out_base if args.flat else out_base / h
-        out = Out(base, args.dry_run, args.skip_agents_md, shared_seen, skill_ids)
+        out = Out(base, args.dry_run, args.skip_agents_md, shared_seen, skill_ids, args.command_view)
         outs.append(out)
         counts = GENERATORS[h](out, args.include_skills, args.cursor_skills, args.claude_md)
         if "skills" in counts:
             counts["skills"] = len(skill_ids) if skill_ids is not None else skill_count()
         # CLI harnesses keep sdlc-auto-route in .opencode/skills; any .agents/skills/-based harness
-        # (including mixed opencode + antigravity/dsh) also gets .agents/skills/sdlc-auto-route.
+        # (including mixed opencode + antigravity/dsh) also gets .agents/skills/sdlc-auto-route;
+        # claude mirrors skills into .claude/skills, so include sdlc-auto-route there too.
         if has_cli:
             out.copy(ROOT / ".opencode/skills", ".opencode/skills")
         if args.include_skills and has_agents_skills:
             out.copy(ROOT / ".opencode/skills/sdlc-auto-route", ".agents/skills/sdlc-auto-route")
+        if args.include_skills and h == "claude":
+            out.copy(ROOT / ".opencode/skills/sdlc-auto-route", ".claude/skills/sdlc-auto-route")
         total_files += out.files
         detail = " ".join(f"{k}={v}" for k, v in counts.items() if k != "files" and v)
         print(f"  {h:<12} files={out.files:<6} {detail}")

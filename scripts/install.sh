@@ -26,6 +26,7 @@ JSON_OUT=0
 FAIL_ON_CONFLICT=0
 PRESET=""
 CLAUDE_MD="auto"
+COMMAND_VIEW="full"
 LINK_SKILLS=0
 LOCAL_EXCLUDE=0
 HARNESS_SET=0
@@ -39,6 +40,7 @@ INCLUDE_CONTROL_PLANES_SET=0
 NO_AGENTS_MD_SET=0
 NO_SKILLS_SET=0
 CLAUDE_MD_SET=0
+COMMAND_VIEW_SET=0
 LINK_SKILLS_SET=0
 PRESET_SET=0
 
@@ -86,6 +88,7 @@ while [ $# -gt 0 ]; do
     --no-control-planes) INCLUDE_CONTROL_PLANES=0; INCLUDE_CONTROL_PLANES_SET=1; shift ;;
     --no-agents-md) NO_AGENTS_MD=1; NO_AGENTS_MD_SET=1; shift ;;
     --claude-md) CLAUDE_MD="${2:?missing claude-md mode}"; CLAUDE_MD_SET=1; shift 2 ;;
+    --command-view) COMMAND_VIEW="${2:?missing command-view}"; COMMAND_VIEW_SET=1; shift 2 ;;
     --link-skills) LINK_SKILLS=1; LINK_SKILLS_SET=1; shift ;;
     --local-exclude) LOCAL_EXCLUDE=1; shift ;;
     -h|--help)
@@ -103,6 +106,7 @@ while [ $# -gt 0 ]; do
       printf '%s\n' "  --include-hooks|--no-hooks      Toggle .githooks/ templates (does NOT mutate git config)"
       printf '%s\n' "  --include-control-planes|--no-control-planes  Toggle docs/CONTROL_PLANES.md (default: tracks --include-hooks)"
       printf '%s\n' "  --claude-md auto|on|off         Emit CLAUDE.md when claude selected (default: auto)"
+      printf '%s\n' "  --command-view full|slim        full (default: all 25+10 commands) or slim (4 entry commands: sdlc, sdlc-fast, sdlc-full, sdlc-tutor)"
       printf '%s\n' "  --link-skills                   POSIX opt-in: symlink .claude/skills -> ../.agents/skills"
       printf '%s\n' "  --local-exclude                 Append installed dot-dirs, .sdlc-install.json, .sdlc-state/ to .git/info/exclude"
       printf '%s\n' "  --no-skills --no-agents-md      Explicit opt-outs"
@@ -115,6 +119,10 @@ done
 case "$CLAUDE_MD" in
   auto|on|off) ;;
   *) echo "Unknown --claude-md mode: $CLAUDE_MD (choose auto|on|off)" >&2; exit 2 ;;
+esac
+case "$COMMAND_VIEW" in
+  full|slim) ;;
+  *) echo "Unknown --command-view: $COMMAND_VIEW (choose full|slim)" >&2; exit 2 ;;
 esac
 
 if [ "$DETECT" -eq 1 ]; then
@@ -357,7 +365,8 @@ if [ "$CHECK_UPGRADE" -eq 1 ] || [ "$UPGRADE" -eq 1 ]; then
     "$NO_SKILLS_SET" "$NO_SKILLS" \
     "$CLAUDE_MD_SET" "$CLAUDE_MD" \
     "$LINK_SKILLS_SET" "$LINK_SKILLS" \
-    "$PRESET_SET" "$PRESET" <<'PY'
+    "$PRESET_SET" "$PRESET" \
+    "$COMMAND_VIEW_SET" "$COMMAND_VIEW" <<'PY'
 import json, subprocess, sys
 
 installer, stage_dir, stamp_file = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -379,6 +388,7 @@ ns_set, ns_cli = arg_pair(22)
 cm_set, cm_cli = arg_pair(24)
 ls_set, ls_cli = arg_pair(26)
 pr_set, pr_cli = arg_pair(28)
+cv_set, cv_cli = arg_pair(30)
 
 old_hashes = stamp.get("managed_hashes") or {}
 v = int(stamp.get("schema_version") or 1)
@@ -433,6 +443,10 @@ else:
     claude_md = "auto"
 
 link_skills = (ls_cli == "1") if ls_set else bool(stamp.get("link_skills", False))
+command_view = cv_cli if cv_set else str(stamp.get("command_view") or "full")
+if command_view not in ("full", "slim"):
+    sys.stderr.write(f"FAIL: invalid command_view {command_view!r} (choose full|slim)\n")
+    sys.exit(2)
 
 # Preserve explicit booleans so the new --preset full default never silently enables
 # unrequested layers when upgrading a v1 or minimal/recommended install.
@@ -445,7 +459,7 @@ cmd.append("--include-checklists" if inc_checklists else "--no-checklists")
 cmd.append("--include-vendor" if inc_vendor else "--no-vendor")
 cmd.append("--include-hooks" if inc_hooks else "--no-hooks")
 cmd.append("--include-control-planes" if inc_cp else "--no-control-planes")
-cmd.extend(["--claude-md", claude_md])
+cmd.extend(["--claude-md", claude_md, "--command-view", command_view])
 if no_agents_md:
     cmd.append("--no-agents-md")
 if no_skills:
@@ -649,6 +663,7 @@ if apply_mode:
             "include_skills": new_stamp.get("include_skills", True),
             "include_agents_md": new_stamp.get("include_agents_md", True),
             "claude_md": new_stamp.get("claude_md", "auto"),
+            "command_view": new_stamp.get("command_view", "full"),
             "link_skills": new_stamp.get("link_skills", False),
             "managed_symlinks": new_symlinks,
             "managed_hashes": dict(sorted(next_hashes.items())),
@@ -819,7 +834,7 @@ SRC_CUSTOM_CMDS_COUNT="$(find "$SRC/.opencode/commands" -maxdepth 1 -name 'sdlc*
 SRC_UPSTREAM_CMDS_COUNT="$(find "$SRC/.opencode/commands/addyosmani" -maxdepth 1 -name '*.md' | wc -l | tr -d ' ')"
 SRC_AGENTS_COUNT="$(find "$SRC/.opencode/agents" -maxdepth 1 \( -name 'sdlc-*.md' -o -name 'egm-*.md' \) | wc -l | tr -d ' ')"
 PROFILE_DISPLAY="$(echo "$PROFILE_NAMES" | tr -s ' ' | sed 's/^ *//; s/ *$//; s/ /,/g')"
-echo "INSTALL_PLAN: preset=${PRESET_DISPLAY:-custom} harness=$HARNESS_CSV skills=$([ "$NO_SKILLS" -eq 1 ] && echo off || echo on) skill_tier=$SKILL_TIER claude_md=$CLAUDE_MD link_skills=$([ "$LINK_SKILLS" -eq 1 ] && echo on || echo off) rules=$SRC_RULES_COUNT commands=$((SRC_CUSTOM_CMDS_COUNT + SRC_UPSTREAM_CMDS_COUNT)) agents=$SRC_AGENTS_COUNT profiles=${PROFILE_DISPLAY:-none}"
+echo "INSTALL_PLAN: preset=${PRESET_DISPLAY:-custom} harness=$HARNESS_CSV skills=$([ "$NO_SKILLS" -eq 1 ] && echo off || echo on) skill_tier=$SKILL_TIER command_view=$COMMAND_VIEW claude_md=$CLAUDE_MD link_skills=$([ "$LINK_SKILLS" -eq 1 ] && echo on || echo off) rules=$SRC_RULES_COUNT commands=$((SRC_CUSTOM_CMDS_COUNT + SRC_UPSTREAM_CMDS_COUNT)) agents=$SRC_AGENTS_COUNT profiles=${PROFILE_DISPLAY:-none}"
 echo "  managed paths: $MANAGED"
 if [ "$NEED_PY" -eq 1 ]; then
   echo "  adapters -> generated by scripts/export_harnesses.py (flat into target)"
@@ -977,9 +992,15 @@ if [ "$EXPORT_PY" -eq 0 ] && [ "$HAS_OPENCODE" -eq 1 ]; then
   fi
   mkdir -p "$RULES_DST" "$CMDS_DST" "$AGENTS_DST"
   cp -R "$SRC/.agents/rules/." "$RULES_DST/"
-  set -- "$SRC/.opencode/commands"/sdlc*.md
-  if [ -e "$1" ]; then cp -R "$@" "$CMDS_DST/"; fi
-  cp -R "$SRC/.opencode/commands/addyosmani" "$CMDS_DST/"
+  if [ "$COMMAND_VIEW" = "slim" ]; then
+    for cmd_stem in sdlc sdlc-fast sdlc-full sdlc-tutor; do
+      [ -f "$SRC/.opencode/commands/$cmd_stem.md" ] && cp -R "$SRC/.opencode/commands/$cmd_stem.md" "$CMDS_DST/"
+    done
+  else
+    set -- "$SRC/.opencode/commands"/sdlc*.md
+    if [ -e "$1" ]; then cp -R "$@" "$CMDS_DST/"; fi
+    cp -R "$SRC/.opencode/commands/addyosmani" "$CMDS_DST/"
+  fi
   cp -R "$SRC/.opencode/agents"/sdlc-*.md "$SRC/.opencode/agents"/egm-*.md "$AGENTS_DST/"
   mkdir -p "$OWN_SKILLS_DST"
   cp -R "$SRC/.opencode/skills/." "$OWN_SKILLS_DST/"
@@ -988,7 +1009,7 @@ elif [ "$EXPORT_PY" -eq 1 ]; then
   [ "$NO_SKILLS" -eq 1 ] || EXPORT_SKILLS="--include-skills"
   SKIP_AGENTS_MD=""
   [ "$NO_AGENTS_MD" -eq 1 ] && SKIP_AGENTS_MD="--skip-agents-md" || true
-  TIER_ARGS="--skill-tier $SKILL_TIER --claude-md $CLAUDE_MD"
+  TIER_ARGS="--skill-tier $SKILL_TIER --claude-md $CLAUDE_MD --command-view $COMMAND_VIEW"
   [ -n "$PROFILE_DISPLAY" ] && TIER_ARGS="$TIER_ARGS --profile $PROFILE_DISPLAY" || true
   python3 "$SRC/scripts/export_harnesses.py" --harness "$HARNESS_CSV" --flat --out "$ROOT_DIR" $EXPORT_SKILLS $SKIP_AGENTS_MD $TIER_ARGS
 fi
@@ -1096,7 +1117,7 @@ if command -v python3 >/dev/null 2>&1; then
   python3 - "$ROOT_DIR" "$PACK_SHA" "$PRESET" "$HARNESS_CSV" "$HARNESSES" "$SKILL_TIER" \
     "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR" "$INCLUDE_HOOKS" "$INCLUDE_CONTROL_PLANES" \
     "$NO_AGENTS_MD" "$NO_SKILLS" "$CLAUDE_MD" "$LINK_SKILLS_ACTIVE" "$PROFILE_DISPLAY" \
-    "$GLOBAL_MODE" "$HOME" "$SCRIPT_FILES" "$CHECKLIST_FILES" "$HOOK_FILES" "$HAS_CLI" <<'PY'
+    "$GLOBAL_MODE" "$HOME" "$SCRIPT_FILES" "$CHECKLIST_FILES" "$HOOK_FILES" "$HAS_CLI" "$COMMAND_VIEW" <<'PY'
 import datetime, hashlib, json, os, sys
 from pathlib import Path
 
@@ -1120,6 +1141,7 @@ script_files = sys.argv[19].split()
 checklist_files = sys.argv[20].split()
 hook_files = sys.argv[21].split()
 has_cli = sys.argv[22] == "1"
+command_view = sys.argv[23]
 
 def base_for(rel, is_extra=False):
     if global_mode and not is_extra and not rel.startswith(".opencode/"):
@@ -1250,6 +1272,7 @@ stamp = {
     "include_skills": not no_skills,
     "include_agents_md": not no_agents_md,
     "claude_md": claude_md,
+    "command_view": command_view,
     "link_skills": link_skills_active,
     "managed_symlinks": dict(sorted(managed_symlinks.items())),
     "managed_hashes": dict(sorted(managed_hashes.items())),
