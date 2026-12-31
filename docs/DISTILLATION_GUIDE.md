@@ -20,11 +20,11 @@
 
 | Rule | Exact Requirement |
 | --- | --- |
-| **Quote paths with spaces** | Always quote `"/data/user/0/ai.antigem/files/home/projects/Ai agentic workflows"` and any target path in shell commands. |
+| **Quote paths with spaces** | Always quote `"<path-to-ai-sdlc-workflow-pack>"` and any target path in shell commands. |
 | **Use `$TMPDIR`, never `/tmp`** | Clone into `"$TMPDIR/<repo>-audit"` (Android/Termux compatible). Delete it before returning your final response. |
 | **Zero edits to vendored originals** | Do NOT edit `.agents/skills/`, `.agents/rules/`, `.opencode/commands/addyosmani/`, `vendor/`, or `VENDOR_MANIFEST.json` during Track B distillation. |
 | **Keep maintainer files out of targets** | Never copy `VENDOR_MANIFEST.json`, `DISTILL_MANIFEST.json`, `scripts/sync_vendor.py`, `scripts/check_upstream_updates.py`, or `docs/DISTILLATION_GUIDE.md` into target repos or `--include-scripts` / `--include-checklists`. |
-| **No license files/sections in pack** | Follow pack convention: do NOT create or add `LICENSE`, `LICENSES/`, `THIRD_PARTY_NOTICES.md`, or license fields/badges in `VENDOR_MANIFEST.json`, `DISTILL_MANIFEST.json`, or `README.md`. |
+| **Keep license notices accurate** | Preserve `LICENSE`, `LICENSES/`, and `THIRD_PARTY_NOTICES.md` for public redistribution; do NOT add license fields inside `VENDOR_MANIFEST.json`. |
 | **Stdlib-only runtime code** | Any distilled runtime script added to `scripts/` (or stamped by `install.sh`) must use Python 3 stdlib only (`PyYAML` is allowed only in pack-repo validators) and strict POSIX/`dash` shell (`sh -n` and `dash -n` clean; zero bash arrays, `[[`, `local`, `source`, `pipefail`, or CRLF). |
 | **Zero competing routers or bloat** | Do NOT add new skills, slash commands, hooks, plugins, marketplaces, `CONTEXT_LEDGER.md`, extra routing lanes, or heavy asset/font dumps unless explicitly approved as a separate architectural change. |
 | **No `!` shell blocks in commands** | Never insert `!` inline shell execution blocks into `.opencode/commands/` Markdown files. |
@@ -56,7 +56,7 @@ Run these exact steps when asked to audit `<owner>/<repo>` (or a local directory
 
 ### Step A1 — Verify Pack Baseline (No Edits)
 ```bash
-cd "/data/user/0/ai.antigem/files/home/projects/Ai agentic workflows"
+cd "<path-to-ai-sdlc-workflow-pack>"
 git rev-parse --short HEAD
 wc -l AGENTS.md .opencode/skills/sdlc-auto-route/SKILL.md docs/checklists/*.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md
 python3 scripts/check_upstream_updates.py --provenance

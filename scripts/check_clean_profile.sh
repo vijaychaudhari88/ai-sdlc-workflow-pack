@@ -6,10 +6,10 @@ PORT="${OPENCODE_CLEAN_PORT:-}"
 if [ -z "$PORT" ]; then
   PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')"
 fi
-GLIBC_LIB="${OPENCODE_GLIBC_LIB:-/data/user/0/ai.antigem/files/usr/glibc/lib}"
-LOADER="$GLIBC_LIB/ld-linux-aarch64.so.1"
+GLIBC_LIB="${OPENCODE_GLIBC_LIB:-${PREFIX:+$PREFIX/glibc/lib}}"
+LOADER="${GLIBC_LIB:+$GLIBC_LIB/ld-linux-aarch64.so.1}"
 TARGET="${OPENCODE_BIN:-$HOME/.opencode/bin/opencode}"
-TMP="${TMPDIR:-/data/user/0/ai.antigem/files/usr/tmp}"
+TMP="${TMPDIR:-$(python3 -c 'import tempfile; print(tempfile.gettempdir())')}"
 WORK="$(mktemp -d "$TMP/opencode-clean-profile.XXXXXX")"
 SERVER_PID=""
 cleanup() {
@@ -25,7 +25,11 @@ export XDG_STATE_HOME="$WORK/home/.local/state"
 export XDG_CACHE_HOME="$WORK/home/.cache"
 export OPENCODE_CONFIG_DIR="$WORK/config"
 unset OPENCODE_CONFIG OPENCODE_SERVER_PASSWORD LD_PRELOAD
-setsid "$LOADER" --library-path "$GLIBC_LIB" "$TARGET" serve --service --port "$PORT" >"$WORK/server.log" 2>&1 < /dev/null &
+if [ -n "$GLIBC_LIB" ] && [ -d "$GLIBC_LIB" ] && [ -x "$LOADER" ]; then
+  setsid "$LOADER" --library-path "$GLIBC_LIB" "$TARGET" serve --service --port "$PORT" >"$WORK/server.log" 2>&1 < /dev/null &
+else
+  setsid "$TARGET" serve --service --port "$PORT" >"$WORK/server.log" 2>&1 < /dev/null &
+fi
 SERVER_PID=$!
 for _ in $(seq 1 60); do
   [ -f "$WORK/home/.local/state/opencode/service.json" ] && break

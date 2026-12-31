@@ -394,11 +394,15 @@ python3 scripts/sync_vendor.py --pack pstack --dry-run
 python3 scripts/validate_skills.py --token-bill
 ```
 
+- **Truthful baton & transition gates:** `handoff.py` v2 enforces one-phase-per-release (`full`), Spec-Driven (`3`/`3b`/`4`), distinct `3b` reviewer, failing-first TDD RED→GREEN (`5 → 6/7`), `prove_run.py` receipt schema, and Phase `7 → 8` `--merge-evidence` gates (`exit 3` on illegal jumps). Explicit `/sdlc-*` commands include a `Hard gate:` line requiring skill load + single-phase turn stop.
+- **Upgrade backup hygiene:** `install.sh --upgrade` / `--force` prints a `mv <backup> "$TMPDIR/"` reminder inside git repos.
+- **22 Track B distillations** tracked in [DISTILL_MANIFEST.json](DISTILL_MANIFEST.json).
+
 ## CI Workflows (SHA-Pinned)
 
 | Workflow | Trigger | Purpose |
 |---|---|---|
-| `validate-pack.yml` | push/PR to `main`, `workflow_dispatch` | runs `./scripts/local-ci.sh` (9 checks: integrity, skills, evals, drift, offline upstream, sync/careful self-tests, pins, JSON/YAML) |
+| `validate-pack.yml` | push/PR to `main`, `workflow_dispatch` | runs `./scripts/local-ci.sh` (10 checks: integrity, skills, evals, drift, offline upstream, sync/careful/handoff self-tests, pins, JSON/YAML) |
 | `pr-guardrails.yml` | `pull_request` | `CODE_PROTECTED` / `TEST_DIFF` / `MANIFEST` verdicts + pin audit on workflow changes |
 | `base-branch-verify.yml` | `pull_request` | PR evals vs **unmodified base-branch** `evals/` + `scripts/` (anti-weakening) |
 | `safe-triage.yml` | `issues` | sanitized issue body → allowlisted labels via 2-job Safe Outputs |
@@ -427,6 +431,12 @@ python3 scripts/validate_skills.py --token-bill
 - [templates/](templates/) — TICKET, SPEC, SPEC-DELTA, SUBAGENT_BRIEF, ADR, GLOSSARY, MERGE_EVIDENCE, RELEASE_PLAN, DRIFT_REPORT, POSTMORTEM
 - [evals/](evals/) — synthetic fixtures + 30–50 historical-PR freeze template
 - [VENDOR_MANIFEST.json](VENDOR_MANIFEST.json) — source repos, 40-char SHAs, SHA-256 digests (196 destination paths)
+- [DISTILL_MANIFEST.json](DISTILL_MANIFEST.json) — 22 Track B concept-rewrite distillations
+
+## License & Third-Party Notices
+
+- Pack glue code (agents, commands, scripts, templates, checklists, docs): **[MIT License](LICENSE)** (Copyright © 2026 Vijay Chaudhari).
+- Verbatim vendored upstream packs (`.agents/skills/`, `.agents/rules/`, `.opencode/commands/addyosmani/`, `vendor/`): see **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** and exact pinned license copies in **[LICENSES/](LICENSES/)**.
 
 ## Status
 
@@ -440,3 +450,4 @@ python3 scripts/validate_skills.py --token-bill
 - [x] **Step 8** — `scripts/export_harnesses.py`, `install.sh --harness` (8 targets), `docs/HARNESS_COMPATIBILITY.md`
 - [x] **Step 10** — `fast`/`full` workflow profiles, `sdlc-auto-route` skill, `/sdlc-full`, non-interference rule (25 commands)
 - [x] **Step 11** — Fresh-context subagents (6 `egm-*` Goldfish, max-2 wave cap), `--skill-tier core|standard|full` (`14/41/113`), inline-return override, and E2E smoke-test fixes (`c74cb91`)
+- [x] **Steps 34–36** — Truthful `handoff.py` v2 ledger & transition gates (`86fbc64`, `ced2ee3`), explicit-command `Hard gate:` lines, `fresh_review_required` clearing outside `3b`/`7`, public-repo MIT `LICENSE` + `LICENSES/` + `THIRD_PARTY_NOTICES.md`, device-path cleanup, and `/.egm/` gitignore

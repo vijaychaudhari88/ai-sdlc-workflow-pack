@@ -528,8 +528,11 @@ def cmd_release(args, cwd):
                     emit({"ok": False, "error": msg, "branch": branch_key, "missing": ["merge_evidence"]}, args.json, [msg])
                     return 3
 
-    auto_fresh = bool(args.phase is not None and target_phase in ("3b", "7"))
-    fresh_review_required = bool(args.fresh_review or auto_fresh or baton.get("fresh_review_required", False))
+    if args.phase is not None and target_phase not in ("3b", "7") and not args.fresh_review:
+        fresh_review_required = False
+    else:
+        auto_fresh = bool(args.phase is not None and target_phase in ("3b", "7"))
+        fresh_review_required = bool(args.fresh_review or auto_fresh or baton.get("fresh_review_required", False))
     retry_round = args.retry_round if args.retry_round is not None else int(baton.get("retry_round") or 0)
     updated = {
         "schema_version": 2,
@@ -1350,9 +1353,13 @@ def run_self_test():
         r_nome = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "8", "--complete", "7"])
         assert r_nome.returncode == 3 and "--merge-evidence" in r_nome.stdout, r_nome.stdout
 
-        # Valid --merge-evidence -> 8 succeeds
+        # Valid --merge-evidence -> 8 succeeds and clears fresh_review_required
         r_ok8 = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "8", "--complete", "7", "--merge-evidence", "MERGE_EVIDENCE.md"])
         assert r_ok8.returncode == 0, f"{r_ok8.stdout} {r_ok8.stderr}"
+        d_ok8 = next_json(loop)
+        assert d_ok8["fresh_session"] is False, d_ok8
+        st_ok8 = json.loads(invoke(loop, ["status", "--json"]).stdout)
+        assert st_ok8["baton"]["fresh_review_required"] is False, st_ok8
 
     print("HANDOFF_SELF_TEST: PASS")
     return 0
