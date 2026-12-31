@@ -666,6 +666,8 @@ if apply_mode:
                 safe_write_bytes(root, b_rel, src_p.read_bytes(), stat.S_IMODE(src_p.stat().st_mode))
             if not json_out:
                 print(f"BACKUP: {backup_dir}")
+                if (root / ".git").exists():
+                    print(f'REMINDER: move backup out of git tree when done: mv "{backup_dir}" "$TMPDIR/"')
 
         for rel in updates + new_files:
             src_p = staged_files[rel]
@@ -997,6 +999,9 @@ else
     fi
   done
   echo "BACKUP: $BACKUP"
+  if [ -e "$ROOT_DIR/.git" ]; then
+    echo "REMINDER: move backup out of git tree when done: mv \"$BACKUP\" \"\$TMPDIR/\""
+  fi
 fi
 
 copy_skills_tier() {

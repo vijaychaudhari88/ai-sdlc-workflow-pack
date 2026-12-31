@@ -16,6 +16,71 @@ from pathlib import Path
 DEFAULT_STATE_DIR = ".sdlc-state"
 SAFE_BRANCH_RE = re.compile(r"[^A-Za-z0-9._-]+")
 HEX_SHA_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
+SELF_REVIEW_RE = re.compile(r"\b(self[-_\s]?check|self[-_\s]?review|inline[-_\s]?self|pending|todo|tbd)\b", re.IGNORECASE)
+
+
+def _resolve_inside_repo(cwd, raw_path):
+    if not raw_path or not str(raw_path).strip():
+        return None
+    try:
+        cwd_res = Path(cwd).resolve()
+        rp = Path(str(raw_path))
+        cand = rp if rp.is_absolute() else (cwd_res / rp)
+        if cand.is_symlink():
+            return None
+        cand_res = cand.resolve()
+        cand_res.relative_to(cwd_res)
+        return cand_res
+    except (OSError, ValueError):
+        return None
+
+
+def _validate_design_review(cwd, value, agent):
+    text = str(value or "").strip()
+    if not text:
+        return False, "empty --design-review value"
+    if SELF_REVIEW_RE.search(text):
+        return False, f"self-review/pending phrase rejected in --design-review: {text!r}"
+    if text.startswith("fresh:"):
+        reviewer = text[len("fresh:"):].strip()
+        if not reviewer:
+            return False, "--design-review fresh:<reviewer> requires a non-empty reviewer ID"
+        if reviewer == str(agent or "").strip():
+            return False, f"--design-review reviewer {reviewer!r} must be distinct from --agent {agent!r}"
+        return True, None
+    resolved = _resolve_inside_repo(cwd, text)
+    if resolved is not None and resolved.is_file():
+        return True, None
+    return False, f"--design-review must be an existing repo file or fresh:<reviewer> distinct from --agent (got: {text!r})"
+
+
+def _validate_prove_run_receipt(cwd, raw_path):
+    try:
+        rp = Path(str(raw_path))
+        cand = rp if rp.is_absolute() else (Path(cwd) / rp)
+        if cand.is_symlink() or not cand.is_file():
+            return True, None  # non-existent / external paths handled by next()
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(str(cand), flags)
+        with os.fdopen(fd, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, json.JSONDecodeError) as exc:
+        return False, f"unreadable or invalid JSON ({exc})"
+    if not isinstance(data, dict):
+        return False, "expected JSON object"
+    missing = []
+    if not (isinstance(data.get("command"), list) and len(data["command"]) > 0):
+        missing.append("command (non-empty list)")
+    exit_code = data.get("exit_code")
+    if not (isinstance(exit_code, int) and not isinstance(exit_code, bool)):
+        missing.append("exit_code (int)")
+    if "head" not in data or (data["head"] is not None and not isinstance(data["head"], str)):
+        missing.append("head (str|null)")
+    if not isinstance(data.get("status_porcelain"), list):
+        missing.append("status_porcelain (list)")
+    if missing:
+        return False, "missing prove_run.py keys: " + ", ".join(missing)
+    return True, None
 
 
 def now_utc():
@@ -279,12 +344,16 @@ def cmd_release(args, cwd):
 
     active, age_s, _ = claim_status(baton, now)
     holder = baton.get("holder")
-    if active and holder != args.agent and not args.force:
+    foreign_active = bool(active and holder and holder != args.agent)
+    if foreign_active and not args.force:
         msg = f"REFUSED: branch {branch_key} is claimed by {holder} (age={age_s}s); pass --force to release"
         emit({"ok": False, "error": msg, "branch": branch_key, "holder": holder}, args.json, [msg])
         return 3
+    if args.force and not foreign_active:
+        print(f"WARN: --force passed on release with no foreign active holder (holder={holder or 'none'})", file=sys.stderr)
 
     skip_list = list(args.skip or [])
+    complete_list = list(args.complete or [])
     skip_reason = (args.skip_reason or "").strip()
     skip_gate_reason = (args.skip_gate_reason or "").strip()
     if skip_list and not skip_reason:
@@ -296,8 +365,57 @@ def cmd_release(args, cwd):
         emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
         return 3
 
+    prev_phase = str(baton.get("active_phase")) if baton.get("active_phase") is not None else None
+    target_phase = str(args.phase) if args.phase is not None else prev_phase
+    track = args.track if args.track is not None else (baton.get("track") or "full")
+    if track not in ("fast", "full"):
+        track = "full"
+    override_reason = skip_reason or skip_gate_reason
+
+    # One-phase-per-release rule on full track.
+    if track == "full" and len(complete_list) > 1 and not args.force_skip_gate:
+        msg = (
+            f"REFUSED: one-phase-per-release rule on full track; passed {len(complete_list)} "
+            f"--complete phases ({', '.join(str(p) for p in complete_list)}). "
+            "Pass at most 1 --complete per release or use --force-skip-gate --skip-reason."
+        )
+        emit({"ok": False, "error": msg, "branch": branch_key, "complete": complete_list}, args.json, [msg])
+        return 3
+
+    # Validate --design-review, --spec, --plan, --merge-evidence, and --receipt when provided.
+    if args.design_review is not None:
+        dr_ok, dr_err = _validate_design_review(cwd, args.design_review, args.agent)
+        if not dr_ok:
+            msg = f"REFUSED: {dr_err}"
+            emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
+            return 3
+    if args.spec is not None:
+        spec_p = _resolve_inside_repo(cwd, args.spec)
+        if spec_p is None or not spec_p.is_file():
+            msg = f"REFUSED: --spec file not found inside repo: {args.spec}"
+            emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
+            return 3
+    if args.plan is not None:
+        plan_p = _resolve_inside_repo(cwd, args.plan)
+        if plan_p is None or not plan_p.is_file():
+            msg = f"REFUSED: --plan file not found inside repo: {args.plan}"
+            emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
+            return 3
+    if args.merge_evidence is not None:
+        me_p = _resolve_inside_repo(cwd, args.merge_evidence)
+        if me_p is None or not me_p.is_file():
+            msg = f"REFUSED: --merge-evidence file not found inside repo: {args.merge_evidence}"
+            emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
+            return 3
+    if args.receipt is not None:
+        rc_ok, rc_err = _validate_prove_run_receipt(cwd, args.receipt)
+        if not rc_ok:
+            msg = f"REFUSED: receipt {args.receipt} is not a valid prove_run.py receipt: {rc_err}"
+            emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
+            return 3
+
     completed_phases = _normalize_phase_list(baton.get("completed_phases"))
-    for p in (args.complete or []):
+    for p in complete_list:
         ps = str(p)
         if ps in PHASE_SLOTS and ps not in completed_phases:
             completed_phases.append(ps)
@@ -338,24 +456,21 @@ def cmd_release(args, cwd):
         if sks and sks not in evidence["skills_loaded"]:
             evidence["skills_loaded"].append(sks)
 
-    prev_phase = str(baton.get("active_phase")) if baton.get("active_phase") is not None else None
-    target_phase = str(args.phase) if args.phase is not None else prev_phase
-    track = args.track if args.track is not None else (baton.get("track") or "full")
-    if track not in ("fast", "full"):
-        track = "full"
-    override_reason = skip_reason or skip_gate_reason
-
     # Transition & gate checks (when moving to a phase).
     if args.phase is not None and target_phase != prev_phase:
         # 1. Full track: block advancing to Phase 5+ from pre-build without 3, 3b, 4.
         if track == "full" and target_phase in BUILD_AND_LATER_PHASES and (prev_phase is None or prev_phase in PRE_BUILD_PHASES):
             missing_design = []
-            if not (evidence.get("spec_path") or "3" in skipped_phases):
-                missing_design.append(("3", "spec_path (--spec)"))
-            if not (evidence.get("design_review") or "3b" in completed_phases or "3b" in skipped_phases):
-                missing_design.append(("3b", "design_review (--design-review or --complete 3b)"))
-            if not (evidence.get("plan_path") or "4" in skipped_phases):
-                missing_design.append(("4", "plan_path (--plan)"))
+            spec_val = evidence.get("spec_path")
+            spec_ok = bool(spec_val and (_resolve_inside_repo(cwd, spec_val) or Path()).is_file())
+            if not (spec_ok or "3" in skipped_phases):
+                missing_design.append(("3", "spec_path (--spec existing file)"))
+            if not ("3b" in completed_phases or "3b" in skipped_phases):
+                missing_design.append(("3b", "3b in ledger (--complete 3b with --design-review or --skip 3b --skip-reason)"))
+            plan_val = evidence.get("plan_path")
+            plan_ok = bool(plan_val and (_resolve_inside_repo(cwd, plan_val) or Path()).is_file())
+            if not (plan_ok or "4" in skipped_phases):
+                missing_design.append(("4", "plan_path (--plan existing file)"))
             if missing_design:
                 if args.force_skip_gate:
                     for mp, _ in missing_design:
@@ -396,6 +511,21 @@ def cmd_release(args, cwd):
                         "--protected-diff PASS (or --skip-gate-reason)"
                     )
                     emit({"ok": False, "error": msg, "branch": branch_key, "missing": ["qa_receipt_or_protected_diff"]}, args.json, [msg])
+                    return 3
+
+        # 4. Full track Phase 7 -> 8 gate: require existing --merge-evidence or --skip-gate-reason.
+        if track == "full" and prev_phase == "7" and target_phase == "8":
+            me_val = evidence.get("merge_evidence_path")
+            me_ok = bool(me_val and (_resolve_inside_repo(cwd, me_val) or Path()).is_file())
+            if not (me_ok or bool((evidence.get("skip_gate_reason") or "").strip())):
+                if args.force_skip_gate:
+                    evidence["skip_gate_reason"] = override_reason
+                else:
+                    msg = (
+                        "REFUSED: cannot advance from phase 7 to 8 on full track without existing "
+                        "--merge-evidence <path> or --skip-gate-reason"
+                    )
+                    emit({"ok": False, "error": msg, "branch": branch_key, "missing": ["merge_evidence"]}, args.json, [msg])
                     return 3
 
     auto_fresh = bool(args.phase is not None and target_phase in ("3b", "7"))
@@ -1012,9 +1142,13 @@ def run_self_test():
         assert d["track"] == "fast" and d["max_retry"] == 1 and d["retry_round"] == 1
         assert d["phase"] == "1" and "0–" in d["progress_strip"] and "9–" in d["progress_strip"]
 
-        # Explicit baton override + external receipt in $TMPDIR
+        # Explicit baton override + external prove_run.py receipt in $TMPDIR
         ext_receipt = root / "external-receipt.json"
-        ext_receipt.write_text("{}\n", encoding="utf-8")
+        ext_receipt.write_text(json.dumps({
+            "version": 1, "command": ["echo", "ok"], "cwd": str(prog), "exit_code": 0,
+            "head": git_ok(prog, ["rev-parse", "HEAD"]), "status_porcelain": [],
+            "dirty_hashes": {}, "output_sha256": "0" * 64,
+        }) + "\n", encoding="utf-8")
         assert invoke(
             prog,
             ["claim", "--agent", "t3:codex", "--track", "full", "--phase", "6"],
@@ -1062,6 +1196,18 @@ def run_self_test():
         assert d_jump["progress_strip"] == "[0✓ 1▶ 2· 3· 3b· 4· 5· 6· 7· 8· 9·]", d_jump["progress_strip"]
 
         # 6b. Full valid sequence 0 -> 1 -> 3 (spec) -> 3b (skip w/ reason) -> 4 (plan) -> 5 -> 6 (tdd) -> 7 (qa)
+        (ledger / "docs" / "designs").mkdir(parents=True)
+        (ledger / "docs" / "designs" / "d1.md").write_text("# Design\n", encoding="utf-8")
+        (ledger / "plans").mkdir()
+        (ledger / "plans" / "p1.md").write_text("# Plan\n", encoding="utf-8")
+        (ledger / "qa").mkdir()
+        (ledger / "qa" / "proof.json").write_text(json.dumps({
+            "version": 1, "command": ["pytest", "-k", "test_x"], "cwd": str(ledger), "exit_code": 0,
+            "head": git_ok(ledger, ["rev-parse", "HEAD"]), "status_porcelain": [],
+            "dirty_hashes": {}, "output_sha256": "a" * 64,
+        }) + "\n", encoding="utf-8")
+        (ledger / "MERGE_EVIDENCE.md").write_text("Verdict: APPROVE\n", encoding="utf-8")
+
         assert invoke(ledger, ["release", "--agent", "a1", "--phase", "3", "--complete", "1", "--spec", "docs/designs/d1.md", "--next", "/sdlc-design"]).returncode == 0
         assert invoke(ledger, ["release", "--agent", "a1", "--phase", "4", "--complete", "3", "--skip", "3b", "--skip-reason", "low risk doc delta", "--plan", "plans/p1.md", "--next", "/sdlc-decompose"]).returncode == 0
         assert invoke(ledger, ["release", "--agent", "a1", "--phase", "5", "--complete", "4", "--next", "/sdlc-build"]).returncode == 0
@@ -1139,6 +1285,74 @@ def run_self_test():
         assert d_v1["progress_strip"] == "[0· 1· 2· 3· 3b· 4· 5· 6· 7▶ 8· 9·]", d_v1["progress_strip"]
         t_v1 = invoke(v1, ["next"]).stdout
         assert "re-run fresh review" in t_v1, t_v1
+
+        # 6e. Step 35 loophole refusals (all must exit 3)
+        loop = root / "loophole"
+        loop.mkdir()
+        git_ok(loop, ["init", "-b", "main"])
+        git_ok(loop, ["config", "user.email", "test@example.local"])
+        git_ok(loop, ["config", "user.name", "Test"])
+        (loop / "AGENTS.md").write_text("# AGENTS\n", encoding="utf-8")
+        (loop / "docs" / "designs").mkdir(parents=True)
+        (loop / "docs" / "designs" / "spec.md").write_text("# Spec\n", encoding="utf-8")
+        (loop / "plans").mkdir()
+        (loop / "plans" / "plan.md").write_text("# Plan\n", encoding="utf-8")
+        (loop / "qa").mkdir()
+        (loop / "qa" / "bad.json").write_text('{"ok": true}\n', encoding="utf-8")
+        (loop / "MERGE_EVIDENCE.md").write_text("Verdict: APPROVE\n", encoding="utf-8")
+        commit_all(loop, "init loopholes")
+        (loop / "qa" / "good.json").write_text(json.dumps({
+            "version": 1, "command": ["echo", "pass"], "cwd": str(loop), "exit_code": 0,
+            "head": git_ok(loop, ["rev-parse", "HEAD"]), "status_porcelain": [],
+            "dirty_hashes": {}, "output_sha256": "b" * 64,
+        }) + "\n", encoding="utf-8")
+
+        # 6e-1. Batched --complete on full track -> exit 3
+        r_batch = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "5", "--complete", "1", "--complete", "3", "--complete", "4"])
+        assert r_batch.returncode == 3 and "one-phase-per-release" in r_batch.stdout, r_batch.stdout
+
+        # 6e-2. Fake/self --design-review -> exit 3
+        r_self = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "4", "--design-review", "inline-self-check-ok (pending Phase 7 fresh review)"])
+        assert r_self.returncode == 3 and "self-review" in r_self.stdout, r_self.stdout
+
+        # 6e-3. Missing --spec / --plan files -> exit 3
+        r_nospec = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "3", "--spec", "docs/designs/missing.md"])
+        assert r_nospec.returncode == 3 and "--spec" in r_nospec.stdout, r_nospec.stdout
+        r_noplan = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "4", "--plan", "plans/missing.md"])
+        assert r_noplan.returncode == 3 and "--plan" in r_noplan.stdout, r_noplan.stdout
+
+        # 6e-4. Advancing to Phase 5 with 3b absent from ledger (even with valid --spec, --plan, and --design-review value) -> exit 3
+        assert invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "3", "--complete", "1", "--spec", "docs/designs/spec.md"]).returncode == 0
+        assert invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "4", "--complete", "3", "--plan", "plans/plan.md", "--design-review", "fresh:reviewer-b"]).returncode == 0
+        r_no3b = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "5", "--complete", "4"])
+        assert r_no3b.returncode == 3 and "3b" in r_no3b.stdout, r_no3b.stdout
+
+        # Complete 3b properly with distinct reviewer, then advance to 5
+        assert invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "5", "--complete", "3b", "--design-review", "fresh:reviewer-b"]).returncode == 0
+
+        # 6e-5. Hand-rolled receipt missing prove_run.py keys -> exit 3
+        r_badrc = invoke(loop, [
+            "release", "--agent", "a1", "--track", "full", "--phase", "6", "--complete", "5",
+            "--tdd-red", "pytest", "--tdd-red-exit", "1", "--tdd-green", "pytest", "--tdd-green-exit", "0",
+            "--receipt", "qa/bad.json",
+        ])
+        assert r_badrc.returncode == 3 and "prove_run.py" in r_badrc.stdout, r_badrc.stdout
+
+        # Valid receipt -> 6 -> 7
+        assert invoke(loop, [
+            "release", "--agent", "a1", "--track", "full", "--phase", "6", "--complete", "5",
+            "--tdd-red", "pytest", "--tdd-red-exit", "1", "--tdd-green", "pytest", "--tdd-green-exit", "0",
+            "--receipt", "qa/good.json",
+        ]).returncode == 0
+        assert invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "7", "--complete", "6", "--receipt", "qa/good.json"]).returncode == 0
+
+        # 6e-6. Advancing 7 -> 8 without --merge-evidence -> exit 3
+        r_nome = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "8", "--complete", "7"])
+        assert r_nome.returncode == 3 and "--merge-evidence" in r_nome.stdout, r_nome.stdout
+
+        # Valid --merge-evidence -> 8 succeeds
+        r_ok8 = invoke(loop, ["release", "--agent", "a1", "--track", "full", "--phase", "8", "--complete", "7", "--merge-evidence", "MERGE_EVIDENCE.md"])
+        assert r_ok8.returncode == 0, f"{r_ok8.stdout} {r_ok8.stderr}"
 
     print("HANDOFF_SELF_TEST: PASS")
     return 0
