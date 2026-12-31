@@ -66,16 +66,18 @@ Missing artifact at handoff → stop and `question` the previous owner; never fa
 End **every** `sdlc-*` turn with this compact progress strip and reply menu so users usually just type `1`, `2`, or `3` (or `continue`):
 
 ```text
-Progress: [0✓ 1✓ 2· 3✓ 3b✓ 4✓ 5✓ 6▶ 7· 8· 9·] | Track: full | Retry: 0/2
+Progress: [0✓ 1✓ 2· 3✓ 3b⊘ 4✓ 5✓ 6▶ 7· 8· 9·] | Track: full | Retry: 0/2
 Gate: <owner: Product owner|Tech lead|Engineer (author != approver)|Release manager|On-call | Auto retry>
 Reply:  1 = Continue → /sdlc-<phase> (recommended)
         2 = Optional → /sdlc-<deeper-check>
         3 = Explain  → /sdlc-tutor
 ```
 
+Legend: `✓` completed (`completed_phases`), `⊘` explicitly skipped with `--skip-reason` (`skipped_phases`), `–` skipped by `fast` track, `▶` active phase, `·` not run yet (never mark unrun phases `✓`). Copy `Reply: 1 / 2 / 3` verbatim from `python3 scripts/handoff.py next`. After Phase `7` returns `GAPS` or `REQUEST_CHANGES` and fixes are applied, bump `--retry-round`, set `fresh_review_required: true`, and re-run fresh-context `/sdlc-review` before offering approval.
+
 When a fresh session is required (Phase `3b` or Phase `7`), also print: `Open a fresh chat/thread (ideally another harness/model) and paste: /sdlc continue`.
 
-**Baton persistence:** Write-capable phase agents update `.sdlc-state/<sanitized-branch>.json` via `python3 scripts/handoff.py release --agent <label> --phase <N> --next "/sdlc-<next>"` (preserving `retry_round`) before replying. Strictly read-only agents (`sdlc-router`, `sdlc-review`, `egm-*`) do **not** write files; they print the suggested `handoff.py release` line inline. For any question about *stage, why, or next command*, use `/sdlc-tutor` (`sdlc-router`).
+**Baton persistence:** Write-capable phase agents update `.sdlc-state/<sanitized-branch>.json` via `python3 scripts/handoff.py release --agent <label> --phase <N> --next "/sdlc-<next>"` (recording `--complete`, `--spec`, `--plan`, `--tdd-red`/`--tdd-green`, `--receipt`, `--protected-diff`, `--skill-loaded`, and preserving `retry_round`) before replying. Strictly read-only agents (`sdlc-router`, `sdlc-review`, `egm-*`) do **not** write files; they print the suggested `handoff.py release` line inline. For any question about *stage, why, or next command*, use `/sdlc-tutor` (`sdlc-router`).
 
 ## Subagents & Wave Batching (Max 2 Parallel)
 

@@ -154,6 +154,57 @@ def emit(data, json_out, lines):
             print(line)
 
 
+PHASE_SLOTS = ("0", "1", "2", "3", "3b", "4", "5", "6", "7", "8", "9")
+FAST_SKIP_SLOTS = frozenset({"0", "2", "3", "3b", "4", "9"})
+PRE_BUILD_PHASES = frozenset({"0", "1", "2", "3", "3b", "4"})
+BUILD_AND_LATER_PHASES = frozenset({"5", "6", "7", "8", "9"})
+
+
+def _normalize_phase_list(val):
+    if not isinstance(val, list):
+        return []
+    out = []
+    for item in val:
+        s = str(item)
+        if s in PHASE_SLOTS and s not in out:
+            out.append(s)
+    return out
+
+
+def _normalize_skipped_map(val):
+    if not isinstance(val, dict):
+        return {}
+    out = {}
+    for k, v in val.items():
+        ks = str(k)
+        if ks in PHASE_SLOTS:
+            out[ks] = str(v)
+    return out
+
+
+def _normalize_evidence(val):
+    ev = dict(val) if isinstance(val, dict) else {}
+    skills = ev.get("skills_loaded")
+    if isinstance(skills, list):
+        dedup = []
+        for s in skills:
+            st = str(s).strip()
+            if st and st not in dedup:
+                dedup.append(st)
+        ev["skills_loaded"] = dedup
+    else:
+        ev["skills_loaded"] = []
+    return ev
+
+
+def _check_tdd_evidence(evidence):
+    red_exit = evidence.get("tdd_red_exit")
+    green_exit = evidence.get("tdd_green_exit")
+    red_ok = isinstance(red_exit, int) and not isinstance(red_exit, bool) and red_exit != 0
+    green_ok = isinstance(green_exit, int) and not isinstance(green_exit, bool) and green_exit == 0
+    return (red_ok and green_ok) or bool((evidence.get("skip_tdd_reason") or "").strip())
+
+
 def cmd_claim(args, cwd):
     branch_key, dirty, raw_branch = detect_git_state(cwd, args.state_dir)
     sdir, bpath = state_path_for(cwd, args.state_dir, branch_key)
@@ -178,14 +229,14 @@ def cmd_claim(args, cwd):
     ttl = max(1, int(args.ttl_minutes))
     expires = now + datetime.timedelta(minutes=ttl)
     updated = {
-        "schema_version": 1,
+        "schema_version": 2,
         "branch": branch_key,
         "git_branch": raw_branch,
         "holder": args.agent,
         "claimed_at": iso_utc(now),
         "expires_at": iso_utc(expires),
         "ttl_minutes": ttl,
-        "active_phase": args.phase if args.phase is not None else baton.get("active_phase"),
+        "active_phase": str(args.phase) if args.phase is not None else (str(baton.get("active_phase")) if baton.get("active_phase") is not None else None),
         "track": args.track if args.track is not None else baton.get("track"),
         "task": args.task if args.task is not None else baton.get("task"),
         "retry_round": int(baton.get("retry_round") or 0),
@@ -193,6 +244,9 @@ def cmd_claim(args, cwd):
         "fresh_review_required": bool(baton.get("fresh_review_required", False)),
         "next_command": baton.get("next_command"),
         "note": baton.get("note"),
+        "completed_phases": _normalize_phase_list(baton.get("completed_phases")),
+        "skipped_phases": _normalize_skipped_map(baton.get("skipped_phases")),
+        "evidence": _normalize_evidence(baton.get("evidence")),
         "updated_at": iso_utc(now),
     }
     try:
@@ -230,9 +284,125 @@ def cmd_release(args, cwd):
         emit({"ok": False, "error": msg, "branch": branch_key, "holder": holder}, args.json, [msg])
         return 3
 
+    skip_list = list(args.skip or [])
+    skip_reason = (args.skip_reason or "").strip()
+    skip_gate_reason = (args.skip_gate_reason or "").strip()
+    if skip_list and not skip_reason:
+        msg = "REFUSED: --skip requires --skip-reason <text>"
+        emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
+        return 3
+    if args.force_skip_gate and not (skip_reason or skip_gate_reason):
+        msg = "REFUSED: --force-skip-gate requires --skip-reason <text>"
+        emit({"ok": False, "error": msg, "branch": branch_key}, args.json, [msg])
+        return 3
+
+    completed_phases = _normalize_phase_list(baton.get("completed_phases"))
+    for p in (args.complete or []):
+        ps = str(p)
+        if ps in PHASE_SLOTS and ps not in completed_phases:
+            completed_phases.append(ps)
+
+    skipped_phases = _normalize_skipped_map(baton.get("skipped_phases"))
+    for p in skip_list:
+        ps = str(p)
+        if ps in PHASE_SLOTS:
+            skipped_phases[ps] = skip_reason
+
+    evidence = _normalize_evidence(baton.get("evidence"))
+    if args.spec is not None:
+        evidence["spec_path"] = args.spec
+    if args.design_review is not None:
+        evidence["design_review"] = args.design_review
+    if args.plan is not None:
+        evidence["plan_path"] = args.plan
+    if args.tdd_red is not None:
+        evidence["tdd_red_cmd"] = args.tdd_red
+    if args.tdd_red_exit is not None:
+        evidence["tdd_red_exit"] = int(args.tdd_red_exit)
+    if args.tdd_green is not None:
+        evidence["tdd_green_cmd"] = args.tdd_green
+    if args.tdd_green_exit is not None:
+        evidence["tdd_green_exit"] = int(args.tdd_green_exit)
+    if args.receipt is not None:
+        evidence["qa_receipt"] = args.receipt
+    if args.protected_diff is not None:
+        evidence["protected_diff_verdict"] = args.protected_diff
+    if args.merge_evidence is not None:
+        evidence["merge_evidence_path"] = args.merge_evidence
+    if args.skip_tdd_reason is not None:
+        evidence["skip_tdd_reason"] = args.skip_tdd_reason.strip()
+    if skip_gate_reason:
+        evidence["skip_gate_reason"] = skip_gate_reason
+    for sk in (args.skill_loaded or []):
+        sks = str(sk).strip()
+        if sks and sks not in evidence["skills_loaded"]:
+            evidence["skills_loaded"].append(sks)
+
+    prev_phase = str(baton.get("active_phase")) if baton.get("active_phase") is not None else None
+    target_phase = str(args.phase) if args.phase is not None else prev_phase
+    track = args.track if args.track is not None else (baton.get("track") or "full")
+    if track not in ("fast", "full"):
+        track = "full"
+    override_reason = skip_reason or skip_gate_reason
+
+    # Transition & gate checks (when moving to a phase).
+    if args.phase is not None and target_phase != prev_phase:
+        # 1. Full track: block advancing to Phase 5+ from pre-build without 3, 3b, 4.
+        if track == "full" and target_phase in BUILD_AND_LATER_PHASES and (prev_phase is None or prev_phase in PRE_BUILD_PHASES):
+            missing_design = []
+            if not (evidence.get("spec_path") or "3" in skipped_phases):
+                missing_design.append(("3", "spec_path (--spec)"))
+            if not (evidence.get("design_review") or "3b" in completed_phases or "3b" in skipped_phases):
+                missing_design.append(("3b", "design_review (--design-review or --complete 3b)"))
+            if not (evidence.get("plan_path") or "4" in skipped_phases):
+                missing_design.append(("4", "plan_path (--plan)"))
+            if missing_design:
+                if args.force_skip_gate:
+                    for mp, _ in missing_design:
+                        skipped_phases[mp] = override_reason
+                else:
+                    detail = ", ".join(f"{mp} ({lbl})" for mp, lbl in missing_design)
+                    msg = f"REFUSED: cannot advance to phase {target_phase} on full track; missing: {detail} (or pass --skip <phase> --skip-reason / --force-skip-gate --skip-reason)"
+                    emit({"ok": False, "error": msg, "branch": branch_key, "missing": [mp for mp, _ in missing_design]}, args.json, [msg])
+                    return 3
+
+        # 2. TDD gate: block advancing from Phase 5 to Phase 6 or 7 without RED->GREEN or --skip-tdd-reason.
+        if prev_phase == "5" and target_phase in ("6", "7") and not _check_tdd_evidence(evidence):
+            if args.force_skip_gate:
+                evidence["skip_tdd_reason"] = override_reason
+            else:
+                msg = (
+                    f"REFUSED: cannot advance from phase 5 to {target_phase}; missing failing-first TDD evidence "
+                    "(--tdd-red-exit <nonzero> and --tdd-green-exit 0) or --skip-tdd-reason"
+                )
+                emit({"ok": False, "error": msg, "branch": branch_key, "missing": ["tdd_red_green"]}, args.json, [msg])
+                return 3
+
+        # 3. QA gate: block advancing to Phase 7 without qa_receipt or protected_diff_verdict == PASS.
+        if target_phase == "7":
+            qa_ok = (
+                bool(evidence.get("qa_receipt"))
+                or evidence.get("protected_diff_verdict") == "PASS"
+                or bool((evidence.get("skip_gate_reason") or "").strip())
+            )
+            if not qa_ok:
+                if args.force_skip_gate:
+                    evidence["skip_gate_reason"] = override_reason
+                    if "6" not in completed_phases and "6" not in skipped_phases:
+                        skipped_phases["6"] = override_reason
+                else:
+                    msg = (
+                        "REFUSED: cannot advance to phase 7; missing qa_receipt (--receipt) or "
+                        "--protected-diff PASS (or --skip-gate-reason)"
+                    )
+                    emit({"ok": False, "error": msg, "branch": branch_key, "missing": ["qa_receipt_or_protected_diff"]}, args.json, [msg])
+                    return 3
+
+    auto_fresh = bool(args.phase is not None and target_phase in ("3b", "7"))
+    fresh_review_required = bool(args.fresh_review or auto_fresh or baton.get("fresh_review_required", False))
     retry_round = args.retry_round if args.retry_round is not None else int(baton.get("retry_round") or 0)
     updated = {
-        "schema_version": 1,
+        "schema_version": 2,
         "branch": branch_key,
         "git_branch": raw_branch,
         "holder": None,
@@ -240,14 +410,17 @@ def cmd_release(args, cwd):
         "claimed_at": None,
         "expires_at": None,
         "ttl_minutes": None,
-        "active_phase": args.phase if args.phase is not None else baton.get("active_phase"),
+        "active_phase": target_phase,
         "track": args.track if args.track is not None else baton.get("track"),
         "task": baton.get("task"),
         "retry_round": retry_round,
         "last_receipt": args.receipt if args.receipt is not None else baton.get("last_receipt"),
-        "fresh_review_required": bool(args.fresh_review or baton.get("fresh_review_required", False)),
+        "fresh_review_required": fresh_review_required,
         "next_command": args.next if args.next is not None else baton.get("next_command"),
         "note": args.note if args.note is not None else baton.get("note"),
+        "completed_phases": completed_phases,
+        "skipped_phases": skipped_phases,
+        "evidence": evidence,
         "updated_at": iso_utc(now),
     }
     try:
@@ -352,9 +525,6 @@ def _receipt_status(cwd, last_receipt):
         return "external_unchecked"
 
 
-PHASE_SLOTS = ("0", "1", "2", "3", "3b", "4", "5", "6", "7", "8", "9")
-FAST_SKIP_SLOTS = frozenset({"0", "2", "3", "3b", "4", "9"})
-
 PHASE_META = {
     "0": ("/sdlc-foundation", "/sdlc-tutor", "Maintainer / Tech lead", False,
           "Bootstrap AGENTS.md, CONSTRAINTS.md, and GLOSSARY.md for this repo."),
@@ -409,29 +579,45 @@ MERGE_APPROVED_RE = re.compile(r"(?im)\bapprove[d]?\b")
 UNCHECKED_TASK_RE = re.compile(r"(?m)^\s*-\s*\[\s\]\s+")
 
 
-def _build_progress_strip(phase_key, track):
+def _build_progress_strip(phase_key, track, completed_phases=None, skipped_phases=None):
     active = str(phase_key) if phase_key is not None else "1"
-    active_idx = PHASE_SLOTS.index(active) if active in PHASE_SLOTS else 0
     skip = FAST_SKIP_SLOTS if track == "fast" else frozenset()
+    completed = set(_normalize_phase_list(completed_phases))
+    skipped = _normalize_skipped_map(skipped_phases)
     tokens = []
-    for idx, slot in enumerate(PHASE_SLOTS):
-        if slot in skip and slot != active:
-            mark = "–"
-        elif slot == active:
+    for slot in PHASE_SLOTS:
+        if slot == active:
             mark = "▶"
-        elif idx < active_idx and slot != "2":
+        elif slot in skipped:
+            mark = "⊘"
+        elif slot in completed:
             mark = "✓"
+        elif slot in skip:
+            mark = "–"
         else:
             mark = "·"
         tokens.append(f"{slot}{mark}")
     return "[" + " ".join(tokens) + "]"
 
 
+def _find_design_inputs(cwd):
+    root = Path(cwd)
+    found = []
+    for rel in ("docs/prd", "docs/tickets"):
+        d = root / rel
+        for p in _md_files(d):
+            found.append(f"{rel}/{p.name}")
+    return found
+
+
 def _detect_phase_heuristic(cwd, track, dirty, last_receipt, receipt_status):
     root = Path(cwd)
-    # Phase 0 (full only)
+    # Phase 0 (full only): GLOSSARY.md or docs/agents/GLOSSARY.md satisfies glossary check.
     if track != "fast":
-        missing_foundation = [f for f in ("AGENTS.md", "CONSTRAINTS.md", "GLOSSARY.md") if not (root / f).is_file()]
+        missing_foundation = [f for f in ("AGENTS.md", "CONSTRAINTS.md") if not (root / f).is_file()]
+        has_glossary = (root / "GLOSSARY.md").is_file() or (root / "docs" / "agents" / "GLOSSARY.md").is_file()
+        if not has_glossary:
+            missing_foundation.append("GLOSSARY.md")
         if missing_foundation:
             return "0"
     # Phase 1
@@ -502,6 +688,9 @@ def cmd_next(args, cwd):
     last_receipt = (baton or {}).get("last_receipt")
     receipt_status = _receipt_status(cwd, last_receipt)
 
+    completed_phases = _normalize_phase_list((baton or {}).get("completed_phases"))
+    skipped_phases = _normalize_skipped_map((baton or {}).get("skipped_phases"))
+    evidence = _normalize_evidence((baton or {}).get("evidence"))
     baton_next = ((baton or {}).get("next_command") or "").strip()
     if baton and baton_next:
         source = "baton"
@@ -513,16 +702,30 @@ def cmd_next(args, cwd):
         _, opt_cmd, gate, meta_fresh, meta_prompt = PHASE_META[phase_key]
         fresh_session = bool(baton.get("fresh_review_required", False) or meta_fresh)
         resume_prompt = str(baton.get("note") or meta_prompt)
+        # Never allow Reply 1 to skip a required fresh review.
+        if fresh_session and phase_key in ("3b", "7"):
+            expected_cmd = "/sdlc-design-review" if phase_key == "3b" else "/sdlc-review"
+            if next_command.split()[0] != expected_cmd:
+                next_command = expected_cmd
     else:
         source = "heuristic"
         phase_key = _detect_phase_heuristic(cwd, track, dirty, last_receipt, receipt_status)
         next_command, opt_cmd, gate, fresh_session, resume_prompt = PHASE_META[phase_key]
         if baton and baton.get("fresh_review_required"):
             fresh_session = True
+        if phase_key == "3":
+            design_inputs = _find_design_inputs(cwd)
+            if design_inputs:
+                resume_prompt = f"Draft the design doc under docs/designs/*.md (existing inputs: {', '.join(design_inputs)})."
 
-    progress_strip = _build_progress_strip(phase_key, track)
+    progress_strip = _build_progress_strip(phase_key, track, completed_phases, skipped_phases)
+    reply1_note = "recommended"
+    if fresh_session and retry_round > 0:
+        reply1_note = "re-run fresh review; required before approval"
+    elif fresh_session:
+        reply1_note = "fresh session required"
     data = {
-        "schema_version": 1,
+        "schema_version": 2,
         "source": source,
         "branch": branch_key,
         "track": track,
@@ -534,6 +737,9 @@ def cmd_next(args, cwd):
         "retry_round": retry_round,
         "max_retry": max_retry,
         "progress_strip": progress_strip,
+        "completed_phases": completed_phases,
+        "skipped_phases": skipped_phases,
+        "evidence": evidence,
         "holder": holder,
         "receipt_status": receipt_status,
         "dirty": dirty,
@@ -543,7 +749,7 @@ def cmd_next(args, cwd):
     lines = [
         f"Progress: {progress_strip} | Track: {track} | Retry: {retry_round}/{max_retry}",
         f"Source: {source} | Gate: {gate} | Fresh session: {'yes' if fresh_session else 'no'}",
-        f"Reply:  1 = Continue → {next_command} (recommended)",
+        f"Reply:  1 = Continue → {next_command} ({reply1_note})",
         f"        2 = Optional → {opt_cmd}",
         f"        3 = Explain  → /sdlc-tutor",
         f"Resume prompt: \"{resume_prompt}\"",
@@ -647,10 +853,11 @@ def run_self_test():
         r = invoke(repo, ["clear"])
         assert r.returncode == 3, f"expected 3 on active clear, got {r.returncode}"
 
-        # Release with retry-round 1 and receipt
+        # Release with retry-round 1 and receipt (with explicit TDD skip rationale for handoff mechanics test)
         r = invoke(
             repo,
             ["release", "--agent", "t3:codex", "--phase", "6", "--retry-round", "1",
+             "--skip-tdd-reason", "handoff mechanics self-test",
              "--receipt", "r.json", "--next", "/sdlc-test", "--fresh-review", "--note", "ci round 1"],
         )
         assert r.returncode == 0, r.stderr
@@ -837,6 +1044,102 @@ def run_self_test():
         d = next_json(rel_fast)
         assert d["track"] == "fast" and d["max_retry"] == 1 and d["retry_round"] == 1
 
+        # 6. Honest phase ledger & transition guards (Step 34)
+        ledger = root / "ledger"
+        ledger.mkdir()
+        git_ok(ledger, ["init", "-b", "main"])
+        git_ok(ledger, ["config", "user.email", "test@example.local"])
+        git_ok(ledger, ["config", "user.name", "Test"])
+        (ledger / "AGENTS.md").write_text("# AGENTS\n", encoding="utf-8")
+        commit_all(ledger, "init")
+
+        # 6a. Jumping 1 -> 7 on full without --skip/--force-skip-gate exits 3 and leaves 3..6 as ·
+        assert invoke(ledger, ["release", "--agent", "a1", "--track", "full", "--phase", "1", "--complete", "0", "--next", "/sdlc-plan"]).returncode == 0
+        r_jump = invoke(ledger, ["release", "--agent", "a1", "--track", "full", "--phase", "7", "--next", "/sdlc-review"])
+        assert r_jump.returncode == 3, f"expected exit 3 on 1->7 jump, got {r_jump.returncode}: {r_jump.stdout}"
+        assert "missing:" in r_jump.stdout
+        d_jump = next_json(ledger)
+        assert d_jump["progress_strip"] == "[0✓ 1▶ 2· 3· 3b· 4· 5· 6· 7· 8· 9·]", d_jump["progress_strip"]
+
+        # 6b. Full valid sequence 0 -> 1 -> 3 (spec) -> 3b (skip w/ reason) -> 4 (plan) -> 5 -> 6 (tdd) -> 7 (qa)
+        assert invoke(ledger, ["release", "--agent", "a1", "--phase", "3", "--complete", "1", "--spec", "docs/designs/d1.md", "--next", "/sdlc-design"]).returncode == 0
+        assert invoke(ledger, ["release", "--agent", "a1", "--phase", "4", "--complete", "3", "--skip", "3b", "--skip-reason", "low risk doc delta", "--plan", "plans/p1.md", "--next", "/sdlc-decompose"]).returncode == 0
+        assert invoke(ledger, ["release", "--agent", "a1", "--phase", "5", "--complete", "4", "--next", "/sdlc-build"]).returncode == 0
+
+        # Advancing 5 -> 6 without TDD evidence or --skip-tdd-reason exits 3
+        r_notdd = invoke(ledger, ["release", "--agent", "a1", "--phase", "6", "--complete", "5", "--next", "/sdlc-test"])
+        assert r_notdd.returncode == 3, f"expected exit 3 on 5->6 missing TDD, got {r_notdd.returncode}: {r_notdd.stdout}"
+        assert "TDD" in r_notdd.stdout
+
+        # Now supply RED (rc=1) + GREEN (rc=0) -> 6 succeeds
+        r_tdd = invoke(ledger, [
+            "release", "--agent", "a1", "--phase", "6", "--complete", "5",
+            "--tdd-red", "pytest -k test_x", "--tdd-red-exit", "1",
+            "--tdd-green", "pytest -k test_x", "--tdd-green-exit", "0",
+            "--skill-loaded", "test-driven-development",
+            "--next", "/sdlc-test",
+        ])
+        assert r_tdd.returncode == 0, f"{r_tdd.stdout} {r_tdd.stderr}"
+
+        # Advance 6 -> 7 with receipt + protected-diff PASS (without --fresh-review; must auto-set True)
+        r_p7 = invoke(ledger, [
+            "release", "--agent", "a1", "--phase", "7", "--complete", "6",
+            "--receipt", "qa/proof.json", "--protected-diff", "PASS",
+            "--next", "/sdlc-review",
+        ])
+        assert r_p7.returncode == 0, f"{r_p7.stdout} {r_p7.stderr}"
+        d_p7 = next_json(ledger)
+        assert d_p7["progress_strip"] == "[0✓ 1✓ 2· 3✓ 3b⊘ 4✓ 5✓ 6✓ 7▶ 8· 9·]", d_p7["progress_strip"]
+        assert d_p7["fresh_session"] is True
+        st_p7 = json.loads(invoke(ledger, ["status", "--json"]).stdout)
+        assert st_p7["baton"]["fresh_review_required"] is True
+        assert st_p7["baton"]["evidence"]["skills_loaded"] == ["test-driven-development"]
+
+        # 6c. docs/agents/GLOSSARY.md satisfies Phase 0 heuristic; docs/prd/ surfaced on Phase 3
+        gloss = root / "gloss"
+        gloss.mkdir()
+        git_ok(gloss, ["init", "-b", "main"])
+        git_ok(gloss, ["config", "user.email", "test@example.local"])
+        git_ok(gloss, ["config", "user.name", "Test"])
+        (gloss / "AGENTS.md").write_text("# AGENTS\n", encoding="utf-8")
+        (gloss / "CONSTRAINTS.md").write_text("# CONSTRAINTS\n", encoding="utf-8")
+        (gloss / "docs" / "agents").mkdir(parents=True)
+        (gloss / "docs" / "agents" / "GLOSSARY.md").write_text("# GLOSSARY\n", encoding="utf-8")
+        (gloss / "docs" / "prd").mkdir(parents=True)
+        (gloss / "docs" / "prd" / "auth.md").write_text("# PRD\n", encoding="utf-8")
+        commit_all(gloss, "foundation via docs/agents")
+        assert next_json(gloss)["phase"] == "1"
+        (gloss / "triage").mkdir()
+        (gloss / "triage" / "T-1.md").write_text("status: approved\n", encoding="utf-8")
+        commit_all(gloss, "approved ticket")
+        d_gloss = next_json(gloss)
+        assert d_gloss["phase"] == "3" and "docs/prd/auth.md" in d_gloss["resume_prompt"], d_gloss
+
+        # 6d. Backwards compatibility with v1 baton JSON (no completed_phases / evidence)
+        v1 = root / "v1"
+        v1.mkdir()
+        git_ok(v1, ["init", "-b", "main"])
+        git_ok(v1, ["config", "user.email", "test@example.local"])
+        git_ok(v1, ["config", "user.name", "Test"])
+        (v1 / "README.md").write_text("v1\n", encoding="utf-8")
+        commit_all(v1, "init")
+        (v1 / DEFAULT_STATE_DIR).mkdir()
+        (v1 / DEFAULT_STATE_DIR / "main.json").write_text(json.dumps({
+            "schema_version": 1,
+            "branch": "main",
+            "holder": None,
+            "active_phase": 7,
+            "track": "full",
+            "retry_round": 1,
+            "fresh_review_required": True,
+            "next_command": "/sdlc-review",
+        }), encoding="utf-8")
+        d_v1 = next_json(v1)
+        assert d_v1["phase"] == "7" and d_v1["fresh_session"] is True
+        assert d_v1["progress_strip"] == "[0· 1· 2· 3· 3b· 4· 5· 6· 7▶ 8· 9·]", d_v1["progress_strip"]
+        t_v1 = invoke(v1, ["next"]).stdout
+        assert "re-run fresh review" in t_v1, t_v1
+
     print("HANDOFF_SELF_TEST: PASS")
     return 0
 
@@ -852,7 +1155,7 @@ def build_parser():
 
     p_claim = sub.add_parser("claim", parents=[common], help="claim the current branch baton (refuses dirty tree; exit 3 unless --force)")
     p_claim.add_argument("--agent", required=True, help="freeform agent label (e.g., t3:codex)")
-    p_claim.add_argument("--phase", type=int, choices=range(10), help="active SDLC phase (0-9)")
+    p_claim.add_argument("--phase", type=str, choices=PHASE_SLOTS, help="active SDLC phase (0-9 or 3b)")
     p_claim.add_argument("--track", choices=("fast", "full"), help="workflow track")
     p_claim.add_argument("--task", help="task identifier")
     p_claim.add_argument("--ttl-minutes", type=int, default=120, help="claim TTL in minutes (default: 120)")
@@ -860,13 +1163,29 @@ def build_parser():
 
     p_rel = sub.add_parser("release", parents=[common], help="release the current branch baton (warns on dirty tree; exit 0)")
     p_rel.add_argument("--agent", required=True, help="agent label releasing the baton")
-    p_rel.add_argument("--phase", type=int, choices=range(10), help="handoff SDLC phase (0-9)")
+    p_rel.add_argument("--phase", type=str, choices=PHASE_SLOTS, help="handoff SDLC phase (0-9 or 3b)")
     p_rel.add_argument("--track", choices=("fast", "full"), help="workflow track (preserves existing baton track if omitted)")
     p_rel.add_argument("--retry-round", type=int, choices=(0, 1, 2), help="bounded auto-retry round (0-2)")
     p_rel.add_argument("--receipt", help="last verification receipt path")
     p_rel.add_argument("--next", help="next command for incoming agent")
     p_rel.add_argument("--fresh-review", action="store_true", help="require fresh-context review next")
     p_rel.add_argument("--note", help="brief handoff note")
+    p_rel.add_argument("--complete", action="append", choices=PHASE_SLOTS, help="mark a completed phase (repeatable)")
+    p_rel.add_argument("--skip", action="append", choices=PHASE_SLOTS, help="explicitly skip a phase (repeatable; requires --skip-reason)")
+    p_rel.add_argument("--skip-reason", help="reason for --skip or --force-skip-gate")
+    p_rel.add_argument("--spec", help="spec/design doc path (Phase 3 evidence)")
+    p_rel.add_argument("--design-review", help="design review receipt/status (Phase 3b evidence)")
+    p_rel.add_argument("--plan", help="task plan path (Phase 4 evidence)")
+    p_rel.add_argument("--tdd-red", help="failing-first TDD test command")
+    p_rel.add_argument("--tdd-red-exit", type=int, help="exit code of failing-first TDD command (must be non-zero)")
+    p_rel.add_argument("--tdd-green", help="passing TDD test command")
+    p_rel.add_argument("--tdd-green-exit", type=int, help="exit code of passing TDD command (must be 0)")
+    p_rel.add_argument("--skip-tdd-reason", help="explicit rationale for skipping TDD RED->GREEN (e.g., docs-only)")
+    p_rel.add_argument("--protected-diff", choices=("PASS", "FAIL"), help="protected-diff check verdict")
+    p_rel.add_argument("--merge-evidence", help="path to MERGE_EVIDENCE.md")
+    p_rel.add_argument("--skill-loaded", action="append", help="record a loaded skill name (repeatable)")
+    p_rel.add_argument("--skip-gate-reason", help="explicit rationale for skipping QA/Phase 7 gate")
+    p_rel.add_argument("--force-skip-gate", action="store_true", help="override transition gate with explicit --skip-reason")
     p_rel.add_argument("--force", action="store_true", help="release even if held by another agent")
 
     sub.add_parser("status", parents=[common], help="read-only baton status for current branch")

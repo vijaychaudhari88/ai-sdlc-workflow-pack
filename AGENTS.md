@@ -65,9 +65,9 @@ All 25 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, 
 **Non-Interference Rule:** explicit workflow-length or phase slash commands (`/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`, `/sdlc-plan`, …) always override `sdlc-auto-route` — never re-classify, expand, or downgrade them. `sdlc-auto-route` lives at `.opencode/skills/sdlc-auto-route/SKILL.md` (pack-owned; `.agents/skills/` stays pure vendored).
 **Subagent Policy:** fresh-context subagents enabled on `sdlc-architect`, `sdlc-coding`, `sdlc-review`, `sdlc-qa` + 6 read-only `egm-*` Goldfish wrappers over `vendor/agents/egm/`. Spawn **at most 2 subagents in parallel per wave** (wait for both before the next wave; 6 Goldfish reviewers = 3 waves of 2).
 
-### Self-Teaching Handoff
+### Self-Teaching Handoff & Gate Enforcement
 
-Every `sdlc-*` turn ends with the `[0✓..9·]` progress strip + `1 / 2 / 3` reply footer defined in [docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md) (`1` Continue, `2` Optional, `3` Explain). Running `/sdlc` (empty args, `next`, or `continue`) resumes via `python3 scripts/handoff.py next` (baton `.sdlc-state/<branch>.json` → repo artifacts); write-capable agents update the baton via `handoff.py release --next ...`, read-only agents print it inline. `/sdlc-tutor` (→ `sdlc-router`) explains any stage without editing files.
+Every `sdlc-*` turn ends with the truthful `[0✓/⊘/–/▶/·..9]` strip + verbatim `1 / 2 / 3` footer from `python3 scripts/handoff.py next` ([docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md); `·` = not run, `⊘` = skipped with reason). Open the active phase's command + primary skill and print `Skills loaded: <names>`. `handoff.py release` enforces Spec-Driven (`3`/`3b`/`4`), failing-first TDD RED→GREEN (`5 → 6/7`), and QA/fresh-review (`7`) gates (exit `3` on illegal jumps). Write-capable agents update the baton; read-only agents print it inline. `/sdlc-tutor` explains any stage read-only.
 
 ### Permission Boundary Summary
 
