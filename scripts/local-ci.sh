@@ -25,6 +25,7 @@ run "sync_vendor.py --self-test" "$PY" scripts/sync_vendor.py --self-test
 run "check_careful.py --self-test" "$PY" scripts/check_careful.py --self-test
 run "check_protected_diff.py --self-test" "$PY" scripts/check_protected_diff.py --self-test
 run "handoff.py --self-test" "$PY" scripts/handoff.py --self-test
+run "export_harnesses.py --self-test" "$PY" scripts/export_harnesses.py --self-test
 if [ -n "$(ls .github/workflows/*.y*ml 2>/dev/null | head -n 1)" ]; then
   run "check_action_pins.py" "$PY" scripts/check_action_pins.py
 else

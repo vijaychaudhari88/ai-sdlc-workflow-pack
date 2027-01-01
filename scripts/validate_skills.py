@@ -381,7 +381,96 @@ def main(argv=None):
                 if rel not in dev_allow and hardcoded_dev_re.search(line):
                     errors.append(f"hardcoded device path in {rel}:{lineno}")
                     portability_errors += 1
-    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} egm_subagents={len(egm_files)} commands={len(cmd_files)} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} desc_gt_500={desc_gt_500} portability_errors={portability_errors} errors={len(errors)} warnings={len(warnings)}")
+    # Validate aliases/manifest.json, 56 ALIAS.md files, data/harnesses.json, and handoff.py parity.
+    alias_count = 0
+    manifest_path = ROOT / "aliases/manifest.json"
+    if not manifest_path.is_file():
+        errors.append("missing aliases/manifest.json")
+    else:
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            a_entries = manifest.get("aliases") or []
+            alias_count = len(a_entries)
+            if alias_count != 56:
+                errors.append(f"expected 56 aliases in aliases/manifest.json, found {alias_count}")
+            a_ids = [e.get("id") for e in a_entries]
+            if len(set(a_ids)) != len(a_ids):
+                errors.append("duplicate alias IDs in aliases/manifest.json")
+            valid_targets = set(a_ids) | {"done", None}
+            valid_phases = {"0", "1", "2", "3", "3b", "4", "5", "6", "7", "8", "9", "fb"}
+            agent_stems = {p.stem for p in AGENTS.glob("sdlc-*.md")}
+            allowed_alias_keys = {"name", "description", "compatibility", "metadata", "allowed-tools"}
+            alias_name_re = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$")
+            for e in a_entries:
+                aid = e.get("id")
+                if e.get("phase") not in valid_phases:
+                    errors.append(f"alias {aid}: invalid phase {e.get('phase')!r}")
+                if e.get("owner_agent") not in agent_stems:
+                    errors.append(f"alias {aid}: unknown owner_agent {e.get('owner_agent')!r}")
+                for sk in (e.get("skills") or []):
+                    if sk not in allowed_skills:
+                        errors.append(f"alias {aid}: unknown skill {sk!r}")
+                for k in ("next_full", "next_fast", "next_on_fail"):
+                    if e.get(k) not in valid_targets:
+                        errors.append(f"alias {aid}: unresolved {k}={e.get(k)!r}")
+                for o in (e.get("optional_next") or []):
+                    if o not in valid_targets:
+                        errors.append(f"alias {aid}: unresolved optional_next={o!r}")
+                ap = ROOT / "aliases" / str(aid) / "ALIAS.md"
+                if not ap.is_file():
+                    errors.append(f"missing canonical alias file: aliases/{aid}/ALIAS.md")
+                    continue
+                raw = ap.read_bytes()
+                if len(raw) > 2560:
+                    errors.append(f"alias {aid}/ALIAS.md exceeds 2.5 KB ({len(raw)} bytes)")
+                text = raw.decode("utf-8", errors="replace")
+                if re.search(r"!\s*`", text):
+                    errors.append(f"alias {aid}/ALIAS.md contains ! shell block")
+                if "$0" in text or "$1" in text:
+                    errors.append(f"alias {aid}/ALIAS.md uses positional arg ($0/$1)")
+                afm, _ = frontmatter(ap)
+                extra_keys = set(afm or {}) - allowed_alias_keys
+                if extra_keys:
+                    errors.append(f"alias {aid}/ALIAS.md non-portable frontmatter keys: {sorted(extra_keys)}")
+                if afm.get("name") != aid or not alias_name_re.match(str(afm.get("name", ""))):
+                    errors.append(f"alias {aid}/ALIAS.md invalid name: {afm.get('name')!r}")
+                adesc = afm.get("description")
+                if not isinstance(adesc, str) or not (1 <= len(adesc) <= 100):
+                    errors.append(f"alias {aid}/ALIAS.md description must be 1..100 chars")
+            # Parity check: handoff.py ALIAS_PROGRESSION == aliases/manifest.json
+            hp_text = (ROOT / "scripts/handoff.py").read_text(encoding="utf-8")
+            m_blk = re.search(r"# BEGIN GENERATED ALIAS_PROGRESSION\n(.*?)# END GENERATED ALIAS_PROGRESSION", hp_text, re.DOTALL)
+            if not m_blk:
+                errors.append("scripts/handoff.py missing GENERATED ALIAS_PROGRESSION markers")
+            else:
+                ns = {}
+                exec(m_blk.group(1), {}, ns)
+                expected_prog = {e["id"]: (e["phase"], e["next_full"], e["next_fast"]) for e in a_entries}
+                if ns.get("ALIAS_PROGRESSION") != expected_prog:
+                    errors.append("scripts/handoff.py ALIAS_PROGRESSION out of sync with aliases/manifest.json (run export_harnesses.py --sync-handoff)")
+        except Exception as exc:
+            errors.append(f"aliases validation error: {exc}")
+
+    harnesses_path = ROOT / "data/harnesses.json"
+    if not harnesses_path.is_file():
+        errors.append("missing data/harnesses.json")
+    else:
+        try:
+            hdata = json.loads(harnesses_path.read_text(encoding="utf-8"))
+            req_h = {"skills_dir", "commands_dir", "command_format", "arg_placeholder", "invocation_prefix", "legacy_commands_dir", "legacy_max_chars", "confidence", "notes"}
+            valid_fmts = {"skill", "markdown", "toml", "prompt-md", "none"}
+            for grp, exp_conf in (("first_class", "verified"), ("additional", "best-effort")):
+                for hk, hv in (hdata.get(grp) or {}).items():
+                    if not (req_h <= set(hv)):
+                        errors.append(f"harnesses.json {grp}.{hk} missing keys {sorted(req_h - set(hv))}")
+                    if hv.get("command_format") not in valid_fmts:
+                        errors.append(f"harnesses.json {grp}.{hk} invalid command_format {hv.get('command_format')!r}")
+                    if hv.get("confidence") != exp_conf:
+                        errors.append(f"harnesses.json {grp}.{hk} confidence must be {exp_conf!r}")
+        except Exception as exc:
+            errors.append(f"data/harnesses.json parse error: {exc}")
+
+    print(f"VALIDATE_SKILLS: skills={len(skill_names)} own_skills={len(own_skill_names)} agents={len(agent_files)} egm_subagents={len(egm_files)} commands={len(cmd_files)} aliases={alias_count} profiles={len(profiles)} workflows={len(workflows)} tiers={len(tiers.get('core', []))}/{len(tiers.get('standard', []))} desc_gt_500={desc_gt_500} portability_errors={portability_errors} errors={len(errors)} warnings={len(warnings)}")
     for w in warnings:
         print("  WARN:", w)
     for e in errors:
