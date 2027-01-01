@@ -33,7 +33,8 @@ Open your project in OpenCode v2.6.7 (or any Tier 0/1 harness) and type `/sdlc`.
 - **Start:** `/sdlc <task>` classifies `fast` vs `full`, prints the checklist, and hands off to Phase 1.
 - **Resume:** `/sdlc` (empty args), `/sdlc next`, or `continue` reads `.sdlc-state/<branch>.json` and repo artifacts (CLI: `python3 scripts/handoff.py next`) so you never have to remember which phase you left off on.
 - **Reply:** Answer `1` (Continue), `2` (Optional deeper check), or `3` (Explain via `/sdlc-tutor`). When Phase `3b` or `7` asks for a fresh session, open a new chat and paste `/sdlc continue`.
-- **Decluttered menu (optional):** Pass `--command-view slim` to `install.sh` to expose only `/sdlc`, `/sdlc-fast`, `/sdlc-full`, and `/sdlc-tutor` (default `full` installs all 25+10).
+- **Decluttered menu (optional):** Pass `--command-view slim` to `install.sh` to expose only `/sdlc`, `/sdlc-fast`, `/sdlc-full`, and `/sdlc-tutor` (default `full` installs all `25 + 56 + 10` on OpenCode or `63` router+alias `SKILL.md` on skill harnesses). Pass `--aliases-in-slim` to keep the 56 numbered aliases visible alongside the 4 slim entry commands.
+- **Numbered aliases (step-by-step):** Run `/sdlc-0`..`/sdlc-9` or `/sdlc-fb` (or sub-steps like `/sdlc-0-1`, `/sdlc-3b-1`, `/sdlc-5-3`). Codex invokes `$sdlc-<id>`, Devin/Windsurf invokes `@sdlc-<id>`, and fallback harnesses use `"run skill sdlc-<id>"`. On Antigravity, prefer `--skill-tier core` or `standard` to stay within the 20,000-token customization budget.
 
 ### What `/sdlc-foundation` Creates
 

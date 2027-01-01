@@ -1,6 +1,6 @@
 # Command Reference — Complete Slash-Command & Decision Matrix
 
-25 custom `/sdlc*` commands (24 phase/track/help/tutor commands + `/sdlc-full`) and 10 vendored `/addyosmani/*` commands.
+25 canonical `/sdlc*` commands + **56 numbered `/sdlc-<phase>[-<step>]` aliases** (`81` total exported on OpenCode in `full` view; `63` router+alias `SKILL.md` on skill harnesses; `4` in `slim` unless `--aliases-in-slim`) and 10 vendored `/addyosmani/*` commands.
 
 ## 1. Custom `/sdlc*` Commands (25)
 
@@ -10,7 +10,6 @@
 | `/sdlc-fast` | `sdlc-router` | Fast | Explicit `fast` profile (`profiles/workflows/fast.json`): Phases 1,5,6,7,8 | High-risk / multi-file (use `/sdlc-full`) | `egm-lite`, `verification-before-completion` | Non-interference: no upgrade |
 | `/sdlc-full` | `sdlc-router` | All | Explicit `full` profile (`profiles/workflows/full.json`): Phases 0–9 | ≤50-line low-risk fix | `triage`, `grill-with-docs`, `writing-plans` | Non-interference: no downgrade |
 | `/sdlc-help` | `sdlc-router` | All | List commands, tracks, gates | In scripts/CI | — | None |
-| `/sdlc-fast` | `sdlc-router` | Fast | ≤50-line low-risk change (typo, log, README) | Multi-file features | `karpathy-guidelines` | Brief Phase 1 only |
 | `/sdlc-standard` | `sdlc-router` | Standard | Multi-file feature, normal change | Auth/payments/schema | — | Phases 1→8 |
 | `/sdlc-high-assurance` | `sdlc-router` | High-Assurance | Auth, payments, schema, regulated, cross-service | Trivial changes | `arena`, `interrogate`, `blast-radius`, `statechart` | Zero auto-approval; dual verdicts |
 | `/sdlc-foundation` | `sdlc-foundation` | All (first run) | Establish context, constraints, conventions in a new repo | Repo already bootstrapped | `egm-bootstrap`, `constraint-driven-development`, `no-prose` | Constraints confirmed |
@@ -32,6 +31,14 @@
 | `/sdlc-deploy` | `sdlc-release` | All | Flag ladder, rollout, rollback/halt plan | Nothing to ship | `shipping-and-launch`, `ci-cd-and-automation`, `deprecation-and-migration` | **Release manager** |
 | `/sdlc-operate` | `sdlc-sre` | All | Rung 1 read-only RCA, SLO/drift watch | No production surface | `observability-and-instrumentation`, `why`, `egm-drift-report` | **On-call engineer** |
 | `/sdlc-tutor` | `sdlc-router` | All | Explain stage, why it exists, exact next command, fresh-session needs | When you need file edits (use the phase command) | `karpathy-guidelines`, `principle-*` | Never edits files |
+
+## 1b. Numbered Alias Commands (56 — Canonical Source: `aliases/manifest.json`)
+
+- **Phases 0–3b (21):** `/sdlc-0`, `/sdlc-0-1`, `/sdlc-0-2`, `/sdlc-0-3`, `/sdlc-0-4`, `/sdlc-1`, `/sdlc-1-1`, `/sdlc-1-2`, `/sdlc-1-3`, `/sdlc-1-4`, `/sdlc-2`, `/sdlc-3`, `/sdlc-3-1`, `/sdlc-3-2`, `/sdlc-3-3`, `/sdlc-3-4`, `/sdlc-3b`, `/sdlc-3b-1`, `/sdlc-3b-2`, `/sdlc-3b-3`, `/sdlc-3b-4`
+- **Phases 4–6e (19):** `/sdlc-4`, `/sdlc-4-1`, `/sdlc-4-2`, `/sdlc-4-3`, `/sdlc-5`, `/sdlc-5-1`, `/sdlc-5-2`, `/sdlc-5-3`, `/sdlc-5-4`, `/sdlc-5-5`, `/sdlc-5-6`, `/sdlc-6`, `/sdlc-6-1`, `/sdlc-6-2`, `/sdlc-6-3`, `/sdlc-6b`, `/sdlc-6c`, `/sdlc-6d`, `/sdlc-6e`
+- **Phases 7–9 & Feedback (16):** `/sdlc-7`, `/sdlc-7-1`, `/sdlc-7-2`, `/sdlc-7-3`, `/sdlc-7b`, `/sdlc-8`, `/sdlc-8-1`, `/sdlc-8-2`, `/sdlc-8-3`, `/sdlc-9`, `/sdlc-9-1`, `/sdlc-9-2`, `/sdlc-fb`, `/sdlc-fb-1`, `/sdlc-fb-2`, `/sdlc-fb-3`
+
+Codex invokes `$sdlc-<id>`, Devin/Windsurf invokes `@sdlc-<id>`, and fallback harnesses use `"run skill sdlc-<id>"`. Each alias enforces the 5-part anti-skip contract (`aliases/sdlc-*/ALIAS.md`).
 
 ## 2. Vendored `/addyosmani/*` Commands (10)
 
