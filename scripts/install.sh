@@ -27,6 +27,12 @@ FAIL_ON_CONFLICT=0
 PRESET=""
 CLAUDE_MD="auto"
 COMMAND_VIEW="full"
+ALIASES_IN_SLIM=0
+ANTIGRAVITY_LEGACY_WORKFLOWS=0
+ANTIGRAVITY_AGENTS=1
+ANTIGRAVITY_HIDE_VENDORED_SLASH="auto"
+INCLUDE_LEGACY_COMMANDS=0
+CODEX_OPENAI_YAML=0
 LINK_SKILLS=0
 LOCAL_EXCLUDE=0
 HARNESS_SET=0
@@ -41,6 +47,12 @@ NO_AGENTS_MD_SET=0
 NO_SKILLS_SET=0
 CLAUDE_MD_SET=0
 COMMAND_VIEW_SET=0
+ALIASES_IN_SLIM_SET=0
+AG_LEGACY_WF_SET=0
+AG_AGENTS_SET=0
+AG_HIDE_SLASH_SET=0
+INC_LEGACY_CMDS_SET=0
+CODEX_YAML_SET=0
 LINK_SKILLS_SET=0
 PRESET_SET=0
 
@@ -89,6 +101,13 @@ while [ $# -gt 0 ]; do
     --no-agents-md) NO_AGENTS_MD=1; NO_AGENTS_MD_SET=1; shift ;;
     --claude-md) CLAUDE_MD="${2:?missing claude-md mode}"; CLAUDE_MD_SET=1; shift 2 ;;
     --command-view) COMMAND_VIEW="${2:?missing command-view}"; COMMAND_VIEW_SET=1; shift 2 ;;
+    --aliases-in-slim) ALIASES_IN_SLIM=1; ALIASES_IN_SLIM_SET=1; shift ;;
+    --antigravity-legacy-workflows) ANTIGRAVITY_LEGACY_WORKFLOWS=1; AG_LEGACY_WF_SET=1; shift ;;
+    --no-antigravity-agents) ANTIGRAVITY_AGENTS=0; AG_AGENTS_SET=1; shift ;;
+    --antigravity-hide-vendored-slash) ANTIGRAVITY_HIDE_VENDORED_SLASH="on"; AG_HIDE_SLASH_SET=1; shift ;;
+    --no-antigravity-hide-vendored-slash) ANTIGRAVITY_HIDE_VENDORED_SLASH="off"; AG_HIDE_SLASH_SET=1; shift ;;
+    --include-legacy-commands) INCLUDE_LEGACY_COMMANDS=1; INC_LEGACY_CMDS_SET=1; shift ;;
+    --codex-openai-yaml) CODEX_OPENAI_YAML=1; CODEX_YAML_SET=1; shift ;;
     --link-skills) LINK_SKILLS=1; LINK_SKILLS_SET=1; shift ;;
     --local-exclude) LOCAL_EXCLUDE=1; shift ;;
     -h|--help)
@@ -106,7 +125,14 @@ while [ $# -gt 0 ]; do
       printf '%s\n' "  --include-hooks|--no-hooks      Toggle .githooks/ templates (does NOT mutate git config)"
       printf '%s\n' "  --include-control-planes|--no-control-planes  Toggle docs/CONTROL_PLANES.md (default: tracks --include-hooks)"
       printf '%s\n' "  --claude-md auto|on|off         Emit CLAUDE.md when claude selected (default: auto)"
-      printf '%s\n' "  --command-view full|slim        full (default: all 25+10 commands) or slim (4 entry commands: sdlc, sdlc-fast, sdlc-full, sdlc-tutor)"
+      printf '%s\n' "  --command-view full|slim        full (default: all 25+56+10 commands / 63 skills) or slim (4 entry commands)"
+      printf '%s\n' "  --aliases-in-slim               Include 56 numbered aliases alongside the 4 slim entry commands"
+      printf '%s\n' "  --antigravity-legacy-workflows  Emit legacy .agents/workflows/*.md for antigravity"
+      printf '%s\n' "  --no-antigravity-agents         Skip emitting .agents/agents/*.md for antigravity"
+      printf '%s\n' "  --antigravity-hide-vendored-slash | --no-antigravity-hide-vendored-slash"
+      printf '%s\n' "                                  Toggle disable-slash-command: true on vendored copies (default: ON solo antigravity, OFF multi-harness)"
+      printf '%s\n' "  --include-legacy-commands       Emit legacy commands/workflows for claude, cursor, windsurf"
+      printf '%s\n' "  --codex-openai-yaml             Emit agents/openai.yaml sidecar for codex alias skills"
       printf '%s\n' "  --link-skills                   POSIX opt-in: symlink .claude/skills -> ../.agents/skills"
       printf '%s\n' "  --local-exclude                 Append installed dot-dirs, .sdlc-install.json, .sdlc-state/ to .git/info/exclude"
       printf '%s\n' "  --no-skills --no-agents-md      Explicit opt-outs"
@@ -308,16 +334,35 @@ parse_harnesses() {
       done
     else
       case "$_t" in
-        universal|dsh|opencode|claude|codex|antigravity|cursor|copilot|gemini|windsurf)
-          case " $_expanded " in *" $_t "*) ;; *)
-            _expanded="$_expanded $_t"
-            if [ -n "$_csv" ]; then _csv="$_csv,$_t"; else _csv="$_t"; fi
-          ;; esac ;;
-        *)
-          IFS="$_old_ifs"
-          echo "Unknown harness: $_t (choose universal|dsh|opencode|claude|codex|antigravity|cursor|copilot|gemini|windsurf|all)" >&2
-          exit 2 ;;
+        devin) _t="windsurf" ;;
       esac
+      _valid=0
+      case "$_t" in
+        universal|dsh|opencode|claude|codex|antigravity|cursor|copilot|gemini|windsurf) _valid=1 ;;
+        *)
+          if command -v python3 >/dev/null 2>&1 && [ -f "$SRC/data/harnesses.json" ]; then
+            _canon="$(python3 - "$SRC/data/harnesses.json" "$_t" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+tok = sys.argv[2]
+tok = (d.get("aliases") or {}).get(tok, tok)
+if tok in (d.get("first_class") or {}) or tok in (d.get("additional") or {}):
+    print(tok)
+PY
+)"
+            if [ -n "$_canon" ]; then _t="$_canon"; _valid=1; fi
+          fi ;;
+      esac
+      if [ "$_valid" -eq 1 ]; then
+        case " $_expanded " in *" $_t "*) ;; *)
+          _expanded="$_expanded $_t"
+          if [ -n "$_csv" ]; then _csv="$_csv,$_t"; else _csv="$_t"; fi
+        ;; esac
+      else
+        IFS="$_old_ifs"
+        echo "Unknown harness: $_t (choose from data/harnesses.json or all)" >&2
+        exit 2
+      fi
     fi
   done
   IFS="$_old_ifs"
@@ -367,6 +412,12 @@ if [ "$CHECK_UPGRADE" -eq 1 ] || [ "$UPGRADE" -eq 1 ]; then
     "$LINK_SKILLS_SET" "$LINK_SKILLS" \
     "$PRESET_SET" "$PRESET" \
     "$COMMAND_VIEW_SET" "$COMMAND_VIEW" \
+    "$ALIASES_IN_SLIM_SET" "$ALIASES_IN_SLIM" \
+    "$AG_LEGACY_WF_SET" "$ANTIGRAVITY_LEGACY_WORKFLOWS" \
+    "$AG_AGENTS_SET" "$ANTIGRAVITY_AGENTS" \
+    "$AG_HIDE_SLASH_SET" "$ANTIGRAVITY_HIDE_VENDORED_SLASH" \
+    "$INC_LEGACY_CMDS_SET" "$INCLUDE_LEGACY_COMMANDS" \
+    "$CODEX_YAML_SET" "$CODEX_OPENAI_YAML" \
     "$SCRIPT_FILES" "$CHECKLIST_FILES" <<'PY'
 import json, subprocess, sys
 
@@ -390,8 +441,14 @@ cm_set, cm_cli = arg_pair(24)
 ls_set, ls_cli = arg_pair(26)
 pr_set, pr_cli = arg_pair(28)
 cv_set, cv_cli = arg_pair(30)
-script_files = set(sys.argv[32].split())
-checklist_files = set(sys.argv[33].split())
+ais_set, ais_cli = arg_pair(32)
+alw_set, alw_cli = arg_pair(34)
+aa_set, aa_cli = arg_pair(36)
+ahs_set, ahs_cli = arg_pair(38)
+ilc_set, ilc_cli = arg_pair(40)
+cy_set, cy_cli = arg_pair(42)
+script_files = set(sys.argv[44].split())
+checklist_files = set(sys.argv[45].split())
 
 old_hashes = stamp.get("managed_hashes") or {}
 v = int(stamp.get("schema_version") or 1)
@@ -478,6 +535,17 @@ command_view = cv_cli if cv_set else str(stamp.get("command_view") or "full")
 if command_view not in ("full", "slim"):
     sys.stderr.write(f"FAIL: invalid command_view {command_view!r} (choose full|slim)\n")
     sys.exit(2)
+aliases_in_slim = (ais_cli == "1") if ais_set else bool(stamp.get("aliases_in_slim", False))
+ag_legacy_wf = (alw_cli == "1") if alw_set else bool(stamp.get("antigravity_legacy_workflows", False))
+ag_agents = (aa_cli == "1") if aa_set else bool(stamp.get("antigravity_agents", True))
+if ahs_set:
+    ag_hide_slash = ahs_cli
+elif "antigravity_hide_vendored_slash" in stamp:
+    ag_hide_slash = "on" if stamp["antigravity_hide_vendored_slash"] is True else ("off" if stamp["antigravity_hide_vendored_slash"] is False else "auto")
+else:
+    ag_hide_slash = "auto"
+inc_legacy_cmds = (ilc_cli == "1") if ilc_set else bool(stamp.get("include_legacy_commands", False))
+codex_yaml = (cy_cli == "1") if cy_set else bool(stamp.get("codex_openai_yaml", False))
 
 # Preserve explicit booleans so the new --preset full default never silently enables
 # unrequested layers when upgrading a v1 or minimal/recommended install.
@@ -491,6 +559,20 @@ cmd.append("--include-vendor" if inc_vendor else "--no-vendor")
 cmd.append("--include-hooks" if inc_hooks else "--no-hooks")
 cmd.append("--include-control-planes" if inc_cp else "--no-control-planes")
 cmd.extend(["--claude-md", claude_md, "--command-view", command_view])
+if aliases_in_slim:
+    cmd.append("--aliases-in-slim")
+if ag_legacy_wf:
+    cmd.append("--antigravity-legacy-workflows")
+if not ag_agents:
+    cmd.append("--no-antigravity-agents")
+if ag_hide_slash == "on":
+    cmd.append("--antigravity-hide-vendored-slash")
+elif ag_hide_slash == "off":
+    cmd.append("--no-antigravity-hide-vendored-slash")
+if inc_legacy_cmds:
+    cmd.append("--include-legacy-commands")
+if codex_yaml:
+    cmd.append("--codex-openai-yaml")
 if no_agents_md:
     cmd.append("--no-agents-md")
 if no_skills:
@@ -706,6 +788,13 @@ if apply_mode:
             "include_agents_md": new_stamp.get("include_agents_md", True),
             "claude_md": new_stamp.get("claude_md", "auto"),
             "command_view": new_stamp.get("command_view", "full"),
+            "alias_count": new_stamp.get("alias_count", 56),
+            "aliases_in_slim": new_stamp.get("aliases_in_slim", False),
+            "antigravity_legacy_workflows": new_stamp.get("antigravity_legacy_workflows", False),
+            "antigravity_agents": new_stamp.get("antigravity_agents", True),
+            "antigravity_hide_vendored_slash": new_stamp.get("antigravity_hide_vendored_slash"),
+            "include_legacy_commands": new_stamp.get("include_legacy_commands", False),
+            "codex_openai_yaml": new_stamp.get("codex_openai_yaml", False),
             "link_skills": new_stamp.get("link_skills", False),
             "managed_symlinks": new_symlinks,
             "managed_hashes": dict(sorted(next_hashes.items())),
@@ -755,9 +844,7 @@ for h in $HARNESSES; do
   case "$h" in
     universal|dsh) NEED_PY=1; EXPORT_PY=1 ;;
     opencode)
-      HAS_CLI=1; HAS_OPENCODE=1
-      [ "$SKILL_TIER" = "full" ] || NEED_PY=1
-      ;;
+      HAS_CLI=1; HAS_OPENCODE=1; NEED_PY=1; EXPORT_PY=1 ;;
     claude)
       HAS_CLI=1; HAS_CLAUDE=1; NEED_PY=1; EXPORT_PY=1 ;;
     *)
@@ -815,33 +902,38 @@ fi
 managed_for() {
   case "$1" in
     universal|dsh)
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi
-      echo ".agents/rules" ;;
+      echo ".agents/skills"; echo ".agents/rules" ;;
     opencode)
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi
-      echo ".agents/rules"; echo ".opencode/commands"; echo ".opencode/agents" ;;
+      echo ".agents/skills"; echo ".agents/rules"; echo ".opencode/commands"; echo ".opencode/agents" ;;
     claude)
       echo ".claude"
       if [ "$CLAUDE_MD" != "off" ]; then echo "CLAUDE.md"; fi
-      if [ "$LINK_SKILLS" -eq 1 ] && [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
+      if [ "$LINK_SKILLS" -eq 1 ]; then echo ".agents/skills"; fi ;;
     codex)
-      echo ".codex"
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
+      echo ".codex"; echo ".agents/skills" ;;
     antigravity)
-      echo ".agents/workflows"; echo ".agents/rules"
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
+      echo ".agents/rules"; echo ".agents/skills"
+      if [ "$ANTIGRAVITY_AGENTS" -eq 1 ]; then echo ".agents/agents"; fi
+      if [ "$ANTIGRAVITY_LEGACY_WORKFLOWS" -eq 1 ]; then echo ".agents/workflows"; fi ;;
     cursor)
-      echo ".cursor"
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
+      echo ".cursor" ;;
     copilot)
-      echo ".github/prompts"; echo ".github/copilot-instructions.md"
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
+      echo ".github/prompts"; echo ".github/skills"; echo ".github/copilot-instructions.md" ;;
     gemini)
-      echo ".gemini"; echo "GEMINI.md"
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
+      echo ".gemini"; echo "GEMINI.md"; echo ".agents/skills" ;;
     windsurf)
-      echo ".windsurf"
-      if [ "$NO_SKILLS" -eq 0 ]; then echo ".agents/skills"; fi ;;
+      echo ".windsurf"; echo ".agents/skills" ;;
+    *)
+      if command -v python3 >/dev/null 2>&1 && [ -f "$SRC/data/harnesses.json" ]; then
+        python3 - "$SRC/data/harnesses.json" "$1" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+info = (d.get("first_class") or {}).get(sys.argv[2]) or (d.get("additional") or {}).get(sys.argv[2]) or {}
+for k in ("skills_dir", "commands_dir"):
+    if info.get(k):
+        print(info[k])
+PY
+      fi ;;
   esac
 }
 
@@ -897,6 +989,16 @@ if [ "$INCLUDE_CONTROL_PLANES" -eq 1 ]; then echo "  docs/         -> $ROOT_DIR/
 if [ "$HARNESS_CSV" = "all" ] && [ "$LINK_SKILLS" -eq 0 ] && [ "$NO_SKILLS" -eq 0 ]; then
   echo "  NOTE: --harness all mirrors skills into .claude/skills/ (pass --link-skills on POSIX to symlink instead)"
 fi
+case " $HARNESSES " in *" antigravity "*)
+  if [ "$SKILL_TIER" = "full" ]; then
+    echo "  WARN: --harness antigravity with --skill-tier full loads 113 vendored + 63 entry skills (disable-slash-command: true hides / menu clutter only, not preload tokens). Recommend --skill-tier core or standard to stay under the 20,000-token budget." >&2
+  fi
+  if [ "$ANTIGRAVITY_HIDE_VENDORED_SLASH" = "on" ]; then
+    case " $HARNESSES " in *" opencode "*|*" codex "*|*" windsurf "*|*" gemini "*|*" dsh "*|*" universal "*)
+      echo "  WARN: --antigravity-hide-vendored-slash mutates shared .agents/skills/ SKILL.md copies for co-installed harnesses." >&2 ;;
+    esac
+  fi ;;
+esac
 if [ "$DRY_RUN" -eq 1 ]; then
   if [ -n "$PROFILE_ARGS" ]; then
     python3 "$SRC/scripts/apply_profile.py" --target "$ROOT_DIR" $PROFILE_ARGS --dry-run
@@ -911,6 +1013,7 @@ backup_label() {
     .agents/rules) echo "agents-rules" ;;
     .opencode/commands) echo "opencode-commands" ;;
     .opencode/agents) echo "opencode-agents" ;;
+    .github/skills) echo "github/skills" ;;
     *) echo "$1" | tr './' '--' | sed 's/^-//' ;;
   esac
 }
@@ -1055,14 +1158,27 @@ elif [ "$EXPORT_PY" -eq 1 ]; then
   SKIP_AGENTS_MD=""
   [ "$NO_AGENTS_MD" -eq 1 ] && SKIP_AGENTS_MD="--skip-agents-md" || true
   TIER_ARGS="--skill-tier $SKILL_TIER --claude-md $CLAUDE_MD --command-view $COMMAND_VIEW"
+  [ "$ALIASES_IN_SLIM" -eq 1 ] && TIER_ARGS="$TIER_ARGS --aliases-in-slim" || true
+  [ "$ANTIGRAVITY_LEGACY_WORKFLOWS" -eq 1 ] && TIER_ARGS="$TIER_ARGS --antigravity-legacy-workflows" || true
+  [ "$ANTIGRAVITY_AGENTS" -eq 0 ] && TIER_ARGS="$TIER_ARGS --no-antigravity-agents" || true
+  [ "$ANTIGRAVITY_HIDE_VENDORED_SLASH" = "on" ] && TIER_ARGS="$TIER_ARGS --antigravity-hide-vendored-slash" || true
+  [ "$ANTIGRAVITY_HIDE_VENDORED_SLASH" = "off" ] && TIER_ARGS="$TIER_ARGS --no-antigravity-hide-vendored-slash" || true
+  [ "$INCLUDE_LEGACY_COMMANDS" -eq 1 ] && TIER_ARGS="$TIER_ARGS --include-legacy-commands" || true
+  [ "$CODEX_OPENAI_YAML" -eq 1 ] && TIER_ARGS="$TIER_ARGS --codex-openai-yaml" || true
+  [ "$LINK_SKILLS" -eq 1 ] && [ "$HAS_CLAUDE" -eq 1 ] && TIER_ARGS="$TIER_ARGS --link-skills" || true
   [ -n "$PROFILE_DISPLAY" ] && TIER_ARGS="$TIER_ARGS --profile $PROFILE_DISPLAY" || true
   python3 "$SRC/scripts/export_harnesses.py" --harness "$HARNESS_CSV" --flat --out "$ROOT_DIR" $EXPORT_SKILLS $SKIP_AGENTS_MD $TIER_ARGS
 fi
 
 # Opt-in POSIX symlink: .claude/skills -> ../.agents/skills (no duplicate copy).
 LINK_SKILLS_ACTIVE=0
-if [ "$LINK_SKILLS" -eq 1 ] && [ "$HAS_CLAUDE" -eq 1 ] && [ "$NO_SKILLS" -eq 0 ]; then
+if [ "$LINK_SKILLS" -eq 1 ] && [ "$HAS_CLAUDE" -eq 1 ]; then
   CLAUDE_SKILLS_DST="$(root_of .claude/skills)"
+  case " $HARNESSES " in *" antigravity "*)
+    if [ "$ANTIGRAVITY_HIDE_VENDORED_SLASH" = "on" ]; then
+      echo "  WARN: --link-skills with antigravity + --antigravity-hide-vendored-slash exposes disable-slash-command: true to Claude." >&2
+    fi ;;
+  esac
   if [ ! -d "$SKILLS_DST" ] && [ -d "$CLAUDE_SKILLS_DST" ] && [ ! -L "$CLAUDE_SKILLS_DST" ]; then
     mkdir -p "$(dirname "$SKILLS_DST")"
     mv "$CLAUDE_SKILLS_DST" "$SKILLS_DST"
@@ -1162,7 +1278,9 @@ if command -v python3 >/dev/null 2>&1; then
   python3 - "$ROOT_DIR" "$PACK_SHA" "$PRESET" "$HARNESS_CSV" "$HARNESSES" "$SKILL_TIER" \
     "$INCLUDE_SCRIPTS" "$INCLUDE_CHECKLISTS" "$INCLUDE_VENDOR" "$INCLUDE_HOOKS" "$INCLUDE_CONTROL_PLANES" \
     "$NO_AGENTS_MD" "$NO_SKILLS" "$CLAUDE_MD" "$LINK_SKILLS_ACTIVE" "$PROFILE_DISPLAY" \
-    "$GLOBAL_MODE" "$HOME" "$SCRIPT_FILES" "$CHECKLIST_FILES" "$HOOK_FILES" "$HAS_CLI" "$COMMAND_VIEW" <<'PY'
+    "$GLOBAL_MODE" "$HOME" "$SCRIPT_FILES" "$CHECKLIST_FILES" "$HOOK_FILES" "$HAS_CLI" "$COMMAND_VIEW" \
+    "$ALIASES_IN_SLIM" "$ANTIGRAVITY_LEGACY_WORKFLOWS" "$ANTIGRAVITY_AGENTS" "$ANTIGRAVITY_HIDE_VENDORED_SLASH" \
+    "$INCLUDE_LEGACY_COMMANDS" "$CODEX_OPENAI_YAML" "$SRC/data/harnesses.json" <<'PY'
 import datetime, hashlib, json, os, sys
 from pathlib import Path
 
@@ -1187,6 +1305,16 @@ checklist_files = sys.argv[20].split()
 hook_files = sys.argv[21].split()
 has_cli = sys.argv[22] == "1"
 command_view = sys.argv[23]
+aliases_in_slim = sys.argv[24] == "1"
+ag_legacy_wf = sys.argv[25] == "1"
+ag_agents = sys.argv[26] == "1"
+ag_hide_slash_raw = sys.argv[27]
+inc_legacy_cmds = sys.argv[28] == "1"
+codex_yaml = sys.argv[29] == "1"
+harnesses_json_path = Path(sys.argv[30])
+harnesses_reg = json.loads(harnesses_json_path.read_text(encoding="utf-8")) if harnesses_json_path.is_file() else {}
+all_reg = {**(harnesses_reg.get("first_class") or {}), **(harnesses_reg.get("additional") or {})}
+ag_hide_slash = True if ag_hide_slash_raw == "on" else (False if ag_hide_slash_raw == "off" else None)
 
 def base_for(rel, is_extra=False):
     if global_mode and not is_extra and not rel.startswith(".opencode/"):
@@ -1239,35 +1367,35 @@ def record(rel, owner, is_extra=False):
 
 def paths_for_harness(h):
     if h in ("universal", "dsh"):
-        res = [".agents/rules"]
-        if not no_skills:
-            res.append(".agents/skills")
-        return res
+        return [".agents/rules", ".agents/skills"]
     if h == "opencode":
-        res = [".agents/rules", ".opencode/commands", ".opencode/agents"]
-        if not no_skills:
-            res.append(".agents/skills")
-        return res
+        return [".agents/rules", ".opencode/commands", ".opencode/agents", ".agents/skills"]
     if h == "claude":
         res = [".claude"]
         if claude_md != "off":
             res.append("CLAUDE.md")
-        if link_skills_active and not no_skills:
+        if link_skills_active:
             res.append(".agents/skills")
         return res
     if h == "codex":
-        return [".codex"] + ([".agents/skills"] if not no_skills else [])
+        return [".codex", ".agents/skills"]
     if h == "antigravity":
-        return [".agents/workflows", ".agents/rules"] + ([".agents/skills"] if not no_skills else [])
+        res = [".agents/rules", ".agents/skills"]
+        if ag_agents:
+            res.append(".agents/agents")
+        if ag_legacy_wf:
+            res.append(".agents/workflows")
+        return res
     if h == "cursor":
-        return [".cursor"] + ([".agents/skills"] if not no_skills else [])
+        return [".cursor"]
     if h == "copilot":
-        return [".github/prompts", ".github/copilot-instructions.md"] + ([".agents/skills"] if not no_skills else [])
+        return [".github/prompts", ".github/skills", ".github/copilot-instructions.md"]
     if h == "gemini":
-        return [".gemini", "GEMINI.md"] + ([".agents/skills"] if not no_skills else [])
+        return [".gemini", "GEMINI.md", ".agents/skills"]
     if h == "windsurf":
-        return [".windsurf"] + ([".agents/skills"] if not no_skills else [])
-    return []
+        return [".windsurf", ".agents/skills"]
+    info = all_reg.get(h) or {}
+    return [info[k] for k in ("skills_dir", "commands_dir") if info.get(k)]
 
 for h in harnesses:
     for rel in paths_for_harness(h):
@@ -1318,6 +1446,13 @@ stamp = {
     "include_agents_md": not no_agents_md,
     "claude_md": claude_md,
     "command_view": command_view,
+    "alias_count": 56,
+    "aliases_in_slim": aliases_in_slim,
+    "antigravity_legacy_workflows": ag_legacy_wf,
+    "antigravity_agents": ag_agents,
+    "antigravity_hide_vendored_slash": ag_hide_slash,
+    "include_legacy_commands": inc_legacy_cmds,
+    "codex_openai_yaml": codex_yaml,
     "link_skills": link_skills_active,
     "managed_symlinks": dict(sorted(managed_symlinks.items())),
     "managed_hashes": dict(sorted(managed_hashes.items())),
@@ -1334,20 +1469,31 @@ else
 fi
 
 # Restore non-colliding foreign skills after writing stamp so they stay unmanaged (0 upgrade drift).
-if [ "$FORCE" -eq 1 ] && [ "$NO_SKILLS" -eq 0 ] && [ -d "$BACKUP/agents-skills" ] && [ -d "$SKILLS_DST" ]; then
-  RESTORED_FOREIGN=""
-  for fd in "$BACKUP/agents-skills"/*; do
-    [ -d "$fd" ] || continue
-    [ -L "$fd" ] && continue
-    fname="$(basename "$fd")"
-    if [ ! -e "$SKILLS_DST/$fname" ] && [ ! -L "$SKILLS_DST/$fname" ]; then
-      cp -R "$fd" "$SKILLS_DST/$fname"
-      RESTORED_FOREIGN="$RESTORED_FOREIGN $fname"
+if [ "$FORCE" -eq 1 ]; then
+  for _pair in "agents-skills:.agents/skills" "claude/skills:.claude/skills" "cursor/skills:.cursor/skills" "github/skills:.github/skills"; do
+    _bsub="${_pair%%:*}"
+    _drel="${_pair#*:}"
+    _bd="$BACKUP/$_bsub"
+    _dd="$(root_of "$_drel")"
+    if [ -L "$_dd" ]; then
+      continue
+    fi
+    if [ -d "$_bd" ] && [ -d "$_dd" ]; then
+      RESTORED_FOREIGN=""
+      for fd in "$_bd"/*; do
+        [ -d "$fd" ] || continue
+        [ -L "$fd" ] && continue
+        fname="$(basename "$fd")"
+        if [ ! -e "$_dd/$fname" ] && [ ! -L "$_dd/$fname" ]; then
+          cp -R "$fd" "$_dd/$fname"
+          RESTORED_FOREIGN="$RESTORED_FOREIGN $fname"
+        fi
+      done
+      if [ -n "$RESTORED_FOREIGN" ]; then
+        echo "WARN: preserved foreign skill(s) in $_drel/ (backup kept):$RESTORED_FOREIGN" >&2
+      fi
     fi
   done
-  if [ -n "$RESTORED_FOREIGN" ]; then
-    echo "WARN: preserved foreign skill(s) in .agents/skills/ (backup kept):$RESTORED_FOREIGN" >&2
-  fi
 fi
 
 echo "HARNESS SUMMARY (target: $ROOT_DIR; preset=${PRESET_DISPLAY:-custom}; counts are files)"
