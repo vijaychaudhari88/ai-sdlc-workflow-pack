@@ -66,14 +66,15 @@ Missing artifact at handoff → stop and `question` the previous owner; never fa
 End **every** `sdlc-*` turn with this compact progress strip and reply menu so users usually just type `1`, `2`, or `3` (or `continue`):
 
 ```text
-Progress: [0✓ 1✓ 2· 3✓ 3b⊘ 4✓ 5✓ 6▶ 7· 8· 9·] | Track: full | Retry: 0/2
-Gate: <owner: Product owner|Tech lead|Engineer (author != approver)|Release manager|On-call | Auto retry>
+Task: STEP-020 | Progress: [0✓ 1✓ 2· 3✓ 3b⊘ 4✓ 5✓ 6▶ 7· 8· 9·] | Track: full | Retry: 0/2
+Baton: .sdlc-state/main.json @ 2027-01-01T12:00:00+00:00
+Source: baton | Gate: <owner: Product owner|Tech lead|Engineer (author != approver)|Release manager|On-call | Auto retry> | Fresh session: no
 Reply:  1 = Continue → /sdlc-<phase> (recommended)
         2 = Optional → /sdlc-<deeper-check>
         3 = Explain  → /sdlc-tutor
 ```
 
-Legend: `✓` completed (`completed_phases`), `⊘` explicitly skipped with `--skip-reason` (`skipped_phases`), `–` skipped by `fast` track, `▶` active phase, `·` not run yet (never mark unrun phases `✓`). Copy `Reply: 1 / 2 / 3` verbatim from `python3 scripts/handoff.py next`. After Phase `7` returns `GAPS` or `REQUEST_CHANGES` and fixes are applied, bump `--retry-round`, set `fresh_review_required: true`, and re-run fresh-context `/sdlc-review` before offering approval.
+Legend: `✓` completed (`completed_phases`), `⊘` explicitly skipped with `--skip-reason` (`skipped_phases`), `–` skipped by `fast` track, `▶` active phase, `·` not run yet (never mark unrun phases `✓`). Paste the **entire** `python3 scripts/handoff.py next [--expect-task <ID>]` stdout verbatim — **never** hand-type `Task:`, `Progress:`, `Baton:`, `Source: baton`, or rewrite `Reply:`. Read each phase's primary `SKILL.md` **in full** (print exact relative paths under `Skills loaded:`). Phase `3b` requires the 6 `egm-*` Goldfish personas (3 sequential waves of 2) and writes `docs/reviews/<step>-design-review-3b.md` passed via `--design-review`. Never treat a bare `1`/`yes` matching a generic footer line as approval for protected manifest/lockfile edits; require named confirmation and surface all open blockers in chat. After Phase `7` returns `GAPS` or `REQUEST_CHANGES` and fixes are applied, bump `--retry-round`, set `fresh_review_required: true`, and re-run fresh-context `/sdlc-review` before offering approval.
 
 When a fresh session is required (Phase `3b` or Phase `7`), also print: `Open a fresh chat/thread (ideally another harness/model) and paste: /sdlc continue`.
 

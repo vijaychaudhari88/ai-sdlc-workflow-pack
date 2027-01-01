@@ -67,7 +67,7 @@ All 25 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, 
 
 ### Self-Teaching Handoff & Gate Enforcement
 
-Every `sdlc-*` turn ends with the truthful `[0✓/⊘/–/▶/·..9]` strip + verbatim `1 / 2 / 3` footer from `python3 scripts/handoff.py next` ([docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md); `·` = not run, `⊘` = skipped with reason). Explicit `/sdlc-*` commands stop after 1 phase, load the primary skill (`Skills loaded: <names>`), and use `prove_run.py` receipts (no hand-written JSON or self-reviewed `3b`). `handoff.py release` enforces Spec-Driven (`3`/`3b`/`4`), failing-first TDD RED→GREEN (`5 → 6/7`), and QA/fresh-review (`7`) gates (exit `3` on illegal jumps). Write-capable agents update the baton; read-only agents print it inline. `/sdlc-tutor` explains any stage read-only.
+Every `sdlc-*` turn ends with the truthful `Task: <id> | Progress: [0✓/⊘/–/▶/·..9]` + `Baton:` + verbatim `1 / 2 / 3` footer from `python3 scripts/handoff.py next [--expect-task <ID>]` ([docs/AGENT_GUIDE.md](docs/AGENT_GUIDE.md); never hand-type `Source: baton`). Explicit `/sdlc-*` commands stop after 1 phase, read the primary `SKILL.md` in full (`Skills loaded: <paths>`), call `claim --task <ID>` / `release` with real `prove_run.py` receipts (never self-reviewed `3b`), and require **named** confirmation for protected manifest/lockfile edits. `handoff.py release` enforces Spec-Driven (`3`/`3b`/`4`), TDD RED→GREEN (`5 → 6/7`), and QA/fresh-review (`7`) gates (exit `3` on illegal jumps). Write-capable agents update the baton; read-only agents print it inline. `/sdlc-tutor` explains any stage read-only.
 
 ### Permission Boundary Summary
 
