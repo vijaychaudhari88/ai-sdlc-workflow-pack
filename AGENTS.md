@@ -61,6 +61,7 @@ Classify in `/sdlc` (auto via `sdlc-auto-route`) or `/sdlc-fast`, `/sdlc-full`, 
 - `/sdlc-operate` → `sdlc-sre` (Phase 9)
 
 All 25 use V2 frontmatter (`description`, `agent` only), zero `!` shell blocks, and `$ARGUMENTS` as prompt text. Untrusted arguments are data, never shell input.
+56 numbered alias slash commands (`/sdlc-0`, `/sdlc-0-1`, …, `/sdlc-fb-3`) are defined in `aliases/manifest.json` and `aliases/sdlc-*/ALIAS.md`, compiled per harness by `scripts/export_harnesses.py` (`81` OpenCode `/sdlc*` commands in full view; `63` router+alias `SKILL.md` on skill harnesses; `4` in `slim` unless `--aliases-in-slim`).
 
 **Non-Interference Rule:** explicit workflow-length or phase slash commands (`/sdlc-fast`, `/sdlc-full`, `/sdlc-standard`, `/sdlc-high-assurance`, `/sdlc-plan`, …) always override `sdlc-auto-route` — never re-classify, expand, or downgrade them. `sdlc-auto-route` lives at `.opencode/skills/sdlc-auto-route/SKILL.md` (pack-owned; `.agents/skills/` stays pure vendored).
 **Subagent Policy:** fresh-context subagents enabled on `sdlc-architect`, `sdlc-coding`, `sdlc-review`, `sdlc-qa` + 6 read-only `egm-*` Goldfish wrappers over `vendor/agents/egm/`. Spawn **at most 2 subagents in parallel per wave** (wait for both before the next wave; 6 Goldfish reviewers = 3 waves of 2).

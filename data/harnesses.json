@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "aliases": {
+    "devin": "windsurf"
+  },
+  "first_class": {
+    "antigravity": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": ".agents/workflows",
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Primary: .agents/skills/sdlc-*/SKILL.md (7 router + 56 alias) + .agents/agents/{sdlc,egm}-*.md. disable-slash-command: true defaults ON only for solo antigravity (reduces / menu clutter, not preload budget). Recommend --skill-tier core|standard for 20k budget."
+    },
+    "opencode": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".opencode/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Native OpenCode V2 layout: 25 canonical + 56 alias = 81 /sdlc* commands in full view (4 in slim, 60 with --aliases-in-slim) + 17 agents."
+    },
+    "claude": {
+      "skills_dir": ".claude/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": ".claude/commands",
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Canonical skills in .claude/skills/ (7 router + 56 alias) + .claude/agents/. Legacy .claude/commands/ opt-in via --include-legacy-commands; --claude-md off supported on Claude Code 2.1.277+."
+    },
+    "codex": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "$",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Primary: .agents/skills/sdlc-*/SKILL.md invoked as $sdlc-* or /skills. Optional agents/openai.yaml sidecar via --codex-openai-yaml."
+    },
+    "cursor": {
+      "skills_dir": ".cursor/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": ".cursor/commands",
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Primary: .cursor/skills/sdlc-*/SKILL.md + .cursor/rules/sdlc-router.mdc. Legacy .cursor/commands/ opt-in via --include-legacy-commands."
+    },
+    "windsurf": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "@",
+      "legacy_commands_dir": ".windsurf/workflows",
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Devin Desktop alias (--harness devin canonicalizes to windsurf). Primary: .agents/skills/sdlc-*/SKILL.md invoked as @sdlc-*. Legacy .windsurf/workflows/ opt-in via --include-legacy-commands (<=12,000 chars)."
+    },
+    "copilot": {
+      "skills_dir": ".github/skills",
+      "commands_dir": ".github/prompts",
+      "command_format": "prompt-md",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Emits .github/prompts/sdlc-*.prompt.md (mode: agent) + .github/skills/sdlc-*/SKILL.md + .github/copilot-instructions.md."
+    },
+    "gemini": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".gemini/commands",
+      "command_format": "toml",
+      "arg_placeholder": "{{args}}",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Flat TOML commands ($ARGUMENTS -> {{args}}, tomllib-validated) + .agents/skills/sdlc-*/SKILL.md + GEMINI.md."
+    },
+    "dsh": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Tier 0 .agents/skills/ (1-level nesting, strict YAML booleans only; zero deprecated manifest)."
+    },
+    "universal": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "verified",
+      "notes": "Tier 0 fallback: .agents/skills/sdlc-*/SKILL.md + .agents/rules/ + AGENTS.md (fallback prompt: \"run skill <id>\")."
+    }
+  },
+  "additional": {
+    "cline": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".clinerules/workflows",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand only (skills_dir .agents/skills marked best-effort); excluded from --harness all. Aligned with docs/HARNESS_COMPATIBILITY.md."
+    },
+    "roo": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".roo/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "kilo": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".kilocode/workflows",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "kiro": {
+      "skills_dir": ".kiro/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "pi": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".pi/prompts",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "omp": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".omp/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "continue": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".continue/prompts",
+      "command_format": "prompt-md",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "amazonq": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".amazonq/prompts",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "augment": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".augment/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "factory": {
+      "skills_dir": ".factory/skills",
+      "commands_dir": ".factory/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "junie": {
+      "skills_dir": ".junie/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "qwen": {
+      "skills_dir": ".qwen/skills",
+      "commands_dir": ".qwen/commands",
+      "command_format": "toml",
+      "arg_placeholder": "{{args}}",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "crush": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": ".crush/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "codebuddy": {
+      "skills_dir": ".codebuddy/skills",
+      "commands_dir": ".codebuddy/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "qoder": {
+      "skills_dir": ".qoder/skills",
+      "commands_dir": ".qoder/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "lingma": {
+      "skills_dir": ".lingma/skills",
+      "commands_dir": ".lingma/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "costrict": {
+      "skills_dir": ".costrict/skills",
+      "commands_dir": ".costrict/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "iflow": {
+      "skills_dir": ".iflow/skills",
+      "commands_dir": ".iflow/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "ibmbob": {
+      "skills_dir": ".bob/skills",
+      "commands_dir": ".bob/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "commandcode": {
+      "skills_dir": ".commandcode/skills",
+      "commands_dir": ".commandcode/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "sourcecraft": {
+      "skills_dir": ".sourcecraft/skills",
+      "commands_dir": ".sourcecraft/commands",
+      "command_format": "markdown",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "On-demand best-effort target; excluded from --harness all."
+    },
+    "hermes": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "Skills-only best-effort target; excluded from --harness all."
+    },
+    "kimi": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "Skills-only best-effort target; excluded from --harness all."
+    },
+    "vibe": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "Skills-only best-effort target; excluded from --harness all."
+    },
+    "rovodev": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "Skills-only best-effort target; excluded from --harness all."
+    },
+    "forge": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "Skills-only best-effort target; excluded from --harness all."
+    },
+    "minimax": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "Skills-only best-effort target; excluded from --harness all."
+    },
+    "codearts": {
+      "skills_dir": ".agents/skills",
+      "commands_dir": null,
+      "command_format": "skill",
+      "arg_placeholder": "$ARGUMENTS",
+      "invocation_prefix": "/",
+      "legacy_commands_dir": null,
+      "legacy_max_chars": 12000,
+      "confidence": "best-effort",
+      "notes": "Skills-only best-effort target; excluded from --harness all."
+    }
+  }
+}

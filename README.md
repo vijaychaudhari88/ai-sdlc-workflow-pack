@@ -5,7 +5,7 @@
 OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6.7. It vendors original upstream skills, `principle-*` skills, standalone principles, slash commands, personas, playbooks, and checklists **byte-for-byte** (tracked in `VENDOR_MANIFEST.json`), then layers a single-owner, human-gated SDLC process on top:
 
 - **17 OpenCode V2 agents** (11 `sdlc-*` phase owners + 6 read-only `egm-*` Goldfish reviewers, max 2 parallel per wave) with deny-first `permissions` arrays
-- **25 custom `/sdlc-*` slash commands** (incl. `/sdlc-full` + `/sdlc-tutor` self-coach) — one phase, one owner, one command
+- **25 canonical `/sdlc-*` slash commands + 56 numbered `/sdlc-<phase>[-<step>]` aliases** (`81` exported on OpenCode in `full` view; `63` router+alias `SKILL.md` on skill harnesses; `4` in `slim` unless `--aliases-in-slim`) — one phase, one owner, one command
 - **SHA-pinned GitHub Actions** (40-char commit SHAs, least-privilege `permissions`, `persist-credentials: false`)
 - **Deterministic local-first CI** — `./scripts/local-ci.sh`, zero secrets, zero global installs
 - **Safe Outputs outer loop** — read-only job emits schema-validated JSON; write-token job applies allowlisted actions only
@@ -17,7 +17,7 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Verbatim skills (incl. 24 `principle-*`) | **113** | `.agents/skills/` *(+ pack-owned `sdlc-auto-route`)* |
 | Verbatim rules docs | **8** | `.agents/rules/` |
 | Original upstream commands | **10** | `.opencode/commands/addyosmani/` |
-| Custom SDLC commands | **25** | `.opencode/commands/sdlc*.md` |
+| Custom SDLC commands | **25** (+ **56** aliases) | `.opencode/commands/sdlc*.md` + `aliases/sdlc-*/ALIAS.md` |
 | OpenCode V2 agents | **17** | `.opencode/agents/` (`11 sdlc-*` + `6 egm-*`) |
 | Deterministic scripts (15 Python + 3 shell) | **18** | `scripts/` *(6 runtime helpers incl. `handoff.py`)* |
 | Opt-in Git hooks | **2** | `.githooks/` (`pre-commit`, `pre-push`) |
@@ -104,7 +104,7 @@ All targets are generated from the same canonical source (`scripts/export_harnes
 | **OpenCode** *(canonical)* | `opencode` | `.agents/skills/` | `.opencode/commands/` (25 `sdlc*.md` + 10 `addyosmani/*.md`) | `.agents/rules/` + `AGENTS.md` | `.opencode/agents/` (11 `sdlc-*` + 6 `egm-*`) | Native subagents / `check_clean_profile.sh` |
 | **Claude Code** | `claude` | `.claude/skills/` *(mirror)* | `.claude/commands/` (25 `sdlc*.md` + 10 `addyosmani/*.md`) | `CLAUDE.md` (`@AGENTS.md`) + `AGENTS.md` | `.claude/agents/` (11 `sdlc-*` + 6 `egm-*`) | `/clear` or new session |
 | **OpenAI Codex CLI** | `codex` | `.agents/skills/` | `.codex/prompts/` (25 prompts) | `AGENTS.md` | — *(prompt-scoped)* | New conversation |
-| **Antigravity (`agy`)** | `antigravity` | `.agents/skills/` | `.agents/workflows/` (25 workflows) | `.agents/rules/` + `AGENTS.md` | — *(prompt-scoped)* | New conversation |
+| **Antigravity (`agy`)** | `antigravity` | `.agents/skills/` (`63` router+alias) | legacy opt-in `.agents/workflows/` (`--antigravity-legacy-workflows`) | `.agents/rules/` + `AGENTS.md` | `.agents/agents/` (`17`, opt-out `--no-antigravity-agents`) | New conversation |
 | **Cursor** | `cursor` | `.agents/skills/` *(or `.cursor/skills/` via exporter flag)* | `.cursor/commands/` (25 plain Markdown templates) | `.cursor/rules/sdlc-router.mdc` (`alwaysApply: false`) + mirrored `.mdc` + `AGENTS.md` | — *(prompt-scoped)* | New conversation |
 | **GitHub Copilot** | `copilot` | `.agents/skills/` | `.github/prompts/` (25 `*.prompt.md`, `mode: agent`) | `.github/copilot-instructions.md` + `AGENTS.md` | — *(prompt-scoped)* | New conversation |
 | **Gemini CLI** | `gemini` | `.agents/skills/` | `.gemini/commands/*.toml` (25 TOML files, `{{args}}`) | `GEMINI.md` (`@AGENTS.md`) + `AGENTS.md` | — *(prompt-scoped)* | New conversation |
