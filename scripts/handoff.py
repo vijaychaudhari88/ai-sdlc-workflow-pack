@@ -728,19 +728,15 @@ def cmd_release(args, cwd):
         (prev_phase == "7" or target_phase == "7") and next_base == "7"
     )
     review_completed = (
-        ("3b" in complete_list and target_phase != "7" and not (next_base == "3b"))
-        or ("7" in complete_list and target_phase != "3b" and not (next_base == "7"))
-    )
-    exiting_review_to_other = (
-        next_base is not None
-        and ((prev_phase == "3b" and next_base != "3b") or (prev_phase == "7" and next_base != "7"))
+        ("3b" in complete_list and target_phase != "7" and next_base != "3b")
+        or ("7" in complete_list and target_phase != "3b" and next_base != "7")
     )
     if args.fresh_review:
         fresh_review_required = True
     elif next_stays_in_review and next_alias is not None:
         # Keep fresh_review_required=True on intra-phase 3b/7 alias transitions even if --complete 7/3b was passed.
         fresh_review_required = True
-    elif review_completed or exiting_review_to_other:
+    elif review_completed:
         fresh_review_required = False
     elif args.phase is not None and target_phase not in ("3b", "7"):
         fresh_review_required = False
@@ -2015,6 +2011,11 @@ def run_self_test():
         assert b_7b["fresh_review_required"] is True and d_7b["next_command"] == "/sdlc-7b", (b_7b, d_7b)
         r_73 = invoke(al, ["release", "--agent", "rev", "--phase", "sdlc-7-2", "--next", "/sdlc-7-3", "--fresh-review"])
         assert r_73.returncode == 0 and next_json(al)["next_command"] == "/sdlc-7-3" and next_json(al)["fresh_session"] is True
+        # Exiting review via --next without --complete 7 must NOT clear fresh_review_required
+        r_7_no_comp = invoke(al, ["release", "--agent", "rev", "--phase", "sdlc-7-2", "--next", "/sdlc-8-1"])
+        assert r_7_no_comp.returncode == 0
+        b_7nc = json.loads((al / ".sdlc-state" / f"{next_json(al)['branch']}.json").read_text(encoding="utf-8"))
+        assert b_7nc["fresh_review_required"] is True, b_7nc
 
         # 10d. 9-2 -> fb-1 -> fb-2 -> fb-3 -> 1-1
         assert invoke(al, ["claim", "--agent", "sre", "--phase", "sdlc-9-2", "--force"]).returncode == 0

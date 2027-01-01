@@ -4,6 +4,7 @@ exec python3 "$0" "$@"
 '''
 """Validate our V2 agents and slash commands; warn on vendored upstream quirks."""
 import argparse
+import ast
 import glob
 import json
 import os
@@ -443,11 +444,14 @@ def main(argv=None):
             if not m_blk:
                 errors.append("scripts/handoff.py missing GENERATED ALIAS_PROGRESSION markers")
             else:
-                ns = {}
-                exec(m_blk.group(1), {}, ns)
-                expected_prog = {e["id"]: (e["phase"], e["next_full"], e["next_fast"]) for e in a_entries}
-                if ns.get("ALIAS_PROGRESSION") != expected_prog:
-                    errors.append("scripts/handoff.py ALIAS_PROGRESSION out of sync with aliases/manifest.json (run export_harnesses.py --sync-handoff)")
+                m_dict = re.search(r"ALIAS_PROGRESSION\s*=\s*(\{.*\})", m_blk.group(1), re.DOTALL)
+                if not m_dict:
+                    errors.append("scripts/handoff.py ALIAS_PROGRESSION dict literal not found")
+                else:
+                    actual_prog = ast.literal_eval(m_dict.group(1))
+                    expected_prog = {e["id"]: (e["phase"], e["next_full"], e["next_fast"]) for e in a_entries}
+                    if actual_prog != expected_prog:
+                        errors.append("scripts/handoff.py ALIAS_PROGRESSION out of sync with aliases/manifest.json (run export_harnesses.py --sync-handoff)")
         except Exception as exc:
             errors.append(f"aliases validation error: {exc}")
 
