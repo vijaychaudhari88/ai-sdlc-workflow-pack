@@ -1,0 +1,1244 @@
+{
+  "schema_version": 1,
+  "alias_pattern": "sdlc-<phase>-<step>",
+  "reused_router_commands": [
+    "sdlc",
+    "sdlc-fast",
+    "sdlc-full",
+    "sdlc-standard",
+    "sdlc-high-assurance",
+    "sdlc-help",
+    "sdlc-tutor"
+  ],
+  "aliases": [
+    {
+      "id": "sdlc-0",
+      "phase": "0",
+      "owner_agent": "sdlc-foundation",
+      "skills": [
+        "egm-bootstrap"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-0-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-foundation"
+    },
+    {
+      "id": "sdlc-0-1",
+      "phase": "0",
+      "owner_agent": "sdlc-foundation",
+      "skills": [
+        "egm-bootstrap"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "AGENTS.md",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-0-2",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-foundation"
+    },
+    {
+      "id": "sdlc-0-2",
+      "phase": "0",
+      "owner_agent": "sdlc-foundation",
+      "skills": [
+        "setup-matt-pocock-skills"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-0-3",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-foundation"
+    },
+    {
+      "id": "sdlc-0-3",
+      "phase": "0",
+      "owner_agent": "sdlc-foundation",
+      "skills": [
+        "constraint-driven-development"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "CONSTRAINTS.md",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-0-4",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-foundation"
+    },
+    {
+      "id": "sdlc-0-4",
+      "phase": "0",
+      "owner_agent": "sdlc-foundation",
+      "skills": [
+        "no-prose",
+        "karpathy-guidelines"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Maintainer/Tech lead",
+      "next_full": "sdlc-1-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-foundation"
+    },
+    {
+      "id": "sdlc-1",
+      "phase": "1",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "triage"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-1-1",
+      "next_fast": "sdlc-1-1",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-plan"
+    },
+    {
+      "id": "sdlc-1-1",
+      "phase": "1",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "triage"
+      ],
+      "gate_scripts": [
+        "scripts/sanitize_untrusted.py"
+      ],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Product owner (fast)",
+      "next_full": "sdlc-1-2",
+      "next_fast": "sdlc-5-1",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-plan"
+    },
+    {
+      "id": "sdlc-1-2",
+      "phase": "1",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "research"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-1-3",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-plan"
+    },
+    {
+      "id": "sdlc-1-3",
+      "phase": "1",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "grill-me",
+        "grilling",
+        "to-questionnaire"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "triage/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Product owner",
+      "next_full": "sdlc-3-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [
+        "sdlc-1-4",
+        "sdlc-2"
+      ],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-plan"
+    },
+    {
+      "id": "sdlc-1-4",
+      "phase": "1",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "wayfinder"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "triage/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Product owner",
+      "next_full": "sdlc-3-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-plan"
+    },
+    {
+      "id": "sdlc-2",
+      "phase": "2",
+      "owner_agent": "sdlc-spike",
+      "skills": [
+        "prototype",
+        "grill-me"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "spikes/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Yes/No spike gate",
+      "next_full": "sdlc-3-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-spike"
+    },
+    {
+      "id": "sdlc-3",
+      "phase": "3",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "egm-draft"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-3-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design"
+    },
+    {
+      "id": "sdlc-3-1",
+      "phase": "3",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "grill-with-docs",
+        "domain-modeling"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "GLOSSARY.md",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-3-2",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design"
+    },
+    {
+      "id": "sdlc-3-2",
+      "phase": "3",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "egm-draft"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "docs/designs/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Tech lead",
+      "next_full": "sdlc-3b-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [
+        "sdlc-3-3",
+        "sdlc-3-4"
+      ],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design"
+    },
+    {
+      "id": "sdlc-3-3",
+      "phase": "3",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "architect",
+        "arena",
+        "how",
+        "why"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "docs/designs/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-3b-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [
+        "sdlc-3-4"
+      ],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-design"
+    },
+    {
+      "id": "sdlc-3-4",
+      "phase": "3",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "statechart"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "docs/designs/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Tech lead",
+      "next_full": "sdlc-3b-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-statechart"
+    },
+    {
+      "id": "sdlc-3b",
+      "phase": "3b",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "egm-review"
+      ],
+      "gate_scripts": [
+        "scripts/check_clean_profile.sh"
+      ],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": true,
+      "human_gate": null,
+      "next_full": "sdlc-3b-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design-review"
+    },
+    {
+      "id": "sdlc-3b-1",
+      "phase": "3b",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "egm-review"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": 1,
+      "max_parallel": 2,
+      "fresh_session": true,
+      "human_gate": null,
+      "next_full": "sdlc-3b-2",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design-review"
+    },
+    {
+      "id": "sdlc-3b-2",
+      "phase": "3b",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "egm-review"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": 2,
+      "max_parallel": 2,
+      "fresh_session": true,
+      "human_gate": null,
+      "next_full": "sdlc-3b-3",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design-review"
+    },
+    {
+      "id": "sdlc-3b-3",
+      "phase": "3b",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "egm-review"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": 3,
+      "max_parallel": 2,
+      "fresh_session": true,
+      "human_gate": null,
+      "next_full": "sdlc-3b-4",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design-review"
+    },
+    {
+      "id": "sdlc-3b-4",
+      "phase": "3b",
+      "owner_agent": "sdlc-architect",
+      "skills": [
+        "egm-resolve",
+        "egm-review-loop"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "docs/reviews/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Tech lead",
+      "next_full": "sdlc-4-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-design-review"
+    },
+    {
+      "id": "sdlc-4",
+      "phase": "4",
+      "owner_agent": "sdlc-planner",
+      "skills": [
+        "writing-plans"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-4-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-decompose"
+    },
+    {
+      "id": "sdlc-4-1",
+      "phase": "4",
+      "owner_agent": "sdlc-planner",
+      "skills": [
+        "writing-plans"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "plans/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-4-2",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-decompose"
+    },
+    {
+      "id": "sdlc-4-2",
+      "phase": "4",
+      "owner_agent": "sdlc-planner",
+      "skills": [
+        "to-tickets"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "feature_list.json",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-4-3",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-decompose"
+    },
+    {
+      "id": "sdlc-4-3",
+      "phase": "4",
+      "owner_agent": "sdlc-planner",
+      "skills": [
+        "handoff"
+      ],
+      "gate_scripts": [
+        "scripts/handoff.py"
+      ],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Dev/Tech lead",
+      "next_full": "sdlc-5-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-decompose"
+    },
+    {
+      "id": "sdlc-5",
+      "phase": "5",
+      "owner_agent": "sdlc-coding",
+      "skills": [
+        "test-driven-development"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-5-1",
+      "next_fast": "sdlc-5-1",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-build"
+    },
+    {
+      "id": "sdlc-5-1",
+      "phase": "5",
+      "owner_agent": "sdlc-coding",
+      "skills": [
+        "using-git-worktrees"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-5-3",
+      "next_fast": "sdlc-5-2",
+      "next_on_fail": null,
+      "optional_next": [
+        "sdlc-5-3"
+      ],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-build"
+    },
+    {
+      "id": "sdlc-5-2",
+      "phase": "5",
+      "owner_agent": "sdlc-coding",
+      "skills": [
+        "egm-lite"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-5-3",
+      "next_fast": "sdlc-5-3",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-build"
+    },
+    {
+      "id": "sdlc-5-3",
+      "phase": "5",
+      "owner_agent": "sdlc-coding",
+      "skills": [
+        "test-driven-development",
+        "executing-plans",
+        "subagent-driven-development",
+        "dispatching-parallel-agents"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": 2,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-5-5",
+      "next_fast": "sdlc-5-5",
+      "next_on_fail": "sdlc-5-4",
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-build"
+    },
+    {
+      "id": "sdlc-5-4",
+      "phase": "5",
+      "owner_agent": "sdlc-coding",
+      "skills": [
+        "systematic-debugging"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-5-5",
+      "next_fast": "sdlc-5-5",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-build"
+    },
+    {
+      "id": "sdlc-5-5",
+      "phase": "5",
+      "owner_agent": "sdlc-coding",
+      "skills": [
+        "verification-before-completion"
+      ],
+      "gate_scripts": [
+        "scripts/prove_run.py"
+      ],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-5-6",
+      "next_fast": "sdlc-6-1",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-build"
+    },
+    {
+      "id": "sdlc-5-6",
+      "phase": "5",
+      "owner_agent": "sdlc-coding",
+      "skills": [
+        "finishing-a-development-branch"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-6-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-build"
+    },
+    {
+      "id": "sdlc-6",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "verification-before-completion"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-6-1",
+      "next_fast": "sdlc-6-1",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-test"
+    },
+    {
+      "id": "sdlc-6-1",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "verification-before-completion"
+      ],
+      "gate_scripts": [
+        "scripts/prove_run.py",
+        "scripts/check_protected_diff.py"
+      ],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-6-2",
+      "next_fast": "sdlc-7-1",
+      "next_on_fail": null,
+      "optional_next": [
+        "sdlc-6-3",
+        "sdlc-7-1"
+      ],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-test"
+    },
+    {
+      "id": "sdlc-6-2",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "benchmark-checklist"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-7-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-test"
+    },
+    {
+      "id": "sdlc-6-3",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "statechart"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-7-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-test"
+    },
+    {
+      "id": "sdlc-6b",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "create-verification-skill"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-6-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-verify-create"
+    },
+    {
+      "id": "sdlc-6c",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "maintain-verification-skill"
+      ],
+      "gate_scripts": [
+        "scripts/check_verify_drift.py"
+      ],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-6-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-verify-maintain"
+    },
+    {
+      "id": "sdlc-6d",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "create-formal-verification-skill",
+        "statechart"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Tech lead",
+      "next_full": "sdlc-6-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-formal-create"
+    },
+    {
+      "id": "sdlc-6e",
+      "phase": "6",
+      "owner_agent": "sdlc-qa",
+      "skills": [
+        "maintain-formal-verification-skill"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Tech lead",
+      "next_full": "sdlc-6-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-formal-maintain"
+    },
+    {
+      "id": "sdlc-7",
+      "phase": "7",
+      "owner_agent": "sdlc-review",
+      "skills": [
+        "requesting-code-review"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": true,
+      "human_gate": "Engineer",
+      "next_full": "sdlc-7-1",
+      "next_fast": "sdlc-7-1",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-review"
+    },
+    {
+      "id": "sdlc-7-1",
+      "phase": "7",
+      "owner_agent": "sdlc-review",
+      "skills": [
+        "requesting-code-review",
+        "interrogate"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": true,
+      "human_gate": null,
+      "next_full": "sdlc-7-2",
+      "next_fast": "sdlc-7-2",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-review"
+    },
+    {
+      "id": "sdlc-7-2",
+      "phase": "7",
+      "owner_agent": "sdlc-review",
+      "skills": [
+        "show-me-your-work",
+        "unslop",
+        "technical-writing"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "MERGE_EVIDENCE.md",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Engineer",
+      "next_full": "sdlc-8-1",
+      "next_fast": "sdlc-8-1",
+      "next_on_fail": null,
+      "optional_next": [
+        "sdlc-7b",
+        "sdlc-7-3"
+      ],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-review"
+    },
+    {
+      "id": "sdlc-7-3",
+      "phase": "7",
+      "owner_agent": "sdlc-review",
+      "skills": [
+        "receiving-code-review"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-8-1",
+      "next_fast": "sdlc-8-1",
+      "next_on_fail": "sdlc-5-4",
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-review"
+    },
+    {
+      "id": "sdlc-7b",
+      "phase": "7",
+      "owner_agent": "sdlc-review",
+      "skills": [
+        "blast-radius",
+        "arena",
+        "how",
+        "why",
+        "unslop"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": true,
+      "human_gate": "Engineer",
+      "next_full": "sdlc-8-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-blast-radius"
+    },
+    {
+      "id": "sdlc-8",
+      "phase": "8",
+      "owner_agent": "sdlc-release",
+      "skills": [
+        "shipping-and-launch"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-8-1",
+      "next_fast": "sdlc-8-1",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-deploy"
+    },
+    {
+      "id": "sdlc-8-1",
+      "phase": "8",
+      "owner_agent": "sdlc-release",
+      "skills": [
+        "shipping-and-launch"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "releases/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Release manager",
+      "next_full": "sdlc-8-2",
+      "next_fast": "done",
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-deploy"
+    },
+    {
+      "id": "sdlc-8-2",
+      "phase": "8",
+      "owner_agent": "sdlc-release",
+      "skills": [
+        "ci-cd-and-automation"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Release manager",
+      "next_full": "sdlc-9-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [
+        "sdlc-8-3"
+      ],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-deploy"
+    },
+    {
+      "id": "sdlc-8-3",
+      "phase": "8",
+      "owner_agent": "sdlc-release",
+      "skills": [
+        "deprecation-and-migration"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Release manager",
+      "next_full": "sdlc-9-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": true,
+      "legacy_command": "/sdlc-deploy"
+    },
+    {
+      "id": "sdlc-9",
+      "phase": "9",
+      "owner_agent": "sdlc-sre",
+      "skills": [
+        "observability-and-instrumentation"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-9-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-operate"
+    },
+    {
+      "id": "sdlc-9-1",
+      "phase": "9",
+      "owner_agent": "sdlc-sre",
+      "skills": [
+        "observability-and-instrumentation"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-9-2",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-operate"
+    },
+    {
+      "id": "sdlc-9-2",
+      "phase": "9",
+      "owner_agent": "sdlc-sre",
+      "skills": [
+        "why"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "On-call engineer",
+      "next_full": "sdlc-fb-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-operate"
+    },
+    {
+      "id": "sdlc-fb",
+      "phase": "fb",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "egm-drift-report"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-fb-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": true,
+      "is_optional": false,
+      "legacy_command": "/sdlc-feedback"
+    },
+    {
+      "id": "sdlc-fb-1",
+      "phase": "fb",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "egm-drift-report"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-fb-2",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-feedback"
+    },
+    {
+      "id": "sdlc-fb-2",
+      "phase": "fb",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "correct",
+        "reflect"
+      ],
+      "gate_scripts": [],
+      "required_artifact": null,
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": null,
+      "next_full": "sdlc-fb-3",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-feedback"
+    },
+    {
+      "id": "sdlc-fb-3",
+      "phase": "fb",
+      "owner_agent": "sdlc-triage",
+      "skills": [
+        "improve-codebase-architecture",
+        "retro"
+      ],
+      "gate_scripts": [],
+      "required_artifact": "triage/",
+      "subagent_wave": null,
+      "max_parallel": null,
+      "fresh_session": false,
+      "human_gate": "Product owner",
+      "next_full": "sdlc-1-1",
+      "next_fast": null,
+      "next_on_fail": null,
+      "optional_next": [],
+      "is_wrapper": false,
+      "is_optional": false,
+      "legacy_command": "/sdlc-feedback"
+    }
+  ]
+}
