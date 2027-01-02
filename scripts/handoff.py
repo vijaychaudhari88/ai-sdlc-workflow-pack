@@ -720,7 +720,7 @@ def cmd_release(args, cwd):
     next_raw = args.next.strip() if args.next is not None else None
     if next_raw is not None:
         nt_tok = next_raw.split()[0].lstrip("/")
-        if nt_tok in ALIAS_PROGRESSION and not next_raw.startswith("/"):
+        if (nt_tok in ALIAS_PROGRESSION or f"/{nt_tok}" in COMMAND_TO_PHASE) and not next_raw.startswith("/"):
             next_raw = "/" + next_raw
     next_base, next_alias = _normalize_phase_token(next_raw) if next_raw else (None, None)
     next_stays_in_review = (
@@ -753,6 +753,8 @@ def cmd_release(args, cwd):
         and not (next_stays_in_review and next_alias is not None)
     ):
         final_active_phase = next_base
+    if final_active_phase in ("3b", "7") and not review_completed:
+        fresh_review_required = True
     retry_round = args.retry_round if args.retry_round is not None else int(baton.get("retry_round") or 0)
     updated = {
         "schema_version": 2,
@@ -1007,6 +1009,9 @@ def _normalize_phase_token(val):
     if tok in ALIAS_PROGRESSION:
         ph = ALIAS_PROGRESSION[tok][0]
         return ph, tok
+    legacy_ph = COMMAND_TO_PHASE.get(f"/{tok}")
+    if legacy_ph is not None:
+        return legacy_ph, None
     return None, None
 
 
@@ -1053,6 +1058,16 @@ def _build_command_to_phase():
 
 
 COMMAND_TO_PHASE = _build_command_to_phase()
+FRESH_REVIEW_TARGETS = frozenset(
+    aid for aid, (ph, _, _) in ALIAS_PROGRESSION.items() if ph in ("3b", "7")
+) | frozenset({"sdlc-design-review", "sdlc-review", "sdlc-blast-radius"})
+
+
+def _is_fresh_review_command(cmd):
+    s = str(cmd or "").strip()
+    if not s:
+        return False
+    return s.split()[0].lstrip("/") in FRESH_REVIEW_TARGETS
 
 DESIGN_REVIEW_RE = re.compile(
     r"(?im)(^#{1,6}\s+.*\b(review|egm|goldfish|critique|approved|review revisions)\b|\bstatus:\s*approved\b)"
@@ -1187,13 +1202,15 @@ def cmd_next(args, cwd):
         if has_baton_phase:
             phase_key = str(raw_phase)
         else:
-            phase_key = COMMAND_TO_PHASE.get(baton_next.split()[0], "1")
+            nt_tok = baton_next.split()[0].lstrip("/")
+            phase_key = COMMAND_TO_PHASE.get(f"/{nt_tok}", "1")
             if phase_key not in PHASE_META:
                 phase_key = "1"
         meta_next, opt_cmd, gate, meta_fresh, meta_prompt = PHASE_META[phase_key]
         next_command = baton_next or meta_next
         review_already_done = phase_key in ("3b", "7") and phase_key in completed_phases and not baton.get("fresh_review_required", False)
-        fresh_session = bool(baton.get("fresh_review_required", False) or (meta_fresh and not review_already_done))
+        next_needs_fresh = _is_fresh_review_command(next_command)
+        fresh_session = bool(baton.get("fresh_review_required", False) or (meta_fresh and not review_already_done) or next_needs_fresh)
         resume_prompt = str(baton.get("note") or meta_prompt)
         # Never allow Reply 1 to skip a required fresh review, but allow valid intra-phase aliases.
         if fresh_session and phase_key in ("3b", "7"):
@@ -2057,6 +2074,94 @@ def run_self_test():
         b_obj["next_command"] = "/sdlc-5-3"
         b_path.write_text(json.dumps(b_obj, indent=2) + "\n", encoding="utf-8")
         assert next_json(al)["phase"] == "5", next_json(al)
+
+        # 10g. s021 regressions: legacy --next advancement, fresh_review_required persistence, Fresh session: yes
+        leg = root / "legacy-next"
+        leg.mkdir()
+        git_ok(leg, ["init", "-b", "main"])
+        git_ok(leg, ["config", "user.email", "t@example.com"])
+        git_ok(leg, ["config", "user.name", "T"])
+        (leg / "README.md").write_text("hi\n", encoding="utf-8")
+        (leg / "review3b.md").write_text("# Design Review\nStatus: Approved\n", encoding="utf-8")
+        (leg / "MERGE_EVIDENCE.md").write_text("Verdict: APPROVE\n", encoding="utf-8")
+        commit_all(leg, "init leg")
+
+        # (a) Legacy 3 -> /sdlc-design-review advances active_phase to "3b", persists fresh_review_required=True
+        assert invoke(leg, ["claim", "--agent", "arch", "--phase", "3", "--track", "full", "--task", "S021"]).returncode == 0
+        r_leg3 = invoke(leg, ["release", "--agent", "arch", "--phase", "3", "--complete", "3", "--next", "/sdlc-design-review"])
+        assert r_leg3.returncode == 0, r_leg3.stdout + r_leg3.stderr
+        d_leg3 = next_json(leg)
+        t_leg3 = invoke(leg, ["next"]).stdout
+        b_leg3 = json.loads((leg / ".sdlc-state" / "main.json").read_text(encoding="utf-8"))
+        assert d_leg3["phase"] == "3b", d_leg3
+        assert "3✓" in d_leg3["progress_strip"] and "3b▶" in d_leg3["progress_strip"], d_leg3
+        assert b_leg3["fresh_review_required"] is True, b_leg3
+        assert d_leg3["fresh_session"] is True and "Fresh session: yes" in t_leg3, t_leg3
+
+        # (c-1) Exiting 3b via --phase 3b --next /sdlc-decompose without --complete 3b keeps fresh_review_required=True
+        r_exit3b = invoke(leg, ["release", "--agent", "arch", "--phase", "3b", "--next", "/sdlc-decompose"])
+        assert r_exit3b.returncode == 0, r_exit3b.stdout + r_exit3b.stderr
+        b_exit3b = json.loads((leg / ".sdlc-state" / "main.json").read_text(encoding="utf-8"))
+        assert b_exit3b["fresh_review_required"] is True, b_exit3b
+
+        # (d-1) Valid exit --complete 3b -> /sdlc-4-1 clears fresh_review_required to False
+        r_done3b = invoke(leg, [
+            "release", "--agent", "arch", "--phase", "3b", "--complete", "3b",
+            "--design-review", "review3b.md", "--next", "/sdlc-4-1",
+        ])
+        assert r_done3b.returncode == 0, r_done3b.stdout + r_done3b.stderr
+        d_done3b = next_json(leg)
+        b_done3b = json.loads((leg / ".sdlc-state" / "main.json").read_text(encoding="utf-8"))
+        assert b_done3b["fresh_review_required"] is False and d_done3b["fresh_session"] is False, (b_done3b, d_done3b)
+
+        # (b-1) Legacy 6 -> sdlc-review (no leading '/') normalizes, advances to "7", persists fresh_review_required=True
+        assert invoke(leg, ["claim", "--agent", "qa", "--phase", "6", "--force"]).returncode == 0
+        r_leg6 = invoke(leg, [
+            "release", "--agent", "qa", "--phase", "6", "--complete", "6",
+            "--next", "sdlc-review", "--skip-gate-reason", "s021 test",
+        ])
+        assert r_leg6.returncode == 0, r_leg6.stdout + r_leg6.stderr
+        d_leg6 = next_json(leg)
+        t_leg6 = invoke(leg, ["next"]).stdout
+        b_leg6 = json.loads((leg / ".sdlc-state" / "main.json").read_text(encoding="utf-8"))
+        assert d_leg6["next_command"] == "/sdlc-review", d_leg6
+        assert d_leg6["phase"] == "7" and "6✓" in d_leg6["progress_strip"] and "7▶" in d_leg6["progress_strip"], d_leg6
+        assert b_leg6["fresh_review_required"] is True, b_leg6
+        assert d_leg6["fresh_session"] is True and "Fresh session: yes" in t_leg6, t_leg6
+
+        # (c-2) Exiting legacy /sdlc-review without --complete 7 keeps fresh_review_required=True
+        r_exit7 = invoke(leg, ["release", "--agent", "rev", "--phase", "/sdlc-review", "--next", "/sdlc-deploy"])
+        assert r_exit7.returncode == 0, r_exit7.stdout + r_exit7.stderr
+        b_exit7 = json.loads((leg / ".sdlc-state" / "main.json").read_text(encoding="utf-8"))
+        assert b_exit7["fresh_review_required"] is True, b_exit7
+
+        # (d-2) Valid exit --complete 7 -> /sdlc-8-1 clears fresh_review_required to False
+        r_done7 = invoke(leg, [
+            "release", "--agent", "rev", "--phase", "7", "--complete", "7",
+            "--merge-evidence", "MERGE_EVIDENCE.md", "--next", "/sdlc-8-1",
+        ])
+        assert r_done7.returncode == 0, r_done7.stdout + r_done7.stderr
+        d_done7 = next_json(leg)
+        b_done7 = json.loads((leg / ".sdlc-state" / "main.json").read_text(encoding="utf-8"))
+        assert b_done7["fresh_review_required"] is False and d_done7["fresh_session"] is False, (b_done7, d_done7)
+
+        # (b-2) cmd_next() prints Fresh session: yes for legacy & numbered review targets (with/without '/')
+        leg_bpath = leg / ".sdlc-state" / "main.json"
+        for nc in (
+            "/sdlc-design-review", "sdlc-design-review",
+            "/sdlc-3b-2", "sdlc-3b-3",
+            "/sdlc-review", "sdlc-review",
+            "/sdlc-blast-radius", "sdlc-blast-radius",
+            "/sdlc-7b", "sdlc-7b",
+        ):
+            bo = json.loads(leg_bpath.read_text(encoding="utf-8"))
+            bo["active_phase"] = "3"
+            bo["fresh_review_required"] = False
+            bo["next_command"] = nc
+            leg_bpath.write_text(json.dumps(bo, indent=2) + "\n", encoding="utf-8")
+            dn = next_json(leg)
+            tn = invoke(leg, ["next"]).stdout
+            assert dn["fresh_session"] is True and "Fresh session: yes" in tn, (nc, dn, tn)
 
     print("HANDOFF_SELF_TEST: PASS")
     return 0
