@@ -837,6 +837,31 @@ def run_self_test():
         rc, _, errs = run_export(list(CLI_HARNESSES), all_dir, flat=False, quiet=True)
         assert rc == 0 and not errs, errs
         assert not (all_dir / "cline").exists() and not (all_dir / "roo").exists()
+
+        # 7. s021 regression assertions: max_parallel=1, sequential Wave 3a->3b, alias script docs
+        m_data = json.loads(ALIASES_MANIFEST.read_text(encoding="utf-8"))
+        m_3b3 = next(e for e in m_data["aliases"] if e["id"] == "sdlc-3b-3")
+        assert m_3b3["max_parallel"] == 1, m_3b3
+        for rel_3b3 in (
+            all_dir / "opencode/.opencode/commands/sdlc-3b-3.md",
+            all_dir / "antigravity/.agents/skills/sdlc-3b-3/SKILL.md",
+            all_dir / "gemini/.gemini/commands/sdlc-3b-3.toml",
+        ):
+            txt_3b3 = rel_3b3.read_text(encoding="utf-8")
+            assert "Wave 3a" in txt_3b3 and "Wave 3b" in txt_3b3, rel_3b3
+            assert "egm-inventive-catalyst + egm-synthesizer" not in txt_3b3, rel_3b3
+        for rel_3b in (
+            all_dir / "opencode/.opencode/commands/sdlc-3b.md",
+            all_dir / "antigravity/.agents/skills/sdlc-3b/SKILL.md",
+            all_dir / "gemini/.gemini/commands/sdlc-3b.toml",
+        ):
+            assert "(pack repo only, if present)" in rel_3b.read_text(encoding="utf-8"), rel_3b
+        for rel_11 in (
+            all_dir / "opencode/.opencode/commands/sdlc-1-1.md",
+            all_dir / "antigravity/.agents/skills/sdlc-1-1/SKILL.md",
+            all_dir / "gemini/.gemini/commands/sdlc-1-1.toml",
+        ):
+            assert "--path <file>" in rel_11.read_text(encoding="utf-8"), rel_11
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("EXPORT_SELF_TEST: PASS")
