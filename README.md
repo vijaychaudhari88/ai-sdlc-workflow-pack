@@ -23,7 +23,7 @@ OpenCode-native **AI Agent SDLC & CI/CD Workflow Skills Pack** for OpenCode v2.6
 | Opt-in Git hooks | **2** | `.githooks/` (`pre-commit`, `pre-push`) |
 | SHA-pinned workflows | **6** | `.github/workflows/` |
 | Templates | **11** | `templates/` |
-| Lazy-loaded checklists | **6** | `docs/checklists/` |
+| Lazy-loaded checklists | **7** | `docs/checklists/` |
 | Project-type profiles | **9** | `profiles/` *(stackable)* |
 
 ## Prerequisites
@@ -66,12 +66,12 @@ Details: [docs/installation.md](docs/installation.md).
 | --- | --- | --- |
 | `--target <dir>` | `.` | Target project repository root. |
 | `--global` | off | Install into global home paths (mainly for OpenCode under `$HOME`). |
-| `--preset <full\|recommended\|minimal>` | `full` | `full`: 113 skills + 6 scripts + 10 checklists/templates + full `vendor/` + `.githooks/` + `docs/CONTROL_PLANES.md`. `recommended`: `standard` tier + scripts + checklists + hooks + `CONTROL_PLANES.md` (no full `vendor/`). `minimal`: `core` tier. |
+| `--preset <full\|recommended\|minimal>` | `full` | `full`: 113 skills + 6 scripts + 11 checklists/templates + full `vendor/` + `.githooks/` + `docs/CONTROL_PLANES.md`. `recommended`: `standard` tier + scripts + checklists + hooks + `CONTROL_PLANES.md` (no full `vendor/`). `minimal`: `core` tier. |
 | `--harness <list\|all>` | `universal` | `universal` (clean Tier 0 core), `dsh`, any of the 8 CLIs (`opencode`, `claude`, `codex`, `antigravity`, `cursor`, `copilot`, `gemini`, `windsurf`), comma/repeated lists, or `all` (8 CLI adapters; mirrors `.claude/skills/` unless `--link-skills`). |
 | `--profile <type[,type...]>` | none | Repeatable or comma-separated project-type overlay (writes `.sdlc-profile.json` and `docs/profile.md`). |
 | `--skill-tier <core\|standard\|full>` | `full` *(via preset)* | Prunes installed `.agents/skills/` (or `.claude/skills/`) to lower startup token cost. |
 | `--include-scripts` / `--no-scripts` | on *(full/rec)* | Toggles the **6** runtime guardrail helpers (incl. `handoff.py`) in `<target>/scripts/`. |
-| `--include-checklists` / `--no-checklists` | on *(full/rec)* | Toggles the **10** distilled checklists/templates (`security-gate.md`, `ui-review.md`, `ui-native.md`, `ui-craft.md`, `review-lean.md`, `digital-twin.md`, `SPEC-DELTA.md`, `SUBAGENT_BRIEF.md`, `TICKET.md`, `MERGE_EVIDENCE.md`). |
+| `--include-checklists` / `--no-checklists` | on *(full/rec)* | Toggles the **11** distilled checklists/templates (`security-gate.md`, `ui-review.md`, `ui-native.md`, `ui-craft.md`, `review-lean.md`, `digital-twin.md`, `token-economy.md`, `SPEC-DELTA.md`, `SUBAGENT_BRIEF.md`, `TICKET.md`, `MERGE_EVIDENCE.md`). |
 | `--include-vendor` / `--no-vendor` | on *(full)* | Toggles the full `vendor/` archive (`vendor/automations/pstack/` stays dormant and never auto-wired). |
 | `--include-hooks` / `--no-hooks` | on *(full/rec)* | Copies `.githooks/pre-commit` and `.githooks/pre-push` templates (does **not** mutate `git config core.hooksPath`). |
 | `--claude-md <auto\|on\|off>` | `auto` | Emits `CLAUDE.md` when `claude` is selected (`off` skips it on Claude Code `2.1.277+`, which reads `AGENTS.md` directly). |
@@ -314,6 +314,7 @@ These stay out of default installs and are read only when relevant:
 - `docs/checklists/ui-craft.md` — Phase 7 delta supplement: UI i18n/16px input floor/`lang="tr"`, dark-mode typography and `text-wrap`/`text-box` rules, motion timing/hover hit-box safety, `≤4` working-memory items, and 5 empty-state types *(new/redesigned UI, typography, motion, i18n, or empty states)*.
 - `docs/checklists/review-lean.md` — one-line irreversible-harm escalation gate, boundary ±1, expected-load scale, Lean cut tags, `Never cut` rules, `shortcut:`/`DEFERRED:` `no-trigger` grep, `RH-12`/`RH-15`/`PL-2`.
 - `docs/checklists/digital-twin.md` — 4-tier external API/webhook test router, fail-closed loopback `BASE_URL`, RFC 9457 `422`/`501`, `E2E_TWIN_UNUSED`, 4-class `no_claim`.
+- `docs/checklists/token-economy.md` — terse binary checks for cache order, slice reads, compaction/masking, lazy MCP/UI blindspots, subagent escalation, and zero-token guardrails.
 - `templates/SPEC-DELTA.md` — brownfield `ADDED`/`MODIFIED`/`REMOVED` delta spec template.
 - `templates/SUBAGENT_BRIEF.md` — standardized delegation brief (`allowed_paths`, `wave_slot`, reload-skip rule).
 - `templates/TICKET.md` — sanitized intake ticket template.

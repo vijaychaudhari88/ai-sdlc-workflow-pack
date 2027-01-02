@@ -9,7 +9,7 @@ Human-facing playbook: install in 5 minutes, understand the mental model, pick a
 ./scripts/install.sh --target /path/to/your/project --dry-run
 
 # Install the portable full pack (113 skills + sdlc-auto-route, 6 scripts incl. handoff.py,
-# 10 checklists/templates, vendor/, .githooks/ templates, docs/CONTROL_PLANES.md)
+# 11 checklists/templates, vendor/, .githooks/ templates, docs/CONTROL_PLANES.md)
 ./scripts/install.sh --target /path/to/your/project
 
 # Or use a lighter preset / specific CLI harness list
