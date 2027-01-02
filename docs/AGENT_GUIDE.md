@@ -95,4 +95,4 @@ Selective `subagent` allow rules are enabled only on `sdlc-architect` (6 `egm-*`
 | gemini | new conversation per wave slot | `GEMINI.md` |
 | windsurf | new conversation per wave slot | `.windsurf/rules/sdlc-router.md` |
 
-EGM Goldfish 3-wave sequence (wait for both in a wave before launching the next): **Wave 1** `egm-design` + `egm-zoom-out` · **Wave 2** `egm-codebase-details` + `egm-comprehension` · **Wave 3** `egm-inventive-catalyst` + `egm-synthesizer` (aggregates findings last). Never exceed 2 concurrent subagents.
+EGM Goldfish sequence (wait for each wave to finish before launching the next): **Wave 1** `egm-design` + `egm-zoom-out` · **Wave 2** `egm-codebase-details` + `egm-comprehension` · **Wave 3a** `egm-inventive-catalyst` → **Wave 3b** `egm-synthesizer` (deduplicates Waves 1–3a findings last). Never exceed 2 concurrent subagents.

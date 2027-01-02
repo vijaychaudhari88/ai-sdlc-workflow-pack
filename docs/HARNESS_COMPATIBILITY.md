@@ -66,7 +66,7 @@ The reviewer must see only the approved spec, diff, tests, and evidence — neve
 | gemini | new conversation per wave slot | `GEMINI.md` |
 | windsurf | new conversation per wave slot | `.windsurf/rules/sdlc-router.md` |
 
-3-wave EGM Goldfish sequence (`2 + 2 + 2`): Wave 1 `egm-design` + `egm-zoom-out` → Wave 2 `egm-codebase-details` + `egm-comprehension` → Wave 3 `egm-inventive-catalyst` + `egm-synthesizer` (final dedupe/report).
+EGM Goldfish sequence (`2 + 2 + 1 + 1`): Wave 1 `egm-design` + `egm-zoom-out` → Wave 2 `egm-codebase-details` + `egm-comprehension` → Wave 3a `egm-inventive-catalyst` → Wave 3b `egm-synthesizer` (final dedupe/report).
 
 ## Repo Bloat
 

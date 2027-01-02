@@ -440,7 +440,7 @@
       "gate_scripts": [],
       "required_artifact": null,
       "subagent_wave": 3,
-      "max_parallel": 2,
+      "max_parallel": 1,
       "fresh_session": true,
       "human_gate": null,
       "next_full": "sdlc-3b-4",

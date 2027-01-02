@@ -297,11 +297,12 @@ Workflow-length profiles: `profiles/workflows/fast.json`, `profiles/workflows/fu
 
 ### 4. Subagents & 3-Wave Goldfish Review (Max 2 Parallel)
 
-To protect rate limits and avoid context leakage, `/sdlc-design-review` runs **6 read-only `egm-*` reviewers in 3 waves of 2** — waiting for both reviewers in a wave to finish before starting the next:
+To protect rate limits and avoid context leakage, `/sdlc-design-review` runs **6 read-only `egm-*` reviewers in sequential waves (max 2 parallel)** — waiting for each wave to finish before starting the next:
 
 - **Wave 1:** `egm-design` + `egm-zoom-out` *(architecture & YAGNI)*
 - **Wave 2:** `egm-codebase-details` + `egm-comprehension` *(implementation fidelity & naive reader)*
-- **Wave 3:** `egm-inventive-catalyst` + `egm-synthesizer` *(contradictions → synthesized inline report; never writes files directly)*
+- **Wave 3a:** `egm-inventive-catalyst` *(contradictions & alternatives; finish before 3b)*
+- **Wave 3b:** `egm-synthesizer` *(deduplicates Waves 1–3a → inline report; never writes files directly)*
 
 Only `sdlc-architect`, `sdlc-coding`, `sdlc-qa`, and `sdlc-review` can spawn subagents (OpenCode enforces the allowlist natively). If your host runtime blocks nested subagents, orchestrate Level-2 workers directly from the main session in fresh contexts using `templates/SUBAGENT_BRIEF.md`.
 
