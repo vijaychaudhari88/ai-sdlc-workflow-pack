@@ -57,7 +57,8 @@ LINK_SKILLS_SET=0
 PRESET_SET=0
 
 SCRIPT_FILES="check_protected_diff.py sanitize_untrusted.py check_verify_drift.py check_careful.py prove_run.py handoff.py"
-CHECKLIST_FILES="docs/checklists/security-gate.md docs/checklists/ui-review.md docs/checklists/ui-native.md docs/checklists/ui-craft.md docs/checklists/review-lean.md docs/checklists/digital-twin.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md templates/TICKET.md templates/MERGE_EVIDENCE.md"
+CHECKLIST_FILES="docs/checklists/security-gate.md docs/checklists/ui-review.md docs/checklists/ui-native.md docs/checklists/ui-craft.md docs/checklists/review-lean.md docs/checklists/digital-twin.md docs/checklists/token-economy.md templates/SPEC-DELTA.md templates/SUBAGENT_BRIEF.md templates/TICKET.md templates/MERGE_EVIDENCE.md"
+CHECKLIST_COUNT="$(set -f; set -- $CHECKLIST_FILES; echo $#)"
 HOOK_FILES=".githooks/pre-commit .githooks/pre-push"
 CLI_ALL_HARNESSES="opencode claude codex antigravity cursor copilot gemini windsurf"
 
@@ -120,7 +121,7 @@ while [ $# -gt 0 ]; do
       printf '%s\n' "  --skill-tier core|standard|full Skill tier override"
       printf '%s\n' "  --profile NAME[,NAME]           Project-type overlay (repeatable or comma-separated)"
       printf '%s\n' "  --include-scripts|--no-scripts  Toggle 6 runtime helper scripts (incl. handoff.py)"
-      printf '%s\n' "  --include-checklists|--no-checklists  Toggle distilled checklists & templates (10 files)"
+      printf '%s\n' "  --include-checklists|--no-checklists  Toggle distilled checklists & templates (${CHECKLIST_COUNT} files)"
       printf '%s\n' "  --include-vendor|--no-vendor    Toggle full vendor/ archive (pstack stays dormant; --no-vendor keeps 6 EGM personas required by egm-* subagents)"
       printf '%s\n' "  --include-hooks|--no-hooks      Toggle .githooks/ templates (does NOT mutate git config)"
       printf '%s\n' "  --include-control-planes|--no-control-planes  Toggle docs/CONTROL_PLANES.md (default: tracks --include-hooks)"
