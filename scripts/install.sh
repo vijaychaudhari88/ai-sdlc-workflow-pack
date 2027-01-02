@@ -1088,8 +1088,8 @@ else
     fi
     d="$(root_of "$p")"
     if [ -e "$d" ]; then
-      cp -R "$d" "$BACKUP/$(backup_label "$p")"
-      rm -rf "$d"
+      mkdir -p "$(dirname "$BACKUP/$(backup_label "$p")")"
+      cp -R "$d" "$BACKUP/$(backup_label "$p")" && rm -rf "$d"
     fi
   done
   for p in $EXTRA_PATHS; do
@@ -1314,7 +1314,17 @@ codex_yaml = sys.argv[29] == "1"
 harnesses_json_path = Path(sys.argv[30])
 harnesses_reg = json.loads(harnesses_json_path.read_text(encoding="utf-8")) if harnesses_json_path.is_file() else {}
 all_reg = {**(harnesses_reg.get("first_class") or {}), **(harnesses_reg.get("additional") or {})}
-ag_hide_slash = True if ag_hide_slash_raw == "on" else (False if ag_hide_slash_raw == "off" else None)
+_ag_shared_writers = [
+    h for h in harnesses
+    if ((all_reg.get(h) or {}).get("skills_dir") == ".agents/skills")
+    or (h == "claude" and link_skills_active)
+]
+if ag_hide_slash_raw == "on":
+    ag_hide_slash = "antigravity" in harnesses
+elif ag_hide_slash_raw == "off":
+    ag_hide_slash = False
+else:
+    ag_hide_slash = ("antigravity" in harnesses) and (len(_ag_shared_writers) == 1)
 
 def base_for(rel, is_extra=False):
     if global_mode and not is_extra and not rel.startswith(".opencode/"):

@@ -72,6 +72,11 @@ The reviewer must see only the approved spec, diff, tests, and evidence — neve
 
 `adapters/` is **not committed**: the exporter regenerates host layouts on demand at install time, so the 113 skills are never duplicated in git. Test exports belong in `$TMPDIR`, not the repo.
 
+### Known Upstream Relative Refs (Read-Only Vendored Originals)
+Vendored skills under `.agents/skills/` stay byte-for-byte intact and are not edited. A few upstream docs link to plugin-root files that do not ship inside consumer repos:
+- `egm-bootstrap` / `egm-draft`: `.agents/resources/execution_instructions.md`, `.agents/resources/formats/resolver.md`, `.agents/docs/codex.md`, `.agents/docs/harnesses.md` — ignore and use local `AGENTS.md`, `templates/SPEC.md`, and this guide.
+- `no-prose`: `../poteto-mode/playbooks/eval.md` — skip (`poteto-mode` is intentionally denied in default phase agents).
+
 ## See Also
 
 - [CONTROL_PLANES.md](CONTROL_PLANES.md) — Tier 2 control planes (T3 Code, Orca, Pi Roam, `dsh`, AntiGem) & `scripts/handoff.py`

@@ -356,6 +356,7 @@ def emit(data, json_out, lines):
 
 
 PHASE_SLOTS = ("0", "1", "2", "3", "3b", "4", "5", "6", "7", "8", "9")
+TRACKED_PHASES = PHASE_SLOTS + ("fb",)
 FAST_SKIP_SLOTS = frozenset({"0", "2", "3", "3b", "4", "9"})
 PRE_BUILD_PHASES = frozenset({"0", "1", "2", "3", "3b", "4"})
 BUILD_AND_LATER_PHASES = frozenset({"5", "6", "7", "8", "9"})
@@ -367,7 +368,7 @@ def _normalize_phase_list(val):
     out = []
     for item in val:
         s = str(item)
-        if s in PHASE_SLOTS and s not in out:
+        if s in TRACKED_PHASES and s not in out:
             out.append(s)
     return out
 
@@ -604,13 +605,13 @@ def cmd_release(args, cwd):
     completed_phases = _normalize_phase_list(baton.get("completed_phases"))
     for p in complete_list:
         ps = str(p)
-        if ps in PHASE_SLOTS and ps not in completed_phases:
+        if ps in TRACKED_PHASES and ps not in completed_phases:
             completed_phases.append(ps)
 
     skipped_phases = _normalize_skipped_map(baton.get("skipped_phases"))
     for p in skip_list:
         ps = str(p)
-        if ps in PHASE_SLOTS:
+        if ps in TRACKED_PHASES:
             skipped_phases[ps] = skip_reason
 
     evidence = _normalize_evidence(baton.get("evidence"))
@@ -743,6 +744,15 @@ def cmd_release(args, cwd):
     else:
         auto_fresh = bool(args.phase is not None and target_phase in ("3b", "7"))
         fresh_review_required = bool(auto_fresh or baton.get("fresh_review_required", False))
+    # ISS-005: when --complete marks the current phase done and --next points to another phase, advance active_phase.
+    final_active_phase = target_phase
+    if (
+        next_base is not None
+        and next_base != target_phase
+        and target_phase in complete_list
+        and not (next_stays_in_review and next_alias is not None)
+    ):
+        final_active_phase = next_base
     retry_round = args.retry_round if args.retry_round is not None else int(baton.get("retry_round") or 0)
     updated = {
         "schema_version": 2,
@@ -753,7 +763,7 @@ def cmd_release(args, cwd):
         "claimed_at": None,
         "expires_at": None,
         "ttl_minutes": None,
-        "active_phase": target_phase,
+        "active_phase": final_active_phase,
         "track": args.track if args.track is not None else baton.get("track"),
         "task": baton.get("task"),
         "retry_round": retry_round,
@@ -920,6 +930,8 @@ PHASE_META = {
           "Draft release plan under releases/*.md with rollout and rollback steps."),
     "9": ("/sdlc-operate", "/sdlc-feedback", "On-call / PO", False,
           "Monitor live operation, SLOs, and drift; route findings to /sdlc-feedback."),
+    "fb": ("/sdlc-feedback", "/sdlc-plan", "Product owner", False,
+           "Process drift/incident feedback and re-prioritize into Phase 1 intake."),
 }
 
 # BEGIN GENERATED ALIAS_PROGRESSION
@@ -990,13 +1002,11 @@ def _normalize_phase_token(val):
     if not s:
         return None, None
     tok = s.split()[0].lstrip("/")
-    if tok in PHASE_SLOTS:
+    if tok in TRACKED_PHASES:
         return tok, None
-    if tok == "fb":
-        return "9", None
     if tok in ALIAS_PROGRESSION:
         ph = ALIAS_PROGRESSION[tok][0]
-        return ("9" if ph == "fb" else ph), tok
+        return ph, tok
     return None, None
 
 
@@ -1035,10 +1045,10 @@ def _build_command_to_phase():
         "/sdlc-blast-radius": "7",
         "/sdlc-deploy": "8",
         "/sdlc-operate": "9",
-        "/sdlc-feedback": "9",
+        "/sdlc-feedback": "fb",
     }
     for aid, (ph, _, _) in ALIAS_PROGRESSION.items():
-        mapping[f"/{aid}"] = "9" if ph == "fb" else ph
+        mapping[f"/{aid}"] = ph
     return mapping
 
 
@@ -1070,6 +1080,9 @@ def _build_progress_strip(phase_key, track, completed_phases=None, skipped_phase
         else:
             mark = "·"
         tokens.append(f"{slot}{mark}")
+    if active == "fb" or "fb" in completed or "fb" in skipped:
+        fb_mark = "▶" if active == "fb" else ("⊘" if "fb" in skipped else "✓")
+        tokens.append(f"fb{fb_mark}")
     return "[" + " ".join(tokens) + "]"
 
 
@@ -2017,12 +2030,25 @@ def run_self_test():
         b_7nc = json.loads((al / ".sdlc-state" / f"{next_json(al)['branch']}.json").read_text(encoding="utf-8"))
         assert b_7nc["fresh_review_required"] is True, b_7nc
 
-        # 10d. 9-2 -> fb-1 -> fb-2 -> fb-3 -> 1-1
+        # 10d. 9-2 -> fb-1 -> fb-2 -> fb-3 -> 1-1 (ISS-009: tracks 'fb' phase & advances active_phase on --complete fb)
         assert invoke(al, ["claim", "--agent", "sre", "--phase", "sdlc-9-2", "--force"]).returncode == 0
-        for cur, nxt in (("sdlc-9-2", "/sdlc-fb-1"), ("sdlc-fb-1", "/sdlc-fb-2"), ("sdlc-fb-2", "/sdlc-fb-3"), ("sdlc-fb-3", "/sdlc-1-1")):
+        for cur, nxt in (("sdlc-9-2", "/sdlc-fb-1"), ("sdlc-fb-1", "/sdlc-fb-2"), ("sdlc-fb-2", "/sdlc-fb-3")):
             r_fb = invoke(al, ["release", "--agent", "sre", "--phase", cur, "--next", nxt])
             assert r_fb.returncode == 0, f"{cur}->{nxt}: {r_fb.stdout}{r_fb.stderr}"
             assert next_json(al)["next_command"] == nxt, next_json(al)
+        b_fb = json.loads((al / ".sdlc-state" / f"{next_json(al)['branch']}.json").read_text(encoding="utf-8"))
+        assert b_fb["active_phase"] == "fb", b_fb
+        r_fb_done = invoke(al, ["release", "--agent", "sre", "--phase", "sdlc-fb-3", "--next", "/sdlc-1-1", "--complete", "fb"])
+        assert r_fb_done.returncode == 0, f"{r_fb_done.stdout}{r_fb_done.stderr}"
+        b_fb_done = json.loads((al / ".sdlc-state" / f"{next_json(al)['branch']}.json").read_text(encoding="utf-8"))
+        assert "fb" in b_fb_done["completed_phases"] and b_fb_done["active_phase"] == "1", b_fb_done
+
+        # 10f. ISS-005: 0-4 -> 1-1 with --complete 0 renders 0✓ and advances active_phase to "1"
+        assert invoke(al, ["claim", "--agent", "fnd", "--phase", "sdlc-0-4", "--force"]).returncode == 0
+        r_0_done = invoke(al, ["release", "--agent", "fnd", "--phase", "sdlc-0-4", "--next", "/sdlc-1-1", "--complete", "0"])
+        assert r_0_done.returncode == 0, f"{r_0_done.stdout}{r_0_done.stderr}"
+        d_0 = next_json(al)
+        assert d_0["phase"] == "1" and "0✓" in d_0["progress_strip"] and "1▶" in d_0["progress_strip"], d_0
 
         # 10e. Unknown active_phase with next_command="/sdlc-5-3" resolves to phase "5", not "1"
         b_path = al / ".sdlc-state" / f"{next_json(al)['branch']}.json"

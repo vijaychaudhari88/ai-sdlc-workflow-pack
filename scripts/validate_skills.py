@@ -452,6 +452,18 @@ def main(argv=None):
                     expected_prog = {e["id"]: (e["phase"], e["next_full"], e["next_fast"]) for e in a_entries}
                     if actual_prog != expected_prog:
                         errors.append("scripts/handoff.py ALIAS_PROGRESSION out of sync with aliases/manifest.json (run export_harnesses.py --sync-handoff)")
+            # Check that every skill referenced by compiled aliases exists in skill-tiers.json 'standard'
+            std_set = set(tiers.get("standard", []))
+            alias_skill_re = re.compile(r"\.agents/skills/([a-z0-9-]+)/SKILL\.md")
+            missing_in_std = set()
+            for e in a_entries:
+                ap = ROOT / "aliases" / str(e["id"]) / "ALIAS.md"
+                if ap.is_file():
+                    for ref_sk in alias_skill_re.findall(ap.read_text(encoding="utf-8")):
+                        if ref_sk in skill_names and ref_sk not in std_set:
+                            missing_in_std.add(f"{e['id']}:{ref_sk}")
+            if missing_in_std:
+                errors.append(f"skill-tiers.json standard missing alias-referenced skills: {sorted(missing_in_std)}")
         except Exception as exc:
             errors.append(f"aliases validation error: {exc}")
 
